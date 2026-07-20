@@ -15,12 +15,14 @@ namespace AllyWorker\Admin;
 
 /**
  * Class ConfigurationPage
+ *
+ * @since 1.0.0
  */
 final class ConfigurationPage {
 
 	/** AJAX action names. */
-	private const AJAX_GENERATE  = 'allyworker_generate_app_password';
-	private const AJAX_REVOKE    = 'allyworker_revoke_app_password';
+	private const AJAX_GENERATE = 'allyworker_generate_app_password';
+	private const AJAX_REVOKE   = 'allyworker_revoke_app_password';
 
 	/** Application name used when auto-creating passwords. */
 	private const APP_NAME_DEFAULT = 'AllyWorker';
@@ -32,9 +34,15 @@ final class ConfigurationPage {
 	 */
 	public function __construct() {
 		add_action( 'wp_ajax_' . self::AJAX_GENERATE, [ $this, 'ajax_generate_password' ] );
-		add_action( 'wp_ajax_' . self::AJAX_REVOKE,   [ $this, 'ajax_revoke_password' ] );
+		add_action( 'wp_ajax_' . self::AJAX_REVOKE, [ $this, 'ajax_revoke_password' ] );
 	}
 
+	/**
+	 * Render the Configuration page.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public static function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Insufficient permissions.', 'allyworker' ) );
@@ -42,12 +50,12 @@ final class ConfigurationPage {
 
 		self::handle_toggle();
 
-		$enabled   = AdminMenu::are_abilities_enabled();
-		$mcp_url   = rest_url( 'mcp/allyworker' );
-		$user      = wp_get_current_user();
-		$username  = $user->user_login;
-		$app_pw_ok = self::application_passwords_available();
-		$site_slug = sanitize_title( wp_parse_url( home_url(), PHP_URL_HOST ) ?? 'site' );
+		$enabled      = AdminMenu::are_abilities_enabled();
+		$mcp_url      = rest_url( 'mcp/allyworker' );
+		$user         = wp_get_current_user();
+		$username     = $user->user_login;
+		$app_pw_ok    = self::application_passwords_available();
+		$site_slug    = sanitize_title( wp_parse_url( home_url(), PHP_URL_HOST ) ?? 'site' );
 		$default_name = 'allyworker-' . $site_slug;
 
 		// Existing application passwords for this user (AllyWorker-generated ones).
@@ -57,8 +65,8 @@ final class ConfigurationPage {
 			<h1 class="allyworker-page-title"><?php esc_html_e( 'Configuration', 'allyworker' ); ?></h1>
 
 			<!-- ══════════════════════════════════════════════════════════════
-			     STEP 1 — Enable AI Abilities
-			     ══════════════════════════════════════════════════════════════ -->
+				STEP 1 — Enable AI Abilities
+				══════════════════════════════════════════════════════════════ -->
 			<div class="allyworker-config__card <?php echo $enabled ? 'is-active' : ''; ?>">
 				<div class="allyworker-config__card-header">
 					<span class="allyworker-config__step">1</span>
@@ -74,7 +82,11 @@ final class ConfigurationPage {
 
 				<div class="allyworker-config__security-note">
 					<strong><?php esc_html_e( 'Security note:', 'allyworker' ); ?></strong>
-					<?php esc_html_e( 'When enabled, AI agents can execute PHP code and perform filesystem operations on this site. For development and staging environments only. Always keep backups.', 'allyworker' ); ?>
+					<?php
+				// phpcs:disable Generic.Files.LineLength -- long translatable string
+				esc_html_e( 'When enabled, AI agents can execute PHP code and perform filesystem operations on this site. For development and staging environments only. Always keep backups.', 'allyworker' );
+				// phpcs:enable Generic.Files.LineLength
+				?>
 				</div>
 
 				<form method="post" action="" style="margin-top:16px;">
@@ -82,27 +94,33 @@ final class ConfigurationPage {
 					<input type="hidden" name="allyworker_abilities_toggle" value="1">
 					<input type="hidden" name="allyworker_abilities_value" value="<?php echo $enabled ? '0' : '1'; ?>">
 					<button type="submit" class="button <?php echo $enabled ? 'button-secondary allyworker-config__btn-disable' : 'button-primary'; ?>">
-						<?php echo $enabled
+						<?php
+						echo $enabled
 							? esc_html__( 'Disable AI Abilities', 'allyworker' )
-							: esc_html__( 'Enable AI Abilities', 'allyworker' ); ?>
+							: esc_html__( 'Enable AI Abilities', 'allyworker' );
+						?>
 					</button>
 				</form>
 			</div>
 
 			<!-- ══════════════════════════════════════════════════════════════
-			     STEP 2 — Application Password
-			     ══════════════════════════════════════════════════════════════ -->
+				STEP 2 — Application Password
+				══════════════════════════════════════════════════════════════ -->
 			<div class="allyworker-config__card"
-			     id="allyworker-step-2"
-			     data-step="2"
-			     <?php echo ! $enabled ? 'style="display:none;"' : ''; ?>>
+				id="allyworker-step-2"
+				data-step="2"
+				<?php echo ! $enabled ? 'style="display:none;"' : ''; ?>>
 				<div class="allyworker-config__card-header">
 					<span class="allyworker-config__step">2</span>
 					<h2 class="allyworker-config__card-title"><?php esc_html_e( 'Create an Application Password', 'allyworker' ); ?></h2>
 				</div>
 
 				<p class="allyworker-config__card-desc">
-					<?php esc_html_e( 'Generate an application password that your AI client will use to authenticate with WordPress. The password is embedded into the connection text in step 3.', 'allyworker' ); ?>
+					<?php
+					// phpcs:disable Generic.Files.LineLength -- long translatable string
+					esc_html_e( 'Generate an application password that your AI client will use to authenticate with WordPress. The password is embedded into the connection text in step 3.', 'allyworker' );
+					// phpcs:enable Generic.Files.LineLength
+					?>
 				</p>
 
 				<?php if ( ! $app_pw_ok ) : ?>
@@ -120,7 +138,11 @@ final class ConfigurationPage {
 					<div id="allyworker-pw-reveal" style="display:none; margin-bottom:16px;">
 						<div class="notice notice-success inline" style="margin:0 0 10px;">
 							<p style="margin:0;">
-								<?php esc_html_e( 'Application password generated. It is now embedded in the connection text in step 3. Save it somewhere safe: it will not be shown in full again.', 'allyworker' ); ?>
+								<?php
+						// phpcs:disable Generic.Files.LineLength -- long translatable string
+						esc_html_e( 'Application password generated. It is now embedded in the connection text in step 3. Save it somewhere safe: it will not be shown in full again.', 'allyworker' );
+						// phpcs:enable Generic.Files.LineLength
+						?>
 							</p>
 						</div>
 						<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -168,7 +190,9 @@ final class ConfigurationPage {
 							printf(
 								wp_kses_post(
 									/* translators: %s: link to the Application Passwords section of the user profile */
-									__( 'Prefer to manage passwords manually? Go to %s, enter a name like <strong>"Claude Code"</strong>, and click <strong>Add New Application Password</strong>. Copy the generated password — it is shown only once.', 'allyworker' )
+									// phpcs:disable Generic.Files.LineLength -- long translatable string
+						__( 'Prefer to manage passwords manually? Go to %s, enter a name like <strong>"Claude Code"</strong>, and click <strong>Add New Application Password</strong>. Copy the generated password — it is shown only once.', 'allyworker' )
+						// phpcs:enable Generic.Files.LineLength
 								),
 								'<a href="' . esc_url( admin_url( 'profile.php#application-passwords-section' ) ) . '" target="_blank">'
 								. esc_html__( 'your profile → Application Passwords', 'allyworker' )
@@ -180,7 +204,7 @@ final class ConfigurationPage {
 							<?php esc_html_e( 'Create one password per AI client so you can revoke access individually.', 'allyworker' ); ?>
 						</p>
 						<a href="<?php echo esc_url( admin_url( 'profile.php#application-passwords-section' ) ); ?>"
-						   class="button button-primary" target="_blank">
+							class="button button-primary" target="_blank">
 							<?php esc_html_e( 'Go to Application Passwords ↗', 'allyworker' ); ?>
 						</a>
 					</div>
@@ -209,7 +233,7 @@ final class ConfigurationPage {
 											<td class="allyworker-pw-table__meta"><?php echo esc_html( $pw['last_used'] ); ?></td>
 											<td class="allyworker-pw-table__actions">
 												<button type="button" class="button button-small allyworker-pw-revoke-btn"
-												        onclick="allyworkerRevokePassword('<?php echo esc_js( $pw['uuid'] ); ?>', this)">
+														onclick="allyworkerRevokePassword('<?php echo esc_js( $pw['uuid'] ); ?>', this)">
 													<?php esc_html_e( 'Revoke', 'allyworker' ); ?>
 												</button>
 											</td>
@@ -224,13 +248,13 @@ final class ConfigurationPage {
 			</div>
 
 			<!-- ══════════════════════════════════════════════════════════════
-			     STEP 3 — Connect Your AI Client
-			     ══════════════════════════════════════════════════════════════ -->
+				STEP 3 — Connect Your AI Client
+				══════════════════════════════════════════════════════════════ -->
 			<?php $step3_hidden = true; // Only revealed via JS after a password is generated. ?>
 			<div class="allyworker-config__card"
-			     id="allyworker-step-3"
-			     data-step="3"
-			     <?php echo $step3_hidden ? 'style="display:none;"' : ''; ?>>
+				id="allyworker-step-3"
+				data-step="3"
+				<?php echo $step3_hidden ? 'style="display:none;"' : ''; ?>>
 				<div class="allyworker-config__card-header">
 					<span class="allyworker-config__step">3</span>
 					<h2 class="allyworker-config__card-title"><?php esc_html_e( 'Connect Your AI Client', 'allyworker' ); ?></h2>
@@ -247,8 +271,16 @@ final class ConfigurationPage {
 						printf(
 							wp_kses(
 								/* translators: %s: link */
-								__( 'Prefer to keep it private? Use the <button type="button" class="button-link" onclick="allyworkerOpenManualConfig()">manual configuration</button> and paste the snippet into the config file yourself.', 'allyworker' ),
-								[ 'button' => [ 'type' => [], 'class' => [], 'onclick' => [] ] ]
+								// phpcs:disable Generic.Files.LineLength -- long translatable string
+						__( 'Prefer to keep it private? Use the <button type="button" class="button-link" onclick="allyworkerOpenManualConfig()">manual configuration</button> and paste the snippet into the config file yourself.', 'allyworker' ),
+						// phpcs:enable Generic.Files.LineLength
+								[
+									'button' => [
+										'type'    => [],
+										'class'   => [],
+										'onclick' => [],
+									],
+								]
 							)
 						);
 						?>
@@ -262,8 +294,8 @@ final class ConfigurationPage {
 					</div>
 					<div class="allyworker-paste-actions">
 						<button type="button" class="button-link" id="allyworker-paste-expand"
-						        onclick="allyworkerToggleExpandPaste(this)" aria-expanded="true"
-						        aria-controls="allyworker-paste-content">
+								onclick="allyworkerToggleExpandPaste(this)" aria-expanded="true"
+								aria-controls="allyworker-paste-content">
 							<?php esc_html_e( 'Show less', 'allyworker' ); ?>
 						</button>
 						<button type="button" class="button button-primary" onclick="allyworkerCopyPaste(this)">
@@ -278,19 +310,23 @@ final class ConfigurationPage {
 				<!-- Server name -->
 				<p style="margin:14px 0 4px;">
 					<button type="button" class="button-link" id="allyworker-name-toggle"
-					        aria-expanded="false" aria-controls="allyworker-name-field"
-					        onclick="allyworkerToggleServerName(this)">
+							aria-expanded="false" aria-controls="allyworker-name-field"
+							onclick="allyworkerToggleServerName(this)">
 						<?php esc_html_e( 'Change server name (optional)', 'allyworker' ); ?>
 					</button>
 				</p>
 				<div id="allyworker-name-field" style="display:none; margin:6px 0 14px;">
 					<input type="text" id="allyworker-mcp-name"
-					       value="<?php echo esc_attr( $default_name ); ?>"
-					       placeholder="<?php echo esc_attr( $default_name ); ?>"
-					       maxlength="25" style="width:240px;"
-					       oninput="allyworkerUpdateName(this.value)">
+							value="<?php echo esc_attr( $default_name ); ?>"
+							placeholder="<?php echo esc_attr( $default_name ); ?>"
+							maxlength="25" style="width:240px;"
+							oninput="allyworkerUpdateName(this.value)">
 					<p class="description" style="margin:6px 0 0;">
-						<?php esc_html_e( 'Editing here updates the connection text and JSON snippets below in real time. Each AI client config keeps its own name once saved on its side.', 'allyworker' ); ?>
+						<?php
+						// phpcs:disable Generic.Files.LineLength -- long translatable string
+						esc_html_e( 'Editing here updates the connection text and JSON snippets below in real time. Each AI client config keeps its own name once saved on its side.', 'allyworker' );
+						// phpcs:enable Generic.Files.LineLength
+						?>
 					</p>
 					<div id="allyworker-name-warning" class="notice notice-warning inline" style="display:none; margin:8px 0 0;">
 						<p style="margin:0;"><?php esc_html_e( 'Maximum 25 characters reached. Required for client compatibility.', 'allyworker' ); ?></p>
@@ -303,8 +339,8 @@ final class ConfigurationPage {
 				<!-- Manual / per-client JSON config -->
 				<p style="margin:6px 0 4px;">
 					<button type="button" class="button-link" id="allyworker-manual-toggle"
-					        aria-expanded="false" aria-controls="allyworker-manual-config"
-					        onclick="allyworkerToggleManualConfig(this)">
+							aria-expanded="false" aria-controls="allyworker-manual-config"
+							onclick="allyworkerToggleManualConfig(this)">
 						<?php esc_html_e( 'Need the JSON config for a specific client?', 'allyworker' ); ?>
 					</button>
 				</p>
@@ -353,12 +389,12 @@ final class ConfigurationPage {
 							'kilo-code'      => 'Kilo Code',
 							'opencode'       => 'OpenCode',
 						];
-						$first = true;
+						$first          = true;
 						foreach ( $manual_clients as $slug => $label ) :
 							?>
 							<button type="button"
-							        class="allyworker-client-tab<?php echo $first ? ' is-active' : ''; ?>"
-							        data-client="<?php echo esc_attr( $slug ); ?>">
+									class="allyworker-client-tab<?php echo $first ? ' is-active' : ''; ?>"
+									data-client="<?php echo esc_attr( $slug ); ?>">
 								<?php echo esc_html( $label ); ?>
 							</button>
 							<?php $first = false; ?>
@@ -379,8 +415,8 @@ final class ConfigurationPage {
 				<!-- npx-free alternative -->
 				<p style="margin:6px 0 4px;">
 					<button type="button" class="button-link" id="allyworker-npxless-toggle"
-					        aria-expanded="false" aria-controls="allyworker-npxless-config"
-					        onclick="allyworkerToggleNpxless(this)">
+							aria-expanded="false" aria-controls="allyworker-npxless-config"
+							onclick="allyworkerToggleNpxless(this)">
 						<?php esc_html_e( 'Configs above not working? Try this npx-free alternative.', 'allyworker' ); ?>
 					</button>
 				</p>
@@ -390,11 +426,11 @@ final class ConfigurationPage {
 					</p>
 					<div class="allyworker-client-tabs">
 						<button type="button" class="allyworker-client-tab allyworker-npxless-tab is-active"
-						        data-client="claude">
+								data-client="claude">
 							<?php esc_html_e( 'Claude Code', 'allyworker' ); ?>
 						</button>
 						<button type="button" class="allyworker-client-tab allyworker-npxless-tab"
-						        data-client="codex">
+								data-client="codex">
 							<?php esc_html_e( 'Codex', 'allyworker' ); ?>
 						</button>
 					</div>
@@ -417,37 +453,44 @@ final class ConfigurationPage {
 		// All logic lives in src/admin/components/configuration.js — no inline JS here.
 		wp_add_inline_script(
 			'allyworker-admin',
-			'window.allyworkerConfig = ' . wp_json_encode( [
-				'mcpUrl'          => $mcp_url,
-				'username'        => $username,
-				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
-				'ajaxNonce'       => wp_create_nonce( self::AJAX_GENERATE ),
-				'revokeNonce'     => wp_create_nonce( self::AJAX_REVOKE ),
-				'defaultName'     => $default_name,
-				'pasteTemplate'   => self::get_paste_template( $mcp_url, $username ),
-				'ajaxGenerate'    => self::AJAX_GENERATE,
-				'ajaxRevoke'      => self::AJAX_REVOKE,
-				'step2Complete'   => ! empty( $existing_passwords ),
-				'l10n'            => [
-					'copied'          => __( 'Copied!', 'allyworker' ),
-					'showLess'        => __( 'Show less', 'allyworker' ),
-					'showFull'        => __( 'Show full text', 'allyworker' ),
-					'generateAnother' => __( 'Generate another application password', 'allyworker' ),
-					'never'           => __( 'Never', 'allyworker' ),
-					'revoke'          => __( 'Revoke', 'allyworker' ),
-					'revokeConfirm'   => __( 'Revoke this application password? The AI client using it will lose access immediately.', 'allyworker' ),
-					'errorNameRequired' => __( 'Please enter a name for this password.', 'allyworker' ),
-					'errorGenerate'   => __( 'Error generating password.', 'allyworker' ),
-					'errorNetwork'    => __( 'Network error. Please try again.', 'allyworker' ),
-					'completeStep1'   => __( 'Complete step 1 first', 'allyworker' ),
-					'completeStep2'   => __( 'Complete step 2 first', 'allyworker' ),
-				],
-			] ) . ';',
+			'window.allyworkerConfig = ' . wp_json_encode(
+				[
+					'mcpUrl'        => $mcp_url,
+					'username'      => $username,
+					'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+					'ajaxNonce'     => wp_create_nonce( self::AJAX_GENERATE ),
+					'revokeNonce'   => wp_create_nonce( self::AJAX_REVOKE ),
+					'defaultName'   => $default_name,
+					'pasteTemplate' => self::get_paste_template( $mcp_url, $username ),
+					'ajaxGenerate'  => self::AJAX_GENERATE,
+					'ajaxRevoke'    => self::AJAX_REVOKE,
+					'step2Complete' => ! empty( $existing_passwords ),
+					'l10n'          => [
+						'copied'            => __( 'Copied!', 'allyworker' ),
+						'showLess'          => __( 'Show less', 'allyworker' ),
+						'showFull'          => __( 'Show full text', 'allyworker' ),
+						'generateAnother'   => __( 'Generate another application password', 'allyworker' ),
+						'never'             => __( 'Never', 'allyworker' ),
+						'revoke'            => __( 'Revoke', 'allyworker' ),
+						'revokeConfirm'     => __( 'Revoke this application password? The AI client using it will lose access immediately.', 'allyworker' ),
+						'errorNameRequired' => __( 'Please enter a name for this password.', 'allyworker' ),
+						'errorGenerate'     => __( 'Error generating password.', 'allyworker' ),
+						'errorNetwork'      => __( 'Network error. Please try again.', 'allyworker' ),
+						'completeStep1'     => __( 'Complete step 1 first', 'allyworker' ),
+						'completeStep2'     => __( 'Complete step 2 first', 'allyworker' ),
+					],
+				]
+			) . ';',
 			'before'
 		);
 	}
 
-	// Action handlers
+	/**
+	 * Handle ability enable/disable form submission.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	private static function handle_toggle(): void {
 		if ( ! isset( $_POST['allyworker_abilities_toggle'] ) ) {
 			return;
@@ -456,10 +499,16 @@ final class ConfigurationPage {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		update_option( AdminMenu::ABILITIES_ENABLED_OPTION, '1' === wp_unslash( $_POST['allyworker_abilities_value'] ?? '0' ), false );
+		$value = sanitize_text_field( wp_unslash( $_POST['allyworker_abilities_value'] ?? '0' ) );
+		update_option( AdminMenu::ABILITIES_ENABLED_OPTION, '1' === $value, false );
 	}
 
-	// AJAX handlers
+	/**
+	 * AJAX handler: generate a new Application Password for AllyWorker.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public function ajax_generate_password(): void {
 		check_ajax_referer( self::AJAX_GENERATE, 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -473,12 +522,12 @@ final class ConfigurationPage {
 		$raw_name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		// First password (no name provided) → stored as "AllyWorker".
 		// Subsequent passwords → stored as "AllyWorker: {name}".
-		if ( $raw_name === '' ) {
+		if ( '' === $raw_name ) {
 			$name = 'AllyWorker';
 		} else {
 			$name = 'AllyWorker: ' . $raw_name;
 		}
-		$user_id  = get_current_user_id();
+		$user_id = get_current_user_id();
 
 		$result = \WP_Application_Passwords::create_new_application_password( $user_id, [ 'name' => $name ] );
 
@@ -490,14 +539,22 @@ final class ConfigurationPage {
 		$plain    = $result[0];
 		$app_data = $result[1];
 
-		wp_send_json_success( [
-			'password' => \WP_Application_Passwords::chunk_password( $plain ),
-			'uuid'     => $app_data['uuid'],
-			'name'     => $app_data['name'],
-			'created'  => wp_date( get_option( 'date_format' ) . ' g:i a', $app_data['created'] ),
-		] );
+		wp_send_json_success(
+			[
+				'password' => \WP_Application_Passwords::chunk_password( $plain ),
+				'uuid'     => $app_data['uuid'],
+				'name'     => $app_data['name'],
+				'created'  => wp_date( get_option( 'date_format' ) . ' g:i a', $app_data['created'] ),
+			]
+		);
 	}
 
+	/**
+	 * AJAX handler: revoke an existing AllyWorker Application Password.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public function ajax_revoke_password(): void {
 		check_ajax_referer( self::AJAX_REVOKE, 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -519,8 +576,11 @@ final class ConfigurationPage {
 		wp_send_json_success();
 	}
 
-	// Helpers
+	// Helpers.
 	/**
+	 * Get the list of AllyWorker Application Passwords for the current user.
+	 *
+	 * @since 1.0.0
 	 * @return array<int, array<string, string>>
 	 */
 	private static function get_existing_passwords( int $user_id ): array {
@@ -538,7 +598,7 @@ final class ConfigurationPage {
 			$pw_name = (string) ( $pw['name'] ?? '' );
 
 			// Only show passwords created by AllyWorker: exact "AllyWorker" or "AllyWorker: *".
-			if ( $pw_name !== 'AllyWorker' && stripos( $pw_name, 'AllyWorker: ' ) !== 0 ) {
+			if ( 'AllyWorker' !== $pw_name && 0 !== stripos( $pw_name, 'AllyWorker: ' ) ) {
 				continue;
 			}
 
@@ -555,6 +615,12 @@ final class ConfigurationPage {
 		return $result;
 	}
 
+	/**
+	 * Check whether Application Passwords feature is available on this site.
+	 *
+	 * @since 1.0.0
+	 * @return bool True if Application Passwords can be used.
+	 */
 	private static function application_passwords_available(): bool {
 		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
 			return false;
@@ -562,18 +628,26 @@ final class ConfigurationPage {
 		return is_ssl() || in_array( wp_get_environment_type(), [ 'local', 'development' ], true );
 	}
 
+	/**
+	 * Build the connect-your-AI-client paste template string.
+	 *
+	 * @since 1.0.0
+	 * @return string Markdown-like instructions for configuring the MCP client.
+	 */
 	private static function get_paste_template( string $mcp_url = '', string $username = '' ): string {
 		return "I want to add this WordPress site as an MCP server to this AI client.\n\n"
 			. "Connection details:\n"
-			. "- Server URL: " . $mcp_url . "\n"
-			. "- Username: " . $username . "\n"
+			. '- Server URL: ' . $mcp_url . "\n"
+			. '- Username: ' . $username . "\n"
 			. "- Application password: __ALLYWORKER_PW_SLOT__\n"
 			. "- Server name to use in the config: __ALLYWORKER_MCP_NAME__\n"
 			. "- Transport: @automattic/mcp-wordpress-remote via npx\n\n"
 			. "Setup rules:\n"
+			// phpcs:disable Generic.Files.LineLength -- long instructional strings for AI client config
 			. "- Pass credentials ONLY as env vars: WP_API_URL, WP_API_USERNAME, WP_API_PASSWORD. Do NOT use CLI flags like --url or --password (the package ignores them).\n"
 			. "- args array must be exactly [\"-y\", \"@automattic/mcp-wordpress-remote@latest\"].\n\n"
 			. "Don't ask me to confirm choices already specified above. After writing the config, restart or reload the MCP session (most clients require it), then verify by listing the server's tools. If it fails, show me the stderr from the npx process before proposing changes.\n\n"
-			. "If you cannot modify the config of this AI client from here, tell me to expand \"Need the JSON config for a specific client?\" on the AllyWorker Configuration page and copy the snippet manually.";
+			. 'If you cannot modify the config of this AI client from here, tell me to expand "Need the JSON config for a specific client?" on the AllyWorker Configuration page and copy the snippet manually.';
+			// phpcs:enable Generic.Files.LineLength
 	}
 }

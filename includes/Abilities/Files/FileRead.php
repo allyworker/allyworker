@@ -43,8 +43,8 @@ class FileRead extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'path'   => [
 					'type'        => 'string',
 					'description' => 'Absolute path or path relative to ABSPATH.',
@@ -73,21 +73,47 @@ class FileRead extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'path'       => [ 'type' => 'string', 'description' => 'Resolved absolute path.' ],
-				'content'    => [ 'type' => 'string', 'description' => 'File content (UTF-8 text or base64-encoded binary).' ],
-				'encoding'   => [ 'type' => 'string', 'enum' => [ 'utf-8', 'base64' ], 'description' => 'Content encoding.' ],
-				'size'       => [ 'type' => 'integer', 'description' => 'Total file size in bytes.' ],
-				'bytes_read' => [ 'type' => 'integer', 'description' => 'Number of bytes returned in this response.' ],
-				'truncated'  => [ 'type' => 'boolean', 'description' => 'True when the file was larger than the requested limit.' ],
-				'mime_type'  => [ 'type' => 'string', 'description' => 'Detected MIME type.' ],
+				'path'       => [
+					'type'        => 'string',
+					'description' => 'Resolved absolute path.',
+				],
+				'content'    => [
+					'type'        => 'string',
+					'description' => 'File content (UTF-8 text or base64-encoded binary).',
+				],
+				'encoding'   => [
+					'type'        => 'string',
+					'enum'        => [ 'utf-8', 'base64' ],
+					'description' => 'Content encoding.',
+				],
+				'size'       => [
+					'type'        => 'integer',
+					'description' => 'Total file size in bytes.',
+				],
+				'bytes_read' => [
+					'type'        => 'integer',
+					'description' => 'Number of bytes returned in this response.',
+				],
+				'truncated'  => [
+					'type'        => 'boolean',
+					'description' => 'True when the file was larger than the requested limit.',
+				],
+				'mime_type'  => [
+					'type'        => 'string',
+					'description' => 'Detected MIME type.',
+				],
 			],
-			'required' => [ 'path', 'content', 'encoding', 'size', 'bytes_read', 'truncated', 'mime_type' ],
+			'required'   => [ 'path', 'content', 'encoding', 'size', 'bytes_read', 'truncated', 'mime_type' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

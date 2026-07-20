@@ -11,14 +11,25 @@ namespace AllyWorker\Skills;
 
 /**
  * Class Repository
+ *
+ * @since 1.0.0
  */
 class Repository {
 
 	/** @var self|null */
 	private static ?self $instance = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 */
 	private function __construct() {}
 
+	/**
+	 * Return the singleton instance of Repository.
+	 *
+	 * @since 1.0.0
+	 * @return self
+	 */
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -29,6 +40,7 @@ class Repository {
 	/**
 	 * Return all skills (metadata only — no body for list calls).
 	 *
+	 * @since 1.0.0
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function all(): array {
@@ -42,16 +54,20 @@ class Repository {
 		if ( ! is_array( $rows ) ) {
 			return [];
 		}
-		return array_map( static function ( array $row ): array {
-			$row['enable_agentic'] = (bool) $row['enable_agentic'];
-			$row['enable_prompt']  = (bool) $row['enable_prompt'];
-			return $row;
-		}, $rows );
+		return array_map(
+			static function ( array $row ): array {
+				$row['enable_agentic'] = (bool) $row['enable_agentic'];
+				$row['enable_prompt']  = (bool) $row['enable_prompt'];
+				return $row;
+			},
+			$rows
+		);
 	}
 
 	/**
 	 * Find a single skill by name.
 	 *
+	 * @since 1.0.0
 	 * @return array<string, mixed>|null
 	 */
 	public function find( string $name ): ?array {
@@ -176,8 +192,8 @@ class Repository {
 			$changed_fields[]      = 'description';
 		}
 		if ( isset( $data['body'] ) ) {
-			$fields['body'] = $data['body'];
-			$formats[]      = '%s';
+			$fields['body']   = $data['body'];
+			$formats[]        = '%s';
 			$changed_fields[] = 'body';
 		}
 		if ( isset( $data['enable_agentic'] ) ) {
@@ -192,7 +208,10 @@ class Repository {
 		}
 
 		if ( empty( $fields ) ) {
-			return [ 'name' => $name, 'changed_fields' => [] ];
+			return [
+				'name'           => $name,
+				'changed_fields' => [],
+			];
 		}
 
 		// Snapshot before overwriting body or description.
@@ -215,7 +234,10 @@ class Repository {
 
 		Notices::set_pending_reload_notice();
 
-		return [ 'name' => $name, 'changed_fields' => $changed_fields ];
+		return [
+			'name'           => $name,
+			'changed_fields' => $changed_fields,
+		];
 	}
 
 	/**
@@ -227,7 +249,7 @@ class Repository {
 		global $wpdb;
 
 		if ( null === $this->find( $name ) ) {
-			return true; // idempotent: already absent
+			return true; // Idempotent: already absent.
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -247,7 +269,7 @@ class Repository {
 	}
 
 	// -------------------------------------------------------------------------
-	// Revision history
+	// Revision history.
 	// -------------------------------------------------------------------------
 
 	/**
@@ -268,11 +290,14 @@ class Repository {
 		if ( ! is_array( $rows ) ) {
 			return [];
 		}
-		return array_map( static function ( array $row ): array {
-			$row['enable_agentic'] = (bool) $row['enable_agentic'];
-			$row['enable_prompt']  = (bool) $row['enable_prompt'];
-			return $row;
-		}, $rows );
+		return array_map(
+			static function ( array $row ): array {
+				$row['enable_agentic'] = (bool) $row['enable_agentic'];
+				$row['enable_prompt']  = (bool) $row['enable_prompt'];
+				return $row;
+			},
+			$rows
+		);
 	}
 
 	/**

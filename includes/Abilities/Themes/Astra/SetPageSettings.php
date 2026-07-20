@@ -59,7 +59,7 @@ class SetPageSettings extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Write Astra per-page/post meta settings for a specific post ID or post title. '
+			'Write Astra per-page/post meta settings for a specific post ID or post title. ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'These settings override the global astra-settings for that page only. '
 			. 'Pass an empty string "" as a value to delete that meta key and revert to the global default.',
 			'allyworker'
@@ -133,16 +133,32 @@ INSTR;
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'set'     => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Keys written.' ],
-				'deleted' => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Keys deleted (reverted to global default).' ],
-				'skipped' => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Keys skipped — not a valid Astra meta key.' ],
+				'set'     => [
+					'type'        => 'array',
+					'items'       => [ 'type' => 'string' ],
+					'description' => 'Keys written.',
+				],
+				'deleted' => [
+					'type'        => 'array',
+					'items'       => [ 'type' => 'string' ],
+					'description' => 'Keys deleted (reverted to global default).',
+				],
+				'skipped' => [
+					'type'        => 'array',
+					'items'       => [ 'type' => 'string' ],
+					'description' => 'Keys skipped — not a valid Astra meta key.',
+				],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -165,7 +181,7 @@ INSTR;
 		$skipped = [];
 
 		foreach ( $input['settings'] as $key => $value ) {
-			if ( ! is_string( $key ) || $key === '' ) {
+			if ( ! is_string( $key ) || '' === $key ) {
 				$skipped[] = (string) $key;
 				continue;
 			}
@@ -177,7 +193,7 @@ INSTR;
 
 			$safe_value = is_string( $value ) ? sanitize_text_field( $value ) : '';
 
-			if ( $safe_value === '' ) {
+			if ( '' === $safe_value ) {
 				delete_post_meta( $post_id, $key );
 				$deleted[] = $key;
 			} else {
@@ -215,15 +231,17 @@ INSTR;
 			return $id;
 		}
 
-		if ( isset( $input['post_title'] ) && is_string( $input['post_title'] ) && $input['post_title'] !== '' ) {
+		if ( isset( $input['post_title'] ) && is_string( $input['post_title'] ) && '' !== $input['post_title'] ) {
 			$title = sanitize_text_field( $input['post_title'] );
-			$query = new \WP_Query( [
-				'title'          => $title,
-				'post_type'      => 'any',
-				'posts_per_page' => 1,
-				'post_status'    => 'any',
-				'fields'         => 'ids',
-			] );
+			$query = new \WP_Query(
+				[
+					'title'          => $title,
+					'post_type'      => 'any',
+					'posts_per_page' => 1,
+					'post_status'    => 'any',
+					'fields'         => 'ids',
+				]
+			);
 			if ( empty( $query->posts ) ) {
 				return new \WP_Error(
 					'allyworker_post_not_found',

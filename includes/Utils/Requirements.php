@@ -11,6 +11,8 @@ namespace AllyWorker\Utils;
 
 /**
  * Class Requirements
+ *
+ * @since 1.0.0
  */
 class Requirements {
 
@@ -22,6 +24,7 @@ class Requirements {
 	 *
 	 * If not, display admin notices with the errors.
 	 *
+	 * @since 1.0.0
 	 * @return bool True if requirements are met, false otherwise.
 	 */
 	public static function check(): bool {
@@ -46,14 +49,17 @@ class Requirements {
 		}
 
 		if ( ! empty( $errors ) ) {
-			add_action( 'admin_notices', static function () use ( $errors ): void {
-				foreach ( $errors as $error ) {
-					printf(
-						'<div class="notice notice-error"><p>%s</p></div>',
-						esc_html( $error )
-					);
+			add_action(
+				'admin_notices',
+				static function () use ( $errors ): void {
+					foreach ( $errors as $error ) {
+						printf(
+							'<div class="notice notice-error"><p>%s</p></div>',
+							esc_html( $error )
+						);
+					}
 				}
-			} );
+			);
 			return false;
 		}
 

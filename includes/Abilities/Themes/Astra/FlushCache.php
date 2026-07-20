@@ -35,7 +35,7 @@ class FlushCache extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Clear Astra\'s dynamic CSS cache (transients, option-based cache, and file cache) '
+			'Clear Astra\'s dynamic CSS cache (transients, option-based cache, and file cache) ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'so that any changes made to astra-settings or page meta take effect immediately. '
 			. 'Always call this after updating Astra settings if flush_cache was set to false.',
 			'allyworker'
@@ -62,15 +62,26 @@ class FlushCache extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'cleared'  => [ 'type' => 'integer', 'description' => 'Number of transient / cache entries cleared.' ],
-				'messages' => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Detail log.' ],
+				'cleared'  => [
+					'type'        => 'integer',
+					'description' => 'Number of transient / cache entries cleared.',
+				],
+				'messages' => [
+					'type'        => 'array',
+					'items'       => [ 'type' => 'string' ],
+					'description' => 'Detail log.',
+				],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -82,8 +93,8 @@ class FlushCache extends AbstractAbility {
 		$cleared  = 0;
 		$messages = [];
 
-		$flushed  = self::flush();
-		$cleared += $flushed ? 1 : 0;
+		$flushed    = self::flush();
+		$cleared   += $flushed ? 1 : 0;
 		$messages[] = $flushed
 			? 'Astra dynamic CSS cache flushed.'
 			: 'Astra native cache flush not available (astra_cache_flush not found); manual transient deletion performed.';
@@ -118,7 +129,7 @@ class FlushCache extends AbstractAbility {
 			'astra_get_dynamic_css_cache',
 		];
 
-		$stylesheet = get_stylesheet();
+		$stylesheet         = get_stylesheet();
 		$known_transients[] = 'astra_addon_css_cache_' . $stylesheet;
 		$known_transients[] = 'astra_theme_css_' . $stylesheet;
 

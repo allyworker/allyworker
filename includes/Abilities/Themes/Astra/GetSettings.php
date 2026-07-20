@@ -36,7 +36,7 @@ class GetSettings extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Read the Astra theme global customizer settings from the astra-settings option. '
+			'Read the Astra theme global customizer settings from the astra-settings option. ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'Pass a "keys" array to retrieve specific settings; omit to get everything. '
 			. 'Returns a JSON object. Use allyworker/astra-update-settings to change values.',
 			'allyworker'
@@ -90,7 +90,11 @@ INSTR;
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -104,10 +108,10 @@ INSTR;
 		$settings = is_array( $raw ) ? $raw : [];
 
 		$keys = isset( $input['keys'] ) && is_array( $input['keys'] ) ? $input['keys'] : [];
-		$keys = array_filter( $keys, static fn( mixed $k ): bool => is_string( $k ) && $k !== '' );
+		$keys = array_filter( $keys, static fn( mixed $k ): bool => is_string( $k ) && '' !== $k );
 		$keys = array_values( $keys );
 
-		if ( $keys !== [] ) {
+		if ( [] !== $keys ) {
 			$subset = [];
 			foreach ( $keys as $key ) {
 				$subset[ $key ] = $settings[ $key ] ?? null;

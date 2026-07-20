@@ -43,65 +43,105 @@ class GutenbergFinalizerEndpoint {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		register_rest_route( 'allyworker/v1', '/gutenberg/batches', [
-			'methods'             => 'GET',
-			'callback'            => [ self::class, 'rest_list_batches' ],
-			'permission_callback' => [ self::class, 'can_access_dashboard' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/batches',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ self::class, 'rest_list_batches' ],
+				'permission_callback' => [ self::class, 'can_access_dashboard' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/finalizer-runtime/heartbeat', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_finalizer_runtime_heartbeat' ],
-			'permission_callback' => [ self::class, 'can_access_dashboard' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/finalizer-runtime/heartbeat',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_finalizer_runtime_heartbeat' ],
+				'permission_callback' => [ self::class, 'can_access_dashboard' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/finalizer-runtime/status', [
-			'methods'             => 'GET',
-			'callback'            => [ self::class, 'rest_poll_finalizer_runtime_status' ],
-			'permission_callback' => [ self::class, 'can_poll_finalizer_runtime' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/finalizer-runtime/status',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ self::class, 'rest_poll_finalizer_runtime_status' ],
+				'permission_callback' => [ self::class, 'can_poll_finalizer_runtime' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/finalizer-runtime/events', [
-			'methods'             => 'GET',
-			'callback'            => [ self::class, 'rest_stream_finalizer_runtime_events' ],
-			'permission_callback' => [ self::class, 'can_poll_finalizer_runtime' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/finalizer-runtime/events',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ self::class, 'rest_stream_finalizer_runtime_events' ],
+				'permission_callback' => [ self::class, 'can_poll_finalizer_runtime' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/batches/(?P<batch_id>\d+)/claim', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_claim_batch' ],
-			'permission_callback' => [ self::class, 'can_access_batch' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/batches/(?P<batch_id>\d+)/claim',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_claim_batch' ],
+				'permission_callback' => [ self::class, 'can_access_batch' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/batches/(?P<batch_id>\d+)/items/claim-next', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_claim_next_item' ],
-			'permission_callback' => [ self::class, 'can_access_batch' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/batches/(?P<batch_id>\d+)/items/claim-next',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_claim_next_item' ],
+				'permission_callback' => [ self::class, 'can_access_batch' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/items/(?P<item_id>\d+)/spec', [
-			'methods'             => 'GET',
-			'callback'            => [ self::class, 'rest_get_item_spec' ],
-			'permission_callback' => [ self::class, 'can_access_item' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/items/(?P<item_id>\d+)/spec',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ self::class, 'rest_get_item_spec' ],
+				'permission_callback' => [ self::class, 'can_access_item' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/items/(?P<item_id>\d+)/complete', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_complete_item' ],
-			'permission_callback' => [ self::class, 'can_access_item' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/items/(?P<item_id>\d+)/complete',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_complete_item' ],
+				'permission_callback' => [ self::class, 'can_access_item' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/items/(?P<item_id>\d+)/fail', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_fail_item' ],
-			'permission_callback' => [ self::class, 'can_access_item' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/items/(?P<item_id>\d+)/fail',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_fail_item' ],
+				'permission_callback' => [ self::class, 'can_access_item' ],
+			]
+		);
 
-		register_rest_route( 'allyworker/v1', '/gutenberg/batches/(?P<batch_id>\d+)/cancel', [
-			'methods'             => 'POST',
-			'callback'            => [ self::class, 'rest_cancel_batch' ],
-			'permission_callback' => [ self::class, 'can_access_batch' ],
-		] );
+		register_rest_route(
+			'allyworker/v1',
+			'/gutenberg/batches/(?P<batch_id>\d+)/cancel',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ self::class, 'rest_cancel_batch' ],
+				'permission_callback' => [ self::class, 'can_access_batch' ],
+			]
+		);
 	}
 
 	/**
@@ -126,7 +166,7 @@ class GutenbergFinalizerEndpoint {
 	 */
 	public static function can_poll_finalizer_runtime( WP_REST_Request $request ): bool|WP_Error {
 		$token = self::query_string_param( $request, 'token' );
-		if ( $token === '' || ! hash_equals( GutenbergStorage::finalizer_runtime_poll_token(), $token ) ) {
+		if ( '' === $token || ! hash_equals( GutenbergStorage::finalizer_runtime_poll_token(), $token ) ) {
 			return new WP_Error( 'rest_forbidden', 'The Block Editor Queue status token is invalid.', [ 'status' => 403 ] );
 		}
 		return true;
@@ -186,7 +226,7 @@ class GutenbergFinalizerEndpoint {
 		GutenbergStorage::mark_stale_drafts();
 		$query_params = $request->get_query_params();
 		$statuses     = self::string_list_query_param( $query_params['status'] ?? null );
-		$batches      = GutenbergStorage::get_batches( $statuses !== [] ? $statuses : null, 50 );
+		$batches      = GutenbergStorage::get_batches( [] !== $statuses ? $statuses : null, 50 );
 		$visible      = [];
 		foreach ( $batches as $batch ) {
 			$batch = GutenbergStorage::refresh_batch_runtime_state( $batch );
@@ -194,10 +234,12 @@ class GutenbergFinalizerEndpoint {
 				$visible[] = GutenbergStorage::shape_batch_summary( $batch );
 			}
 		}
-		return new WP_REST_Response( [
-			'batches'           => $visible,
-			'finalizer_runtime' => GutenbergStorage::finalizer_runtime_status(),
-		] );
+		return new WP_REST_Response(
+			[
+				'batches'           => $visible,
+				'finalizer_runtime' => GutenbergStorage::finalizer_runtime_status(),
+			]
+		);
 	}
 
 	/**
@@ -218,10 +260,12 @@ class GutenbergFinalizerEndpoint {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function rest_poll_finalizer_runtime_status( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		return self::rest_response( self::finalizer_runtime_status_payload(
-			self::query_int_param( $request, 'batch_id' ),
-			self::query_string_param( $request, 'batch_token' )
-		) );
+		return self::rest_response(
+			self::finalizer_runtime_status_payload(
+				self::query_int_param( $request, 'batch_id' ),
+				self::query_string_param( $request, 'batch_token' )
+			)
+		);
 	}
 
 	/**
@@ -253,10 +297,13 @@ class GutenbergFinalizerEndpoint {
 				self::query_string_param( $request, 'batch_token' )
 			);
 			if ( is_wp_error( $payload ) ) {
-				self::sse_event( 'error', [
-					'code'    => $payload->get_error_code(),
-					'message' => $payload->get_error_message(),
-				] );
+				self::sse_event(
+					'error',
+					[
+						'code'    => $payload->get_error_code(),
+						'message' => $payload->get_error_message(),
+					]
+				);
 				exit();
 			}
 
@@ -267,7 +314,13 @@ class GutenbergFinalizerEndpoint {
 			}
 
 			if ( ( time() - $started_at + $interval ) >= $duration ) {
-				self::sse_event( 'reconnect', [ 'reason' => 'connection_duration_limit', 'after_seconds' => 1 ] );
+				self::sse_event(
+					'reconnect',
+					[
+						'reason'        => 'connection_duration_limit',
+						'after_seconds' => 1,
+					]
+				);
 				exit();
 			}
 
@@ -337,11 +390,13 @@ class GutenbergFinalizerEndpoint {
 			return $editor_url;
 		}
 
-		return new WP_REST_Response( [
-			'item'       => GutenbergStorage::shape_item( $item ),
-			'blocks'     => $blocks,
-			'editor_url' => $editor_url,
-		] );
+		return new WP_REST_Response(
+			[
+				'item'       => GutenbergStorage::shape_item( $item ),
+				'blocks'     => $blocks,
+				'editor_url' => $editor_url,
+			]
+		);
 	}
 
 	/**
@@ -355,12 +410,14 @@ class GutenbergFinalizerEndpoint {
 		$params      = self::json_params( $request );
 		$lease_owner = is_scalar( $params['lease_owner'] ?? null ) ? (string) $params['lease_owner'] : '';
 		$content     = is_scalar( $params['content'] ?? null ) ? (string) $params['content'] : '';
-		return self::rest_response( GutenbergStorage::complete_item(
-			self::int_param( $request, 'item_id' ),
-			$lease_owner,
-			$content,
-			$params['validations'] ?? null
-		) );
+		return self::rest_response(
+			GutenbergStorage::complete_item(
+				self::int_param( $request, 'item_id' ),
+				$lease_owner,
+				$content,
+				$params['validations'] ?? null
+			)
+		);
 	}
 
 	/**
@@ -374,12 +431,14 @@ class GutenbergFinalizerEndpoint {
 		$params      = self::json_params( $request );
 		$lease_owner = is_scalar( $params['lease_owner'] ?? null ) ? (string) $params['lease_owner'] : '';
 		$message     = is_scalar( $params['message'] ?? null ) ? (string) $params['message'] : '';
-		return self::rest_response( GutenbergStorage::fail_item(
-			self::int_param( $request, 'item_id' ),
-			$lease_owner,
-			$params['errors'] ?? null,
-			$message
-		) );
+		return self::rest_response(
+			GutenbergStorage::fail_item(
+				self::int_param( $request, 'item_id' ),
+				$lease_owner,
+				$params['errors'] ?? null,
+				$message
+			)
+		);
 	}
 
 	/**
@@ -394,7 +453,7 @@ class GutenbergFinalizerEndpoint {
 	}
 
 	// -------------------------------------------------------------------------
-	// Private helpers
+	// Private helpers.
 	// -------------------------------------------------------------------------
 
 	/**
@@ -425,13 +484,16 @@ class GutenbergFinalizerEndpoint {
 			return new WP_Error( 'gutenberg_target_not_found', sprintf( 'Target post %d was not found.', $target_id ), [ 'status' => 404 ] );
 		}
 		$editor_url = get_edit_post_link( $target_id, 'raw' );
-		if ( ! is_string( $editor_url ) || $editor_url === '' ) {
+		if ( ! is_string( $editor_url ) || '' === $editor_url ) {
 			$editor_url = admin_url( sprintf( 'post.php?post=%d&action=edit', $target_id ) );
 		}
-		return add_query_arg( [
-			'allyworker_gb_finalizer' => '1',
-			'allyworker_gb_item'      => $item->ID,
-		], $editor_url );
+		return add_query_arg(
+			[
+				'allyworker_gb_finalizer' => '1',
+				'allyworker_gb_item'      => $item->ID,
+			],
+			$editor_url
+		);
 	}
 
 	/**
@@ -485,7 +547,7 @@ class GutenbergFinalizerEndpoint {
 	 */
 	private static function finalizer_runtime_payload_is_terminal( array $payload ): bool {
 		$batch = is_array( $payload['batch'] ?? null ) ? $payload['batch'] : null;
-		if ( $batch === null || ! is_scalar( $batch['status'] ?? null ) ) {
+		if ( null === $batch || ! is_scalar( $batch['status'] ?? null ) ) {
 			return false;
 		}
 		return in_array( (string) $batch['status'], GutenbergStorage::TERMINAL_STATUSES, true );
@@ -520,7 +582,7 @@ class GutenbergFinalizerEndpoint {
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo 'event: ' . $event . "\n";
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo 'data: ' . ( $json !== false ? $json : '{}' ) . "\n\n";
+		echo 'data: ' . ( false !== $json ? $json : '{}' ) . "\n\n";
 		self::flush_sse();
 	}
 
@@ -612,17 +674,21 @@ class GutenbergFinalizerEndpoint {
 	 */
 	private static function string_list_query_param( mixed $value ): array {
 		if ( is_string( $value ) ) {
-			return array_values( array_filter(
-				array_map( static fn( string $s ): string => trim( $s ), explode( ',', $value ) ),
-				static fn( string $s ): bool => $s !== ''
-			) );
+			return array_values(
+				array_filter(
+					array_map( static fn( string $s ): string => trim( $s ), explode( ',', $value ) ),
+					static fn( string $s ): bool => '' !== $s
+				)
+			);
 		}
 		if ( ! is_array( $value ) ) {
 			return [];
 		}
-		return array_values( array_filter(
-			array_map( static fn( mixed $s ): string => is_scalar( $s ) ? trim( (string) $s ) : '', $value ),
-			static fn( string $s ): bool => $s !== ''
-		) );
+		return array_values(
+			array_filter(
+				array_map( static fn( mixed $s ): string => is_scalar( $s ) ? trim( (string) $s ) : '', $value ),
+				static fn( string $s ): bool => '' !== $s
+			)
+		);
 	}
 }

@@ -49,13 +49,15 @@ class Prompts {
 			}
 
 			$description = (string) ( $skill['description'] ?? '' );
-			$body        = Parser::render_skill_md( [
-				'name'           => $slug,
-				'description'    => $description,
-				'body'           => (string) ( $skill['body'] ?? '' ),
-				'enable_prompt'  => (bool) ( $skill['enable_prompt']  ?? true ),
-				'enable_agentic' => (bool) ( $skill['enable_agentic'] ?? true ),
-			] );
+			$body        = Parser::render_skill_md(
+				[
+					'name'           => $slug,
+					'description'    => $description,
+					'body'           => (string) ( $skill['body'] ?? '' ),
+					'enable_prompt'  => (bool) ( $skill['enable_prompt'] ?? true ),
+					'enable_agentic' => (bool) ( $skill['enable_agentic'] ?? true ),
+				]
+			);
 
 			( new SkillPromptAbility(
 				$slug,

@@ -19,9 +19,11 @@ use AllyWorker\REST\AdminAccessEndpoint;
  * @since 1.0.0
  */
 class CreateAdminAccessLink extends AbstractAbility {
+	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-site';
 	}
+
 	/** {@inheritDoc} */
 	public function get_name(): string {
 		return 'allyworker/create-admin-access-link';
@@ -75,19 +77,52 @@ class CreateAdminAccessLink extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'exchange_url'       => [ 'type' => 'string', 'description' => 'POST this URL with access_token in token_header and access_nonce in nonce_header to receive a login_url.' ],
-				'exchange_method'    => [ 'type' => 'string', 'description' => 'HTTP method for the exchange request.' ],
-				'access_token'       => [ 'type' => 'string', 'description' => 'One-time bearer token. Send as the token_header value.' ],
-				'token_header'       => [ 'type' => 'string', 'description' => 'HTTP header that must carry access_token.' ],
-				'access_nonce'       => [ 'type' => 'string', 'description' => 'Binding nonce. Send as the nonce_header value.' ],
-				'nonce_header'       => [ 'type' => 'string', 'description' => 'HTTP header that must carry access_nonce.' ],
-				'expires_at'         => [ 'type' => 'integer', 'description' => 'Unix timestamp when the token expires.' ],
-				'session_expires_in' => [ 'type' => 'integer', 'description' => 'Browser admin session duration in seconds.' ],
-				'redirect_url'       => [ 'type' => 'string', 'description' => 'Admin URL opened after the token is consumed.' ],
-				'one_time'           => [ 'type' => 'boolean', 'description' => 'Whether the URL can only be used once.' ],
-				'curl_example'       => [ 'type' => 'string', 'description' => 'Example curl command for the exchange step.' ],
+				'exchange_url'       => [
+					'type'        => 'string',
+					'description' => 'POST this URL with access_token in token_header and access_nonce in nonce_header to receive a login_url.',
+				],
+				'exchange_method'    => [
+					'type'        => 'string',
+					'description' => 'HTTP method for the exchange request.',
+				],
+				'access_token'       => [
+					'type'        => 'string',
+					'description' => 'One-time bearer token. Send as the token_header value.',
+				],
+				'token_header'       => [
+					'type'        => 'string',
+					'description' => 'HTTP header that must carry access_token.',
+				],
+				'access_nonce'       => [
+					'type'        => 'string',
+					'description' => 'Binding nonce. Send as the nonce_header value.',
+				],
+				'nonce_header'       => [
+					'type'        => 'string',
+					'description' => 'HTTP header that must carry access_nonce.',
+				],
+				'expires_at'         => [
+					'type'        => 'integer',
+					'description' => 'Unix timestamp when the token expires.',
+				],
+				'session_expires_in' => [
+					'type'        => 'integer',
+					'description' => 'Browser admin session duration in seconds.',
+				],
+				'redirect_url'       => [
+					'type'        => 'string',
+					'description' => 'Admin URL opened after the token is consumed.',
+				],
+				'one_time'           => [
+					'type'        => 'boolean',
+					'description' => 'Whether the URL can only be used once.',
+				],
+				'curl_example'       => [
+					'type'        => 'string',
+					'description' => 'Example curl command for the exchange step.',
+				],
 			],
-			'required' => [
+			'required'   => [
 				'exchange_url',
 				'exchange_method',
 				'access_token',
@@ -104,18 +139,25 @@ class CreateAdminAccessLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Two-step flow:',
-			'1. Call this ability to get exchange_url, access_token, access_nonce, token_header, nonce_header.',
-			'2. POST to exchange_url with access_token in token_header and access_nonce in nonce_header.',
-			'3. The exchange returns a login_url. Open login_url in the browser — it sets a WordPress auth cookie and redirects to wp-admin.',
-			'The login_url is one-time and expires in 60 seconds. Use it immediately after the exchange.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Two-step flow:',
+				'1. Call this ability to get exchange_url, access_token, access_nonce, token_header, nonce_header.',
+				'2. POST to exchange_url with access_token in token_header and access_nonce in nonce_header.',
+				'3. The exchange returns a login_url. Open login_url in the browser — it sets a WordPress auth cookie and redirects to wp-admin.',
+				'The login_url is one-time and expires in 60 seconds. Use it immediately after the exchange.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */

@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<ruleset name="AllyWorker">
+    <file>includes/</file>
+    <file>allyworker.php</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/assets/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+    <exclude-pattern>*/stubs/*</exclude-pattern>
+
+    <arg value="sp"/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg name="basepath" value="."/>
+
+    <config name="testVersion" value="8.0-"/>
+    <config name="minimum_supported_wp_version" value="6.9"/>
+
+    <!-- Require [] short array syntax (Mago standard); forbid long array() syntax -->
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+
+    <rule ref="WordPress">
+        <!-- PSR-4 uses PascalCase filenames — incompatible with WP file naming sniff -->
+        <exclude name="WordPress.Files.FileName"/>
+        <!-- Typed parameters + return types make these redundant -->
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+        <exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamName"/>
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+        <exclude name="Squiz.Commenting.FileComment.Missing"/>
+        <exclude name="Squiz.Commenting.FileComment.MissingPackageTag"/>
+        <!-- Closures and anonymous functions in hooks don't need global prefix -->
+        <exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound"/>
+        <!-- PHPCSExtra (pulled in by WPCS 3.x) forbids [] — conflicts with Mago formatting -->
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+        <!-- PHPCSExtra NormalizedArrays sniffs conflict with Mago's brace/comma style -->
+        <exclude name="NormalizedArrays.Arrays.ArrayBraceSpacing"/>
+        <exclude name="NormalizedArrays.Arrays.CommaAfterLast"/>
+        <!-- PEAR function call signature sniffs conflict with Mago's call formatting -->
+        <exclude name="PEAR.Functions.FunctionCallSignature.ContentAfterOpenBracket"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.CloseBracketLine"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.MultipleArguments"/>
+        <!-- Generic docblock short description — noisy on class constants and private helpers -->
+        <exclude name="Generic.Commenting.DocComment.MissingShort"/>
+        <!-- Commented-out code detection gives false positives on intentional stubs -->
+        <exclude name="Squiz.PHP.CommentedOutCode.Found"/>
+        <!-- Generic type hints (list<T>, array<K,V>) can't always match PHP's `array` native type -->
+        <exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+        <!-- PHPCSExtra: Elvis operator (?:) is valid PHP and used intentionally -->
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+        <!-- Custom plugin tables require direct queries; caching would add complexity without benefit -->
+        <exclude name="WordPress.DB.DirectDatabaseQuery.DirectQuery"/>
+        <exclude name="WordPress.DB.DirectDatabaseQuery.NoCaching"/>
+        <!-- Silenced @unlink/@fopen errors on temp files are idiomatic; would need file_exists everywhere -->
+        <exclude name="WordPress.PHP.NoSilencedErrors.Discouraged"/>
+        <!-- Interface-conformance parameters may be intentionally unused -->
+        <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter.Found"/>
+        <!-- PHP 8.0 reserves 'readonly' as a keyword but it is valid as a parameter name in 8.0 -->
+        <exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+        <!-- base64_encode/decode and shell_exec are used for legitimate encoding and subprocess needs -->
+        <exclude name="WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode"/>
+        <exclude name="WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode"/>
+        <exclude name="WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open"/>
+        <exclude name="WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec"/>
+        <!-- Typed class properties (private string $foo) make @var redundant -->
+        <exclude name="Squiz.Commenting.VariableComment.MissingVar"/>
+        <!-- Functions that delegate throws through called methods correctly document inherited exceptions -->
+        <exclude name="Squiz.Commenting.FunctionComment.ThrowsNoMatchingThrow"/>
+        <!-- urlencode vs rawurlencode is intentional in certain URL contexts -->
+        <exclude name="WordPress.PHP.DiscouragedPHPFunctions.urlencode_urlencode"/>
+    </rule>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="allyworker"/>
+            </property>
+        </properties>
+    </rule>
+
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="allyworker"/>
+                <element value="AllyWorker"/>
+                <element value="ALLY_WORKER"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Match Mago print-width -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="200"/>
+        </properties>
+    </rule>
+</ruleset>

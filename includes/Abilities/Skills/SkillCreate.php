@@ -50,11 +50,28 @@ class SkillCreate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'Unique slug for the skill.' ],
-				'description'    => [ 'type' => 'string', 'description' => 'One-line trigger description.' ],
-				'body'           => [ 'type' => 'string', 'description' => 'Markdown body of the skill.' ],
-				'enable_agentic' => [ 'type' => 'boolean', 'description' => 'Auto-fire when description matches. Default: true.', 'default' => true ],
-				'enable_prompt'  => [ 'type' => 'boolean', 'description' => 'Expose in AI client prompt menu. Default: true.', 'default' => true ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'Unique slug for the skill.',
+				],
+				'description'    => [
+					'type'        => 'string',
+					'description' => 'One-line trigger description.',
+				],
+				'body'           => [
+					'type'        => 'string',
+					'description' => 'Markdown body of the skill.',
+				],
+				'enable_agentic' => [
+					'type'        => 'boolean',
+					'description' => 'Auto-fire when description matches. Default: true.',
+					'default'     => true,
+				],
+				'enable_prompt'  => [
+					'type'        => 'boolean',
+					'description' => 'Expose in AI client prompt menu. Default: true.',
+					'default'     => true,
+				],
 				'on_conflict'    => [
 					'type'        => 'string',
 					'enum'        => [ 'fail', 'replace', 'rename' ],
@@ -62,7 +79,7 @@ class SkillCreate extends AbstractAbility {
 					'default'     => 'fail',
 				],
 			],
-			'required' => [ 'name', 'description', 'body' ],
+			'required'   => [ 'name', 'description', 'body' ],
 		];
 	}
 
@@ -71,17 +88,31 @@ class SkillCreate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'id'     => [ 'type' => 'integer', 'description' => 'Database ID of the created skill.' ],
-				'name'   => [ 'type' => 'string', 'description' => 'Final skill name (may differ when on_conflict=rename).' ],
-				'action' => [ 'type' => 'string', 'enum' => [ 'created', 'replaced', 'renamed' ], 'description' => 'What was done.' ],
+				'id'     => [
+					'type'        => 'integer',
+					'description' => 'Database ID of the created skill.',
+				],
+				'name'   => [
+					'type'        => 'string',
+					'description' => 'Final skill name (may differ when on_conflict=rename).',
+				],
+				'action' => [
+					'type'        => 'string',
+					'enum'        => [ 'created', 'replaced', 'renamed' ],
+					'description' => 'What was done.',
+				],
 			],
-			'required' => [ 'id', 'name', 'action' ],
+			'required'   => [ 'id', 'name', 'action' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */

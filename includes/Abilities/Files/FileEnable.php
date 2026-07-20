@@ -63,16 +63,29 @@ class FileEnable extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'disabled_path' => [ 'type' => 'string', 'description' => 'Absolute path of the disabled file.' ],
-				'enabled_path'  => [ 'type' => 'string', 'description' => 'Absolute path after renaming (.disabled suffix removed).' ],
-				'enabled'       => [ 'type' => 'boolean', 'description' => 'Whether the file was actually renamed.' ],
+				'disabled_path' => [
+					'type'        => 'string',
+					'description' => 'Absolute path of the disabled file.',
+				],
+				'enabled_path'  => [
+					'type'        => 'string',
+					'description' => 'Absolute path after renaming (.disabled suffix removed).',
+				],
+				'enabled'       => [
+					'type'        => 'boolean',
+					'description' => 'Whether the file was actually renamed.',
+				],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

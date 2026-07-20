@@ -61,7 +61,7 @@ class GetPageSettings extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Read Astra per-page/post meta settings for a specific post ID or post title. '
+			'Read Astra per-page/post meta settings for a specific post ID or post title. ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'These settings override the global astra-settings for that page only. '
 			. 'Returns an object with all Astra meta keys and their current values.',
 			'allyworker'
@@ -125,7 +125,11 @@ INSTR;
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -143,7 +147,7 @@ INSTR;
 		foreach ( self::META_KEYS as $key ) {
 			/** @var mixed $value */
 			$value          = get_post_meta( $post_id, $key, true );
-			$result[ $key ] = ( $value !== false ) ? $value : '';
+			$result[ $key ] = ( false !== $value ) ? $value : '';
 		}
 
 		return wp_json_encode( $result, JSON_PRETTY_PRINT ) ?: '{}';
@@ -171,15 +175,17 @@ INSTR;
 			return $id;
 		}
 
-		if ( isset( $input['post_title'] ) && is_string( $input['post_title'] ) && $input['post_title'] !== '' ) {
+		if ( isset( $input['post_title'] ) && is_string( $input['post_title'] ) && '' !== $input['post_title'] ) {
 			$title = sanitize_text_field( $input['post_title'] );
-			$query = new \WP_Query( [
-				'title'          => $title,
-				'post_type'      => 'any',
-				'posts_per_page' => 1,
-				'post_status'    => 'any',
-				'fields'         => 'ids',
-			] );
+			$query = new \WP_Query(
+				[
+					'title'          => $title,
+					'post_type'      => 'any',
+					'posts_per_page' => 1,
+					'post_status'    => 'any',
+					'fields'         => 'ids',
+				]
+			);
 			if ( empty( $query->posts ) ) {
 				return new \WP_Error(
 					'allyworker_post_not_found',

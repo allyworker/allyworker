@@ -128,11 +128,11 @@ class Parser {
 	public static function render_skill_md( array $skill ): string {
 		return sprintf(
 			"---\nname: %s\ndescription: %s\nenable_prompt: %s\nenable_agentic: %s\n---\n\n%s",
-			$skill['name']           ?? '',
+			$skill['name'] ?? '',
 			str_replace( "\n", ' ', $skill['description'] ?? '' ),
-			( $skill['enable_prompt']  ?? true )  ? 'true' : 'false',
-			( $skill['enable_agentic'] ?? true )  ? 'true' : 'false',
-			$skill['body']           ?? ''
+			( $skill['enable_prompt'] ?? true ) ? 'true' : 'false',
+			( $skill['enable_agentic'] ?? true ) ? 'true' : 'false',
+			$skill['body'] ?? ''
 		);
 	}
 }

@@ -18,9 +18,11 @@ use AllyWorker\Abilities\AbstractAbility;
  * @since 1.0.0
  */
 class OptionSet extends AbstractAbility {
+	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-site';
 	}
+
 	/** {@inheritDoc} */
 	public function get_name(): string {
 		return 'allyworker/option-set';
@@ -49,7 +51,7 @@ class OptionSet extends AbstractAbility {
 					'type'        => 'string',
 					'description' => 'The value to store.',
 				],
-				'autoload' => [
+				'autoload'     => [
 					'type'        => 'boolean',
 					'description' => 'Whether to autoload this option. Default: false.',
 					'default'     => false,
@@ -69,7 +71,11 @@ class OptionSet extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

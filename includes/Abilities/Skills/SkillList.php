@@ -45,17 +45,28 @@ class SkillList extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
-		return [ 'type' => 'object', 'properties' => [], 'required' => [] ];
+		return [
+			'type'       => 'object',
+			'properties' => [],
+			'required'   => [],
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_output_schema(): array {
-		return [ 'type' => 'string', 'description' => 'JSON array of skill metadata objects.' ];
+		return [
+			'type'        => 'string',
+			'description' => 'JSON array of skill metadata objects.',
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

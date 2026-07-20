@@ -45,8 +45,8 @@ class EnableFinalization extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'batch_id' => [
 					'type'        => 'integer',
 					'description' => 'Gutenberg batch id to enable finalization for.',
@@ -64,18 +64,25 @@ class EnableFinalization extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Call after allyworker/gutenberg-add-pending-change to transition the batch from draft to ready.',
-			'After calling this, the Block Editor Queue page will automatically begin finalization if it is open.',
-			'Check finalizer_runtime.online; if false ask the user to open finalization_url (the queue dashboard) and keep it open.',
-			'Watch sse_url with curl -N or poll poll_url until the batch is finalized, failed, or conflicted.',
-			'Do not treat the Gutenberg changes as live until finalization completes.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Call after allyworker/gutenberg-add-pending-change to transition the batch from draft to ready.',
+				'After calling this, the Block Editor Queue page will automatically begin finalization if it is open.',
+				'Check finalizer_runtime.online; if false ask the user to open finalization_url (the queue dashboard) and keep it open.',
+				'Watch sse_url with curl -N or poll poll_url until the batch is finalized, failed, or conflicted.',
+				'Do not treat the Gutenberg changes as live until finalization completes.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */
@@ -118,7 +125,7 @@ class EnableFinalization extends AbstractAbility {
 
 		// Ensure there is at least one item.
 		$items = GutenbergStorage::get_items( $batch->ID );
-		if ( $items === [] ) {
+		if ( [] === $items ) {
 			return new \WP_Error(
 				'gutenberg_batch_empty',
 				sprintf( 'Gutenberg batch %d has no items. Add at least one change with allyworker/gutenberg-add-pending-change.', $batch->ID ),

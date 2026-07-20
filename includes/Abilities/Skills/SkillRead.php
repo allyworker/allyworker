@@ -45,9 +45,12 @@ class SkillRead extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name' => [ 'type' => 'string', 'description' => 'The skill name/slug.' ],
+				'name' => [
+					'type'        => 'string',
+					'description' => 'The skill name/slug.',
+				],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -58,19 +61,32 @@ class SkillRead extends AbstractAbility {
 			'properties' => [
 				'name'           => [ 'type' => 'string' ],
 				'description'    => [ 'type' => 'string' ],
-				'body'           => [ 'type' => 'string', 'description' => 'Full skill body (Markdown).' ],
+				'body'           => [
+					'type'        => 'string',
+					'description' => 'Full skill body (Markdown).',
+				],
 				'enable_agentic' => [ 'type' => 'boolean' ],
 				'enable_prompt'  => [ 'type' => 'boolean' ],
-				'source'         => [ 'type' => 'string', 'description' => 'Source ID (e.g. "user-db").' ],
-				'source_label'   => [ 'type' => 'string', 'description' => 'Human-readable source label.' ],
+				'source'         => [
+					'type'        => 'string',
+					'description' => 'Source ID (e.g. "user-db").',
+				],
+				'source_label'   => [
+					'type'        => 'string',
+					'description' => 'Human-readable source label.',
+				],
 			],
-			'required' => [ 'name', 'body', 'source', 'source_label' ],
+			'required'   => [ 'name', 'body', 'source', 'source_label' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

@@ -45,9 +45,12 @@ class SkillDelete extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name' => [ 'type' => 'string', 'description' => 'The skill name/slug to delete.' ],
+				'name' => [
+					'type'        => 'string',
+					'description' => 'The skill name/slug to delete.',
+				],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -56,16 +59,26 @@ class SkillDelete extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'    => [ 'type' => 'string', 'description' => 'Skill name.' ],
-				'deleted' => [ 'type' => 'boolean', 'description' => 'True when the skill was deleted; false when it did not exist.' ],
+				'name'    => [
+					'type'        => 'string',
+					'description' => 'Skill name.',
+				],
+				'deleted' => [
+					'type'        => 'boolean',
+					'description' => 'True when the skill was deleted; false when it did not exist.',
+				],
 			],
-			'required' => [ 'name', 'deleted' ],
+			'required'   => [ 'name', 'deleted' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => true, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => true,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

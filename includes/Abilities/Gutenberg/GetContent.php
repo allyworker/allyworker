@@ -68,7 +68,7 @@ class GetContent extends AbstractAbility {
 					'default'     => false,
 				],
 			],
-			'required' => [ 'post_id' ],
+			'required'   => [ 'post_id' ],
 		];
 	}
 
@@ -90,7 +90,11 @@ class GetContent extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

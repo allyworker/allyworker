@@ -50,7 +50,7 @@ class GetFinalizationUrl extends AbstractAbility {
 					'description' => 'Gutenberg batch id returned by allyworker/gutenberg-write-content or allyworker/gutenberg-enable-batch-finalization.',
 				],
 			],
-			'required' => [ 'batch_id' ],
+			'required'   => [ 'batch_id' ],
 		];
 	}
 
@@ -61,7 +61,10 @@ class GetFinalizationUrl extends AbstractAbility {
 			'properties' => [
 				'batch_id'          => [ 'type' => 'integer' ],
 				'batch_status'      => [ 'type' => 'string' ],
-				'finalization_url'  => [ 'type' => 'string', 'description' => 'Open this in a browser to apply the queued Gutenberg changes.' ],
+				'finalization_url'  => [
+					'type'        => 'string',
+					'description' => 'Open this in a browser to apply the queued Gutenberg changes.',
+				],
 				'finalizer_runtime' => [ 'type' => 'object' ],
 				'user_instruction'  => [ 'type' => 'string' ],
 			],
@@ -70,17 +73,24 @@ class GetFinalizationUrl extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Call after allyworker/gutenberg-write-content or allyworker/gutenberg-enable-batch-finalization to get the finalization link.',
-			'Share finalization_url with the user — they open the Block Editor Queue page which processes the blocks automatically.',
-			'Stream finalizer_runtime.sse_url with curl -N or poll poll_url until the batch is finalized, failed, or conflicted.',
-			'Do not treat the changes as live until finalization completes.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Call after allyworker/gutenberg-write-content or allyworker/gutenberg-enable-batch-finalization to get the finalization link.',
+				'Share finalization_url with the user — they open the Block Editor Queue page which processes the blocks automatically.',
+				'Stream finalizer_runtime.sse_url with curl -N or poll poll_url until the batch is finalized, failed, or conflicted.',
+				'Do not treat the changes as live until finalization completes.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */

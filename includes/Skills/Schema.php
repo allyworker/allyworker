@@ -76,6 +76,8 @@ class Schema {
 
 	/**
 	 * Return the full skills table name with prefix.
+	 *
+	 * @return string
 	 */
 	public static function table_name(): string {
 		global $wpdb;
@@ -84,6 +86,8 @@ class Schema {
 
 	/**
 	 * Return the full revisions table name with prefix.
+	 *
+	 * @return string
 	 */
 	public static function revisions_table_name(): string {
 		global $wpdb;

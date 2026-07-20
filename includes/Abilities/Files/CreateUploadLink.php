@@ -84,14 +84,38 @@ class CreateUploadLink extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'upload_url'    => [ 'type' => 'string', 'description' => 'Temporary upload endpoint URL.' ],
-				'upload_token'  => [ 'type' => 'string', 'description' => 'Temporary bearer token. Send as the token_header value.' ],
-				'token_header'  => [ 'type' => 'string', 'description' => 'HTTP header that must carry upload_token.' ],
-				'method'        => [ 'type' => 'string', 'description' => 'Recommended HTTP method.' ],
-				'path'          => [ 'type' => 'string', 'description' => 'Absolute destination path.' ],
-				'expires_at'    => [ 'type' => 'integer', 'description' => 'Unix timestamp when the upload token expires.' ],
-				'max_bytes'     => [ 'type' => 'integer', 'description' => 'Maximum upload size accepted by the endpoint.' ],
-				'overwrite'     => [ 'type' => 'boolean', 'description' => 'Whether existing files may be replaced.' ],
+				'upload_url'    => [
+					'type'        => 'string',
+					'description' => 'Temporary upload endpoint URL.',
+				],
+				'upload_token'  => [
+					'type'        => 'string',
+					'description' => 'Temporary bearer token. Send as the token_header value.',
+				],
+				'token_header'  => [
+					'type'        => 'string',
+					'description' => 'HTTP header that must carry upload_token.',
+				],
+				'method'        => [
+					'type'        => 'string',
+					'description' => 'Recommended HTTP method.',
+				],
+				'path'          => [
+					'type'        => 'string',
+					'description' => 'Absolute destination path.',
+				],
+				'expires_at'    => [
+					'type'        => 'integer',
+					'description' => 'Unix timestamp when the upload token expires.',
+				],
+				'max_bytes'     => [
+					'type'        => 'integer',
+					'description' => 'Maximum upload size accepted by the endpoint.',
+				],
+				'overwrite'     => [
+					'type'        => 'boolean',
+					'description' => 'Whether existing files may be replaced.',
+				],
 				'curl_examples' => [
 					'type'        => 'array',
 					'description' => 'Example curl commands. Replace /path/to/local-file with the local file to upload.',
@@ -103,18 +127,25 @@ class CreateUploadLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
-			'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
-			'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-			'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/wp-allyworker-sandbox/.',
-			'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
+				'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
+				'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
+				'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/wp-allyworker-sandbox/.',
+				'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */

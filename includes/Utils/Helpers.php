@@ -8,8 +8,11 @@
 declare( strict_types=1 );
 
 namespace AllyWorker\Utils;
+
 /**
  * Class Helpers
+ *
+ * @since 1.0.0
  */
 class Helpers {
 
@@ -22,6 +25,9 @@ class Helpers {
 	 *
 	 * Every ability passes this as its permission_callback so the check is
 	 * consistent and testable in one place.
+	 *
+	 * @since 1.0.0
+	 * @return bool|\WP_Error True if authorized, WP_Error otherwise.
 	 */
 	public static function ability_permission(): bool|\WP_Error {
 		if ( ! is_user_logged_in() ) {

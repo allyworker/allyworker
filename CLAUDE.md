@@ -135,6 +135,8 @@ All changes must pass before committing:
 ```bash
 composer lint        # PHPLint syntax check
 composer analyze     # PHPStan level 8 + WordPress stubs (phpstan.neon)
+composer phpcs       # PHPCS + WordPress Coding Standards (ruleset: phpcs.xml)
+composer phpcbf      # Auto-fix PHPCS violations where possible
 composer test        # PHPUnit
 npm run lint         # wp-scripts lint-js + lint-style
 npm run build        # webpack via @wordpress/scripts (JSX + SCSS → assets/)

@@ -36,7 +36,7 @@ class UpdateSettings extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Merge one or more Astra customizer settings into the astra-settings option. '
+			'Merge one or more Astra customizer settings into the astra-settings option. ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'Only the keys you supply are changed; everything else is preserved. '
 			. 'Pass flush_cache: true (default) to regenerate the dynamic CSS immediately.',
 			'allyworker'
@@ -87,12 +87,12 @@ INSTR;
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'updated'     => [
+				'updated'       => [
 					'type'        => 'array',
 					'items'       => [ 'type' => 'string' ],
 					'description' => 'Keys that were changed.',
 				],
-				'unchanged'   => [
+				'unchanged'     => [
 					'type'        => 'array',
 					'items'       => [ 'type' => 'string' ],
 					'description' => 'Keys whose value was already identical.',
@@ -107,7 +107,11 @@ INSTR;
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -129,7 +133,7 @@ INSTR;
 		$unchanged = [];
 
 		foreach ( $incoming as $key => $value ) {
-			if ( ! is_string( $key ) || $key === '' ) {
+			if ( ! is_string( $key ) || '' === $key ) {
 				continue;
 			}
 			// Loose comparison — Astra stores mixed types (strings, ints, arrays).
@@ -142,19 +146,19 @@ INSTR;
 			$updated[]       = $key;
 		}
 
-		if ( $updated !== [] ) {
+		if ( [] !== $updated ) {
 			update_option( 'astra-settings', $current, false );
 		}
 
-		$flush        = ! array_key_exists( 'flush_cache', $input ) || true === $input['flush_cache'];
+		$flush         = ! array_key_exists( 'flush_cache', $input ) || true === $input['flush_cache'];
 		$cache_flushed = false;
 		if ( $flush ) {
 			$cache_flushed = FlushCache::flush();
 		}
 
 		return [
-			'updated'      => $updated,
-			'unchanged'    => $unchanged,
+			'updated'       => $updated,
+			'unchanged'     => $unchanged,
 			'cache_flushed' => $cache_flushed,
 		];
 	}

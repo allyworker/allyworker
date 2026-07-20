@@ -79,7 +79,11 @@ class SkillPromptAbility extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -89,7 +93,10 @@ class SkillPromptAbility extends AbstractAbility {
 			'messages' => [
 				[
 					'role'    => 'user',
-					'content' => [ 'type' => 'text', 'text' => $this->body ],
+					'content' => [
+						'type' => 'text',
+						'text' => $this->body,
+					],
 				],
 			],
 		];
@@ -102,7 +109,7 @@ class SkillPromptAbility extends AbstractAbility {
 	 * @return array<string, mixed>
 	 */
 	public function get_config(): array {
-		$config                      = parent::get_config();
+		$config                        = parent::get_config();
 		$config['meta']['mcp']['type'] = 'prompt';
 		return $config;
 	}

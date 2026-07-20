@@ -45,13 +45,16 @@ class SkillUpdate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'The skill name/slug to update.' ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'The skill name/slug to update.',
+				],
 				'description'    => [ 'type' => 'string' ],
 				'body'           => [ 'type' => 'string' ],
 				'enable_agentic' => [ 'type' => 'boolean' ],
 				'enable_prompt'  => [ 'type' => 'boolean' ],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -60,20 +63,27 @@ class SkillUpdate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'Skill name.' ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'Skill name.',
+				],
 				'changed_fields' => [
 					'type'        => 'array',
 					'items'       => [ 'type' => 'string' ],
 					'description' => 'List of fields that were updated.',
 				],
 			],
-			'required' => [ 'name', 'changed_fields' ],
+			'required'   => [ 'name', 'changed_fields' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

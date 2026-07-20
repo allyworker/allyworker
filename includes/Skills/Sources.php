@@ -75,10 +75,10 @@ class Sources {
 		$result  = [];
 
 		foreach ( self::all() as $skill ) {
-			if ( trim( (string) ( $skill['description'] ?? '' ) ) === '' ) {
+			if ( '' === trim( (string) ( $skill['description'] ?? '' ) ) ) {
 				continue;
 			}
-			if ( trim( (string) ( $skill['body'] ?? '' ) ) === '' ) {
+			if ( '' === trim( (string) ( $skill['body'] ?? '' ) ) ) {
 				continue;
 			}
 			if ( ! ( $skill[ $key ] ?? $default ) ) {
@@ -141,7 +141,7 @@ class Sources {
 	 * @return list<array{slug: string, name: string, description: string, body: string, enable_prompt: bool, enable_agentic: bool}>
 	 */
 	public static function load_user_db(): array {
-		$rows = Repository::instance()->all();
+		$rows   = Repository::instance()->all();
 		$result = [];
 		foreach ( $rows as $row ) {
 			$slug = Parser::normalize_slug( (string) $row['name'] );

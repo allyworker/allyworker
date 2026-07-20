@@ -62,7 +62,7 @@ class GutenbergHelpers {
 				$entry['attributes'] = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : [];
 			}
 
-			if ( $inner_blocks !== [] && $depth < $max_depth ) {
+			if ( [] !== $inner_blocks && $depth < $max_depth ) {
 				$entry['innerBlocks'] = self::shape_blocks( $inner_blocks, $max_depth, $include_attributes, $depth + 1 );
 			}
 

@@ -141,7 +141,10 @@ abstract class AbstractAbility {
 			'permission_callback' => [ $this, 'check_permission' ],
 			'meta'                => [
 				'annotations' => $annotations,
-				'mcp'         => [ 'public' => true, 'type' => 'tool' ],
+				'mcp'         => [
+					'public' => true,
+					'type'   => 'tool',
+				],
 			],
 		];
 	}

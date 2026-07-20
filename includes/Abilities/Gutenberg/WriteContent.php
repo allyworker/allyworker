@@ -55,7 +55,10 @@ class WriteContent extends AbstractAbility {
 				'block_spec'     => [
 					'type'        => 'array',
 					'description' => 'Top-level Gutenberg block specs: [{name, attributes?, innerBlocks?}].',
-					'items'       => [ 'type' => 'object', 'additionalProperties' => true ],
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => true,
+					],
 				],
 				'label'          => [
 					'type'        => 'string',
@@ -73,7 +76,7 @@ class WriteContent extends AbstractAbility {
 					'default'     => false,
 				],
 			],
-			'required' => [ 'post_id', 'block_spec' ],
+			'required'   => [ 'post_id', 'block_spec' ],
 		];
 	}
 
@@ -96,18 +99,25 @@ class WriteContent extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => true, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => true,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Queues one Gutenberg block change and enables finalization in a single call.',
-			'After calling this, the Block Editor Queue (finalization_url / finalizer_runtime.dashboard_url) will begin processing automatically if it is open.',
-			'If finalizer_runtime.online is false, ask the user to open finalization_url and keep it open.',
-			'Stream sse_url with curl -N or poll poll_url with curl until the batch is finalized, failed, or conflicted.',
-			'Do not treat the Gutenberg changes as live until finalization completes.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Queues one Gutenberg block change and enables finalization in a single call.',
+				'After calling this, the Block Editor Queue (finalization_url / finalizer_runtime.dashboard_url) will begin processing automatically if it is open.',
+				'If finalizer_runtime.online is false, ask the user to open finalization_url and keep it open.',
+				'Stream sse_url with curl -N or poll poll_url with curl until the batch is finalized, failed, or conflicted.',
+				'Do not treat the Gutenberg changes as live until finalization completes.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */
@@ -143,7 +153,7 @@ class WriteContent extends AbstractAbility {
 		$label      = is_string( $input['label'] ?? null ) ? trim( $input['label'] ) : '';
 		$agent_note = is_string( $input['agent_note'] ?? null ) ? trim( $input['agent_note'] ) : '';
 
-		if ( $label === '' ) {
+		if ( '' === $label ) {
 			$label = sprintf(
 				/* translators: %1$s post type, %2$d post ID */
 				__( 'Gutenberg change for %1$s #%2$d', 'allyworker' ),

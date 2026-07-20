@@ -53,7 +53,7 @@ class SkillListRevisions extends AbstractAbility {
 					'description' => 'Skill name/slug.',
 				],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -72,14 +72,18 @@ class SkillListRevisions extends AbstractAbility {
 					'enable_prompt'  => [ 'type' => 'boolean' ],
 					'created_at'     => [ 'type' => 'string' ],
 				],
-				'required' => [ 'id', 'skill_name', 'description', 'body', 'enable_agentic', 'enable_prompt', 'created_at' ],
+				'required'   => [ 'id', 'skill_name', 'description', 'body', 'enable_agentic', 'enable_prompt', 'created_at' ],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

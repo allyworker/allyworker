@@ -45,8 +45,8 @@ class AddPaddingChange extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'batch_id'         => [
 					'type'        => 'integer',
 					'description' => 'Gutenberg batch to append to. Omit to create a new batch automatically.',
@@ -91,7 +91,10 @@ class AddPaddingChange extends AbstractAbility {
 				'block_spec'       => [
 					'type'        => 'array',
 					'description' => 'Top-level Gutenberg block specs: [{name, attributes?, innerBlocks?}].',
-					'items'       => [ 'type' => 'object', 'additionalProperties' => true ],
+					'items'       => [
+						'type'                 => 'object',
+						'additionalProperties' => true,
+					],
 				],
 				'allow_raw_html'   => [
 					'type'        => 'boolean',
@@ -111,17 +114,24 @@ class AddPaddingChange extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Queues one Gutenberg block change. Omit batch_id to auto-create a batch.',
-			'After adding all changes, call allyworker/gutenberg-enable-batch-finalization to transition the batch from draft to ready and unlock the Block Editor Queue.',
-			'The changes are not live until finalization completes.',
-			'If finalizer_runtime.online is false, ask the user to open finalizer_runtime.dashboard_url before enabling finalization.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Queues one Gutenberg block change. Omit batch_id to auto-create a batch.',
+				'After adding all changes, call allyworker/gutenberg-enable-batch-finalization to transition the batch from draft to ready and unlock the Block Editor Queue.',
+				'The changes are not live until finalization completes.',
+				'If finalizer_runtime.online is false, ask the user to open finalizer_runtime.dashboard_url before enabling finalization.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */

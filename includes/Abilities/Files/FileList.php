@@ -43,8 +43,8 @@ class FileList extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'path'           => [
 					'type'        => 'string',
 					'description' => 'Absolute path or path relative to ABSPATH.',
@@ -84,7 +84,10 @@ class FileList extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'path'      => [ 'type' => 'string', 'description' => 'Resolved absolute path.' ],
+				'path'      => [
+					'type'        => 'string',
+					'description' => 'Resolved absolute path.',
+				],
 				'entries'   => [
 					'type'  => 'array',
 					'items' => [
@@ -92,23 +95,36 @@ class FileList extends AbstractAbility {
 						'properties' => [
 							'name'        => [ 'type' => 'string' ],
 							'path'        => [ 'type' => 'string' ],
-							'type'        => [ 'type' => 'string', 'enum' => [ 'file', 'dir' ] ],
+							'type'        => [
+								'type' => 'string',
+								'enum' => [ 'file', 'dir' ],
+							],
 							'size'        => [ 'type' => [ 'integer', 'null' ] ],
 							'permissions' => [ 'type' => 'string' ],
 							'modified'    => [ 'type' => 'integer' ],
 						],
 					],
 				],
-				'total'     => [ 'type' => 'integer', 'description' => 'Total matching entries found (before limit).' ],
-				'truncated' => [ 'type' => 'boolean', 'description' => 'True when total exceeds the limit.' ],
+				'total'     => [
+					'type'        => 'integer',
+					'description' => 'Total matching entries found (before limit).',
+				],
+				'truncated' => [
+					'type'        => 'boolean',
+					'description' => 'True when total exceeds the limit.',
+				],
 			],
-			'required' => [ 'path', 'entries', 'total', 'truncated' ],
+			'required'   => [ 'path', 'entries', 'total', 'truncated' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

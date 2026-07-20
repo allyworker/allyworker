@@ -53,13 +53,11 @@ class Themes {
 		}
 		return $abilities;
 	}
+
 	/**
-	 * Append theme ability instances to the filtered abilities list.
+	 * Build the list of theme ability instances for this installation.
 	 *
-	 * Abilities for inactive themes still return a helpful WP_Error when the
-	 * theme is not active, rather than being silently skipped.
-	 *
-	 * @param  AbstractAbility[] $abilities Existing abilities passed by the filter.
+	 * @since 1.0.0
 	 * @return AbstractAbility[]
 	 */
 	private static function create_theme_abilities(): array {
@@ -70,6 +68,6 @@ class Themes {
 			new GetPageSettings(),
 			new SetPageSettings(),
 			new FlushCache(),
-		] ;
+		];
 	}
 }

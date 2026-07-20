@@ -18,9 +18,11 @@ use AllyWorker\Abilities\AbstractAbility;
  * @since 1.0.0
  */
 class OptionGet extends AbstractAbility {
+	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-site';
 	}
+
 	/** {@inheritDoc} */
 	public function get_name(): string {
 		return 'allyworker/option-get';
@@ -45,7 +47,7 @@ class OptionGet extends AbstractAbility {
 					'type'        => 'string',
 					'description' => 'The WordPress option name.',
 				],
-				'default' => [
+				'default'     => [
 					'type'        => 'string',
 					'description' => 'Default value if the option does not exist.',
 					'default'     => '',
@@ -65,7 +67,11 @@ class OptionGet extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

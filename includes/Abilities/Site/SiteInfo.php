@@ -18,9 +18,11 @@ use AllyWorker\Abilities\AbstractAbility;
  * @since 1.0.0
  */
 class SiteInfo extends AbstractAbility {
+	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-site';
 	}
+
 	/** {@inheritDoc} */
 	public function get_name(): string {
 		return 'allyworker/site-info';
@@ -58,7 +60,11 @@ class SiteInfo extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

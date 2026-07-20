@@ -186,10 +186,16 @@ class Abilities {
 			new Gutenberg\DeletePaddingChange(),
 			new Gutenberg\GetPadding(),
 			new Gutenberg\ListPadding(),
-			new Gutenberg\GetFinalizerRuntime()
+			new Gutenberg\GetFinalizerRuntime(),
 		];
 	}
-	
+
+	/**
+	 * Register theme and plugin abilities, then fire extension hooks.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public function add_theme_and_plugin_abilities(): void {
 		new Themes\Themes();
 		/**

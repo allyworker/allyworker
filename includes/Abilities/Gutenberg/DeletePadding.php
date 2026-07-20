@@ -45,8 +45,8 @@ class DeletePadding extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'batch_id' => [
 					'type'        => 'integer',
 					'description' => 'Gutenberg batch id to cancel.',
@@ -64,7 +64,11 @@ class DeletePadding extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => true, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => true,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

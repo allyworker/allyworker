@@ -54,7 +54,7 @@ class AbilityPolicy {
 	 */
 	public static function is_enabled( string $ability_name ): bool {
 		$option_key = self::OPTION_PREFIX . sanitize_key( str_replace( '/', '_', $ability_name ) );
-		return get_option( $option_key, 'yes' ) !== 'no';
+		return 'no' !== get_option( $option_key, 'yes' );
 	}
 
 	/**
@@ -75,7 +75,7 @@ class AbilityPolicy {
 			$option_key = self::OPTION_PREFIX . sanitize_key( str_replace( '/', '_', $id ) );
 
 			// Default is enabled ('yes'); we only act when explicitly 'no'.
-			if ( get_option( $option_key, 'yes' ) === 'no' ) {
+			if ( 'no' === get_option( $option_key, 'yes' ) ) {
 				wp_unregister_ability( $id );
 			}
 		}

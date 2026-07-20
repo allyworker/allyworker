@@ -12,6 +12,8 @@ namespace AllyWorker\Admin;
 
 /**
  * Class SandboxPage
+ *
+ * @since 1.0.0
  */
 final class SandboxPage {
 
@@ -21,6 +23,12 @@ final class SandboxPage {
 	/** Filename of the crash marker inside the sandbox directory. */
 	private const CRASHED_MARKER = '.crashed';
 
+	/**
+	 * Render the Sandbox admin page.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public static function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Insufficient permissions.', 'allyworker' ) );
@@ -37,7 +45,8 @@ final class SandboxPage {
 			<p class="allyworker-page-description">
 				<?php
 				printf(
-					/* translators: %s: sandbox directory path */
+					// translators: %s: sandbox directory path
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- %s is replaced with a hardcoded <code> tag wrapping esc_html() output
 					esc_html__( 'PHP files saved to the sandbox by AI agents. Sandbox directory: %s', 'allyworker' ),
 					'<code>' . esc_html( ALLY_WORKER_SANDBOX_DIR ) . '</code>'
 				);
@@ -50,14 +59,24 @@ final class SandboxPage {
 				<div class="notice notice-error">
 					<p>
 						<strong><?php esc_html_e( 'Safe mode is active.', 'allyworker' ); ?></strong>
-						<?php esc_html_e( 'A sandbox file caused a fatal error on a previous request. All sandbox files are suspended until you fix or delete the broken file and exit safe mode.', 'allyworker' ); ?>
+						<?php
+						// phpcs:disable Generic.Files.LineLength -- long translatable string
+						esc_html_e( 'A sandbox file caused a fatal error on a previous request. All sandbox files are suspended until you fix or delete the broken file and exit safe mode.', 'allyworker' );
+						// phpcs:enable Generic.Files.LineLength
+						?>
 					</p>
 					<p>
-						<a href="<?php echo esc_url( wp_nonce_url(
-							admin_url( 'admin.php?page=allyworker-sandbox&sandbox_action=exit_safe_mode&file_name=' . rawurlencode( self::CRASHED_MARKER ) ),
-							'allyworker_sandbox_action',
-							'allyworker_sandbox_nonce'
-						) ); ?>" class="button button-primary">
+						<a href="
+						<?php
+						echo esc_url(
+							wp_nonce_url(
+								admin_url( 'admin.php?page=allyworker-sandbox&sandbox_action=exit_safe_mode&file_name=' . rawurlencode( self::CRASHED_MARKER ) ),
+								'allyworker_sandbox_action',
+								'allyworker_sandbox_nonce'
+							)
+						);
+						?>
+						" class="button button-primary">
 							<?php esc_html_e( 'Exit Safe Mode', 'allyworker' ); ?>
 						</a>
 					</p>
@@ -80,6 +99,9 @@ final class SandboxPage {
 	}
 
 	/**
+	 * Handle sandbox form/URL actions and return any notices.
+	 *
+	 * @since 1.0.0
 	 * @return array{type: string, message: string}[]
 	 */
 	private static function handle_actions(): array {
@@ -99,7 +121,12 @@ final class SandboxPage {
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 					unlink( $crashed_file );
 				}
-				return [ [ 'type' => 'success', 'message' => __( 'Safe mode deactivated. Sandbox files will load on the next request.', 'allyworker' ) ] ];
+				return [
+					[
+						'type'    => 'success',
+						'message' => __( 'Safe mode deactivated. Sandbox files will load on the next request.', 'allyworker' ),
+					],
+				];
 			}
 
 			return [];
@@ -120,7 +147,12 @@ final class SandboxPage {
 		$file_name = sanitize_file_name( wp_unslash( $_POST['file_name'] ?? '' ) );
 
 		if ( ! $file_name || str_contains( $file_name, '/' ) || str_contains( $file_name, '\\' ) ) {
-			return [ [ 'type' => 'error', 'message' => __( 'Invalid file name.', 'allyworker' ) ] ];
+			return [
+				[
+					'type'    => 'error',
+					'message' => __( 'Invalid file name.', 'allyworker' ),
+				],
+			];
 		}
 
 		$full_path = ALLY_WORKER_SANDBOX_DIR . $file_name;
@@ -128,26 +160,49 @@ final class SandboxPage {
 		switch ( $action ) {
 			case 'enable':
 				delete_option( self::DISABLED_PREFIX . md5( $file_name ) );
-				return [ [ 'type' => 'success', 'message' => __( 'File enabled.', 'allyworker' ) ] ];
+				return [
+					[
+						'type'    => 'success',
+						'message' => __( 'File enabled.', 'allyworker' ),
+					],
+				];
 
 			case 'disable':
 				update_option( self::DISABLED_PREFIX . md5( $file_name ), true, false );
-				return [ [ 'type' => 'success', 'message' => __( 'File disabled.', 'allyworker' ) ] ];
+				return [
+					[
+						'type'    => 'success',
+						'message' => __( 'File disabled.', 'allyworker' ),
+					],
+				];
 
 			case 'delete':
 				if ( file_exists( $full_path ) && is_file( $full_path ) ) {
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 					unlink( $full_path );
 					delete_option( self::DISABLED_PREFIX . md5( $file_name ) );
-					return [ [ 'type' => 'success', 'message' => __( 'File deleted.', 'allyworker' ) ] ];
+					return [
+						[
+							'type'    => 'success',
+							'message' => __( 'File deleted.', 'allyworker' ),
+						],
+					];
 				}
-				return [ [ 'type' => 'error', 'message' => __( 'File not found.', 'allyworker' ) ] ];
+				return [
+					[
+						'type'    => 'error',
+						'message' => __( 'File not found.', 'allyworker' ),
+					],
+				];
 		}
 
 		return [];
 	}
 
 	/**
+	 * Get all PHP files in the sandbox directory.
+	 *
+	 * @since 1.0.0
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function get_sandbox_files(): array {
@@ -189,7 +244,12 @@ final class SandboxPage {
 	}
 
 	/**
-	 * @param array<string, mixed> $file
+	 * Render a single sandbox file card.
+	 *
+	 * @since 1.0.0
+	 * @param array<string, mixed> $file       File data array.
+	 * @param bool                 $is_crashed Whether the sandbox is in crash/safe-mode.
+	 * @return void
 	 */
 	private static function render_file_card( array $file, bool $is_crashed = false ): void {
 		$name      = (string) $file['name'];
@@ -198,7 +258,7 @@ final class SandboxPage {
 		$modified  = (int) $file['modified'];
 		$suspended = $is_crashed;
 		?>
-		<div class="allyworker-card <?php echo $suspended ? 'is-suspended' : ( $enabled ? 'is-enabled' : 'is-disabled' ); ?>">
+		<div class="allyworker-card <?php echo esc_attr( $suspended ? 'is-suspended' : ( $enabled ? 'is-enabled' : 'is-disabled' ) ); ?>">
 			<div class="allyworker-card__header">
 				<span class="allyworker-card__name"><?php echo esc_html( $name ); ?></span>
 				<div class="allyworker-card__badges">
@@ -225,7 +285,7 @@ final class SandboxPage {
 				<form method="post" action="" style="display:inline;">
 					<?php wp_nonce_field( 'allyworker_sandbox_action', 'allyworker_sandbox_nonce' ); ?>
 					<input type="hidden" name="file_name"      value="<?php echo esc_attr( $name ); ?>">
-					<input type="hidden" name="sandbox_action" value="<?php echo $enabled ? 'disable' : 'enable'; ?>">
+					<input type="hidden" name="sandbox_action" value="<?php echo esc_attr( $enabled ? 'disable' : 'enable' ); ?>">
 					<button type="submit" class="button button-small">
 						<?php echo $enabled ? esc_html__( 'Disable', 'allyworker' ) : esc_html__( 'Enable', 'allyworker' ); ?>
 					</button>
@@ -235,7 +295,7 @@ final class SandboxPage {
 					<input type="hidden" name="file_name"      value="<?php echo esc_attr( $name ); ?>">
 					<input type="hidden" name="sandbox_action" value="delete">
 					<button type="submit" class="button button-small button-link-delete"
-					        onclick="return confirm('<?php echo esc_js( __( 'Delete this file permanently?', 'allyworker' ) ); ?>')">
+							onclick="return confirm('<?php echo esc_js( __( 'Delete this file permanently?', 'allyworker' ) ); ?>')">
 						<?php esc_html_e( 'Delete', 'allyworker' ); ?>
 					</button>
 				</form>
@@ -246,7 +306,11 @@ final class SandboxPage {
 	}
 
 	/**
+	 * Render admin notice divs from a list of notices.
+	 *
+	 * @since 1.0.0
 	 * @param array{type: string, message: string}[] $notices
+	 * @return void
 	 */
 	private static function render_notices( array $notices ): void {
 		foreach ( $notices as $notice ) {
@@ -259,6 +323,12 @@ final class SandboxPage {
 		}
 	}
 
+	/**
+	 * Format a byte count as a human-readable string (B / KB / MB).
+	 *
+	 * @since 1.0.0
+	 * @return string Formatted size string.
+	 */
 	private static function format_bytes( int $bytes ): string {
 		if ( $bytes < 1024 ) {
 			return $bytes . ' B';

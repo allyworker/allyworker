@@ -68,10 +68,10 @@ final class AdminMenu {
 	 * @since 1.0.0
 	 */
 	private function __construct() {
-		add_action( 'admin_menu',            [ $this, 'register_menus' ] );
+		add_action( 'admin_menu', [ $this, 'register_menus' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
-		add_action( 'admin_head',            [ $this, 'inline_menu_styles' ] );
-		add_action( 'admin_bar_menu',        [ $this, 'admin_bar_indicator' ], 100 );
+		add_action( 'admin_head', [ $this, 'inline_menu_styles' ] );
+		add_action( 'admin_bar_menu', [ $this, 'admin_bar_indicator' ], 100 );
 		new ConfigurationPage();
 	}
 
@@ -138,13 +138,13 @@ final class AdminMenu {
 		);
 
 		// add_submenu_page(
-		// 	self::MENU_SLUG,
-		// 	__( 'Get Pro — AllyWorker', 'allyworker' ),
-		// 	__( 'Get Pro', 'allyworker' ),
-		// 	'manage_options',
-		// 	'allyworker-get-pro',
-		// 	[ $this, 'render_get_pro_redirect' ]
-		// );
+		// self::MENU_SLUG,
+		// __( 'Get Pro — AllyWorker', 'allyworker' ),
+		// __( 'Get Pro', 'allyworker' ),
+		// 'manage_options',
+		// 'allyworker-get-pro',
+		// [ $this, 'render_get_pro_redirect' ]
+		// ).
 	}
 
 	/**
@@ -162,27 +162,31 @@ final class AdminMenu {
 			return;
 		}
 
-		$wp_admin_bar->add_node( [
-			'id'    => 'allyworker-indicator',
-			'title' => '<span class="allyworker-ab-dot"></span>'
-				. esc_html__( 'AllyWorker ON', 'allyworker' ),
-			'href'  => admin_url( 'admin.php?page=allyworker' ),
-			'meta'  => [ 'title' => __( 'AI Abilities are active — click to configure', 'allyworker' ) ],
-		] );
+		$wp_admin_bar->add_node(
+			[
+				'id'    => 'allyworker-indicator',
+				'title' => '<span class="allyworker-ab-dot"></span>'
+					. esc_html__( 'AllyWorker ON', 'allyworker' ),
+				'href'  => admin_url( 'admin.php?page=allyworker' ),
+				'meta'  => [ 'title' => __( 'AI Abilities are active — click to configure', 'allyworker' ) ],
+			]
+		);
 
 		// Toggle off child node.
-		$wp_admin_bar->add_node( [
-			'parent' => 'allyworker-indicator',
-			'id'     => 'allyworker-indicator-off',
-			'title'  => esc_html__( 'Turn off AI Abilities', 'allyworker' ),
-			'href'   => wp_nonce_url(
-				admin_url( 'admin.php?page=allyworker&allyworker_toggle=off' ),
-				'allyworker_toggle_abilities'
-			),
-		] );
+		$wp_admin_bar->add_node(
+			[
+				'parent' => 'allyworker-indicator',
+				'id'     => 'allyworker-indicator-off',
+				'title'  => esc_html__( 'Turn off AI Abilities', 'allyworker' ),
+				'href'   => wp_nonce_url(
+					admin_url( 'admin.php?page=allyworker&allyworker_toggle=off' ),
+					'allyworker_toggle_abilities'
+				),
+			]
+		);
 	}
 
-	// Page callbacks
+	// Page callbacks.
 	/**
 	 * Renders the Get Pro redirect page.
 	 *
@@ -198,7 +202,7 @@ final class AdminMenu {
 		<?php
 	}
 
-	// Assets
+	// Assets.
 	/**
 	 * Enqueues admin scripts and styles for AllyWorker pages.
 	 *
@@ -213,7 +217,10 @@ final class AdminMenu {
 		$asset_file = ALLY_WORKER_DIR . 'assets/admin/admin.asset.php';
 		$asset      = file_exists( $asset_file )
 			? (array) require $asset_file
-			: [ 'dependencies' => [], 'version' => ALLY_WORKER_VERSION ];
+			: [
+				'dependencies' => [],
+				'version'      => ALLY_WORKER_VERSION,
+			];
 
 		wp_enqueue_style(
 			'allyworker-admin',
@@ -243,7 +250,7 @@ final class AdminMenu {
 				// Doing so during admin_enqueue_scripts fires the Abilities registry
 				// singleton too early, triggering other plugins' category hooks before
 				// their categories are registered.
-				'i18n' => [
+				'i18n'             => [
 					'saved'    => __( 'Saved.', 'allyworker' ),
 					'deleted'  => __( 'Deleted.', 'allyworker' ),
 					'error'    => __( 'Something went wrong. Please try again.', 'allyworker' ),
@@ -273,7 +280,7 @@ final class AdminMenu {
 		return (bool) get_option( self::ABILITIES_ENABLED_OPTION, false );
 	}
 
-	// Private helpers
+	// Private helpers.
 	/**
 	 * Checks whether the given hook suffix belongs to an AllyWorker admin page.
 	 *
@@ -294,12 +301,12 @@ final class AdminMenu {
 	 */
 	private function current_page_id( string $hook_suffix ): string {
 		$map = [
-			'toplevel_page_allyworker'                    => 'configuration',
-			'allyworker_page_allyworker-abilities'           => 'abilities-settings',
-			'allyworker_page_allyworker-skills'              => 'skills',
-			'allyworker_page_allyworker-sandbox'             => 'sandbox',
-			'allyworker_page_allyworker-block-editor-queue'  => 'block-editor',
-			'allyworker_page_allyworker-get-pro'             => 'get-pro',
+			'toplevel_page_allyworker'             => 'configuration',
+			'allyworker_page_allyworker-abilities' => 'abilities-settings',
+			'allyworker_page_allyworker-skills'    => 'skills',
+			'allyworker_page_allyworker-sandbox'   => 'sandbox',
+			'allyworker_page_allyworker-block-editor-queue' => 'block-editor',
+			'allyworker_page_allyworker-get-pro'   => 'get-pro',
 		];
 		return $map[ $hook_suffix ] ?? 'configuration';
 	}
@@ -375,5 +382,4 @@ final class AdminMenu {
 		</style>
 		<?php
 	}
-
 }

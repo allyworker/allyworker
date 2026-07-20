@@ -47,6 +47,11 @@ final class Plugin {
 	 */
 	private ?Abilities $abilities = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 *
+	 * @since 1.0.0
+	 */
 	private function __construct() {}
 
 	/**
@@ -114,7 +119,7 @@ final class Plugin {
 	 *
 	 * @since 1.0.0
 	 */
-	public function add_mcp_disabled_notice() {
+	public function add_mcp_disabled_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -139,12 +144,14 @@ final class Plugin {
 		echo wp_kses(
 			sprintf(
 				/* translators: %s: documentation URL */
+				// phpcs:disable Generic.Files.LineLength -- long translatable string
 				__(
 					'This constant must be set intentionally — it activates PHP execution, filesystem access, database queries, and WP-CLI for authenticated AI clients. Only enable it on development or staging sites. ',
 					'allyworker'
 				),
-				//<a href="%s" target="_blank" rel="noopener noreferrer">Read the documentation →</a>
-				//esc_url( 'https://allyworker.com/docs/getting-started' )
+				// phpcs:enable Generic.Files.LineLength
+				// <a href="%s" target="_blank" rel="noopener noreferrer">Read the documentation →</a>
+				// esc_url( 'https://allyworker.com/docs/getting-started' )
 			),
 			[
 				'a' => [

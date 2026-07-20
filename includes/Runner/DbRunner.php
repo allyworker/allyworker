@@ -11,14 +11,25 @@ namespace AllyWorker\Runner;
 
 /**
  * Class DbRunner
+ *
+ * @since 1.0.0
  */
 class DbRunner {
 
 	/** @var self|null */
 	private static ?self $instance = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 */
 	private function __construct() {}
 
+	/**
+	 * Return the singleton instance of DbRunner.
+	 *
+	 * @since 1.0.0
+	 * @return self
+	 */
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -29,6 +40,7 @@ class DbRunner {
 	/**
 	 * Execute a SQL query via $wpdb.
 	 *
+	 * @since 1.0.0
 	 * @param string  $sql  SQL with optional $wpdb->prepare() placeholders.
 	 * @param mixed[] $args Values for placeholders.
 	 * @return string JSON rows for SELECT; affected count for mutations.

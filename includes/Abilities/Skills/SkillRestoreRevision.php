@@ -53,7 +53,7 @@ class SkillRestoreRevision extends AbstractAbility {
 					'description' => 'Numeric ID of the revision to restore (from allyworker/skill-list-revisions).',
 				],
 			],
-			'required' => [ 'revision_id' ],
+			'required'   => [ 'revision_id' ],
 		];
 	}
 
@@ -65,13 +65,17 @@ class SkillRestoreRevision extends AbstractAbility {
 				'revision_id' => [ 'type' => 'integer' ],
 				'restored'    => [ 'type' => 'boolean' ],
 			],
-			'required' => [ 'revision_id', 'restored' ],
+			'required'   => [ 'revision_id', 'restored' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
