@@ -13,6 +13,8 @@ declare( strict_types=1 );
 
 namespace AllyWorker\REST;
 
+use AllyWorker\Admin\AbilityPolicy;
+
 /**
  * Class UploadEndpoint
  *
@@ -127,6 +129,13 @@ class UploadEndpoint {
 	public static function handle( \WP_REST_Request $request ): array|\WP_Error {
 		if ( ! self::abilities_enabled() ) {
 			return new \WP_Error( 'allyworker_disabled', 'AllyWorker abilities are disabled.', [ 'status' => 403 ] );
+		}
+
+		// A previously issued token must be rejected if the create-upload-link
+		// ability has since been disabled individually in Ability Settings.
+		// Tokens carry no ability-state snapshot — we re-check on every request.
+		if ( ! AbilityPolicy::is_enabled( 'allyworker/create-upload-link' ) ) {
+			return new \WP_Error( 'ability_disabled', 'The upload-link ability is currently disabled.', [ 'status' => 403 ] );
 		}
 
 		$token = self::get_token_from_request( $request );
@@ -426,15 +435,47 @@ class UploadEndpoint {
 			rtrim( str_replace( '\\', '/', sys_get_temp_dir() ), '/' ),
 		];
 
+		// String-based check: path must start with an allowed base.
+		$passes_string_check = false;
 		foreach ( $allowed_bases as $base ) {
 			if ( str_starts_with( $normalized_path, $base . '/' ) || $normalized_path === $base ) {
-				return $path;
+				$passes_string_check = true;
+				break;
 			}
 		}
 
-		throw new \InvalidArgumentException( // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, not HTML output
-			__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
-		);
+		if ( ! $passes_string_check ) {
+			throw new \InvalidArgumentException( // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, not HTML output
+				__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
+			);
+		}
+
+		// Symlink check: if the parent directory already exists, resolve it via
+		// realpath() and re-validate. A string-based check does not catch symlinks
+		// in intermediate path components that point outside the allowed bases
+		// (e.g. /var/www/html/wp-content/uploads/evil-link/../../etc/passwd where
+		// evil-link is a symlink to a parent directory).
+		$parent_dir = dirname( $path );
+		if ( is_dir( $parent_dir ) ) {
+			$real_parent = realpath( $parent_dir );
+			if ( false !== $real_parent ) {
+				$real_normalized = rtrim( str_replace( '\\', '/', $real_parent ), '/' );
+				$passes_real_check = false;
+				foreach ( $allowed_bases as $base ) {
+					if ( str_starts_with( $real_normalized, $base . '/' ) || $real_normalized === $base ) {
+						$passes_real_check = true;
+						break;
+					}
+				}
+				if ( ! $passes_real_check ) {
+					throw new \InvalidArgumentException( // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, not HTML output
+						__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
+					);
+				}
+			}
+		}
+
+		return $path;
 	}
 
 	/**
@@ -457,33 +498,26 @@ class UploadEndpoint {
 	}
 
 	/**
-	 * Enforce the sandbox boundary for PHP execution paths.
+	 * Block PHP and server-configuration file uploads unconditionally.
 	 *
-	 * Non-PHP files outside the sandbox are intentionally allowed.
+	 * The free plugin has no arbitrary PHP execution path. This check runs
+	 * inside prepare_destination() — after token verification — so a
+	 * hand-crafted token cannot bypass the block that CreateUploadLink applies
+	 * at token-issuance time.
 	 *
 	 * @since 1.0.0
-	 * @return bool|\WP_Error
+	 * @return true|\WP_Error
 	 */
 	private static function check_php_execution_sandbox( string $path ): bool|\WP_Error {
 		if ( ! self::path_requires_sandbox( $path ) ) {
 			return true;
 		}
 
-		$sandbox            = ALLY_WORKER_SANDBOX_DIR;
-		$normalized_sandbox = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
-		$normalized_path    = str_replace( '\\', '/', dirname( $path ) );
-
-		if ( ! str_starts_with( $normalized_path, $normalized_sandbox ) ) {
-			return new \WP_Error(
-				'php_sandbox_required',
-				sprintf(
-					'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s. Use a path like "wp-content/wp-allyworker-sandbox/my-feature.php".',
-					$sandbox
-				)
-			);
-		}
-
-		return true;
+		return new \WP_Error(
+			'php_upload_not_supported',
+			// phpcs:ignore Generic.Files.LineLength -- long error message
+			'Uploading PHP and server-configuration files is not supported. Use AllyWorker Pro for development and staging environments.'
+		);
 	}
 
 	/**

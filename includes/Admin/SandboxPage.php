@@ -47,7 +47,7 @@ final class SandboxPage {
 				printf(
 					// translators: %s: sandbox directory path
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- %s is replaced with a hardcoded <code> tag wrapping esc_html() output
-					esc_html__( 'PHP files saved to the sandbox by AI agents. Sandbox directory: %s', 'allyworker' ),
+					esc_html__( 'PHP files in the sandbox directory. Enable or disable individual files. Execution requires AllyWorker Pro. Sandbox directory: %s', 'allyworker' ),
 					'<code>' . esc_html( ALLY_WORKER_SANDBOX_DIR ) . '</code>'
 				);
 				?>

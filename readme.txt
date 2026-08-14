@@ -26,8 +26,8 @@ AllyWorker is **not** a code-insertion or script-injection plugin. It does not a
 * **Query posts** using standard `WP_Query` arguments
 * **Read WordPress options** via the Options API
 * **Set WordPress options** — update site settings through the native options API
-* **Upload non-PHP files** via a temporary signed-token endpoint (PHP and server-config files are blocked unless the destination is the isolated sandbox directory)
-* **Manage sandbox PHP snippets** — enable or disable files already in the sandbox directory (blocked automatically when `DISALLOW_FILE_MODS` is defined and true)
+* **Upload non-PHP files** via a temporary signed-token endpoint (PHP and server-configuration files are blocked unconditionally; the block is enforced at both token-issuance and upload time so a hand-crafted token cannot bypass it)
+* **Manage sandbox PHP snippets** — enable or disable files in the sandbox directory via the admin UI (PHP file execution in the sandbox requires AllyWorker Pro; the free plugin manages the list but does not load the files itself)
 * **Create a temporary admin session link** for browser automation tools (e.g. Claude in Chrome)
 * **Write Gutenberg block content** to any post, page, or template through a browser-based finalizer queue
 * **Create and manage Skills** — Markdown playbooks stored in the database that give agents standing instructions about your site
@@ -66,9 +66,9 @@ AllyWorker is built around the following controls. Each one is active in the fre
 
 **DISALLOW_FILE_MODS respected.** When WordPress's `DISALLOW_FILE_MODS` constant is defined and `true` — the signal managed hosts use to lock down file editing — AllyWorker blocks all sandbox file-enable operations and PHP file uploads. This ensures AllyWorker integrates correctly with the WordPress security model used by managed hosting providers.
 
-**No arbitrary PHP execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP code submitted by an agent or user. The `allyworker/php-execute` ability exists only in AllyWorker Pro, which is a separate plugin intended for development and staging environments.
+**No PHP upload or arbitrary PHP execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP code submitted by an agent or user. PHP file uploads are blocked unconditionally — at token-issuance in `CreateUploadLink` and again at upload time in `UploadEndpoint`, so a hand-crafted token cannot bypass the block. The `allyworker/php-execute` ability and sandbox PHP execution exist only in AllyWorker Pro, intended for development and staging environments.
 
-**Sandbox isolation.** The sandbox directory (`wp-content/allyworker-sandbox/`) is a designated location for PHP snippets. PHP file uploads are blocked outside this directory. Files in the sandbox that cause a PHP fatal error are automatically renamed to `.disabled` on the next request, so a broken snippet cannot take down the site. Enabling a sandbox file is also blocked when `DISALLOW_FILE_MODS` is true.
+**Sandbox directory is managed, not executed, in the free plugin.** The sandbox directory (`wp-content/allyworker-sandbox/`) is a location where a site administrator can place PHP snippets for use with AllyWorker Pro. The free plugin provides the admin UI to enable or disable individual files, but it does not load or execute any of those files itself. PHP execution from the sandbox requires AllyWorker Pro, which hooks into the sandbox loading action. Enabling a sandbox file is blocked when `DISALLOW_FILE_MODS` is true.
 
 **Per-ability granular control.** Every individual ability can be disabled from **AllyWorker → Ability Settings** without deactivating the plugin. An administrator can, for example, allow file reads but block option writes, or disable the upload link entirely.
 
@@ -114,9 +114,9 @@ See the full [Get Started guide](https://allyworker.com/docs-getting-started.htm
 
 No. AllyWorker free does not allow arbitrary code execution or script insertion of any kind. There is no text box for pasting PHP, no `eval()`, and no mechanism to run code submitted by an agent. Every operation is a named, typed, schema-validated ability that runs through the WordPress capability system.
 
-The **sandbox** is a designated directory for PHP snippets. An agent can enable or disable files already in that directory, but only when the administrator has `manage_options` capability and `DISALLOW_FILE_MODS` is not set. Uploading PHP files outside the sandbox directory is blocked by the plugin regardless of other settings.
+The **sandbox** is a designated directory for PHP snippets. An agent can enable or disable files already in that directory via the admin UI, but only when the administrator has `manage_options` capability and `DISALLOW_FILE_MODS` is not set. PHP file uploads are blocked unconditionally in the free plugin — the sandbox directory does not receive PHP files from agents. Execution of sandbox files requires AllyWorker Pro.
 
-PHP code execution (`allyworker/php-execute`) and WP-CLI (`allyworker/wpcli-run`) are Pro-only abilities in [AllyWorker Pro](https://allyworker.com/pro/), a separate plugin intended for development and staging environments.
+PHP code execution (`allyworker/php-execute`), sandbox PHP loading, and WP-CLI (`allyworker/wpcli-run`) are Pro-only capabilities in [AllyWorker Pro](https://allyworker.com/pro/), a separate plugin intended for development and staging environments.
 
 = What is the difference between AllyWorker free and AllyWorker Pro? =
 
@@ -154,7 +154,7 @@ No. AllyWorker only communicates between your server and the AI client connectin
 
 = Where is the sandbox directory? =
 
-The sandbox directory is `wp-content/allyworker-sandbox/`. PHP files placed here are loaded automatically on every WordPress request. Files that throw a fatal error are auto-disabled so they do not break the site. PHP file uploads via `create-upload-link` are restricted to this directory.
+The sandbox directory is `wp-content/allyworker-sandbox/`. The free plugin provides an admin UI to enable or disable individual files in that directory, but does not execute any of them itself. PHP execution from the sandbox requires AllyWorker Pro, which loads enabled files on each WordPress request and auto-disables files that cause a fatal error. PHP uploads via `create-upload-link` are not permitted in the free plugin.
 
 = How does Gutenberg content writing work? =
 
