@@ -5,18 +5,18 @@
  *
  * Instantiated once from Plugin::init().
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Tools;
+namespace AllyWorker\Tools;
 
 /**
  * Class Mcp
  *
- * Boots the MCP Adapter, registers wpcodex ability categories,
+ * Boots the MCP Adapter, registers allyworker ability categories,
  * and wires the MCP response filters.
  *
  * @since 1.0.0
@@ -34,9 +34,9 @@ class Mcp {
 			return;
 		}
 		add_filter( 'mcp_adapter_default_server_config', [ $this, 'configure_mcp_server' ] );
-		add_action( 'wp_abilities_api_categories_init',  [ $this, 'register_ability_categories' ] );
-		add_filter( 'mcp_adapter_tool_call_result',      [ $this, 'fix_tool_call_result' ], 10, 3 );
-		add_filter( 'rest_pre_echo_response',            [ $this, 'fix_json_schema_properties' ] );
+		add_action( 'wp_abilities_api_categories_init', [ $this, 'register_ability_categories' ] );
+		add_filter( 'mcp_adapter_tool_call_result', [ $this, 'fix_tool_call_result' ], 10, 3 );
+		add_filter( 'rest_pre_echo_response', [ $this, 'fix_json_schema_properties' ] );
 	}
 
 	/**
@@ -50,14 +50,17 @@ class Mcp {
 	 */
 	private function boot_mcp_adapter(): bool {
 		if ( ! class_exists( \WP\MCP\Core\McpAdapter::class ) ) {
-			add_action( 'admin_notices', static function (): void {
-				echo '<div class="notice notice-error"><p>';
-				esc_html_e(
-					'WPCodex: The bundled MCP Adapter could not be loaded. Re-install the plugin release ZIP.',
-					'wpcodex'
-				);
-				echo '</p></div>';
-			} );
+			add_action(
+				'admin_notices',
+				static function (): void {
+					echo '<div class="notice notice-error"><p>';
+					esc_html_e(
+						'AllyWorker: The bundled MCP Adapter could not be loaded. Re-install the plugin release ZIP.',
+						'allyworker'
+					);
+					echo '</p></div>';
+				}
+			);
 			return false;
 		}
 
@@ -65,15 +68,18 @@ class Mcp {
 			\WP\MCP\Core\McpAdapter::instance();
 			return true;
 		} catch ( \Throwable $e ) {
-			add_action( 'admin_notices', static function () use ( $e ): void {
-				echo '<div class="notice notice-error"><p>';
-				printf(
+			add_action(
+				'admin_notices',
+				static function () use ( $e ): void {
+					echo '<div class="notice notice-error"><p>';
+					printf(
 					/* translators: %s error message */
-					esc_html__( 'WPCodex: MCP Adapter failed to initialise. Error: %s', 'wpcodex' ),
-					esc_html( $e->getMessage() )
-				);
-				echo '</p></div>';
-			} );
+						esc_html__( 'AllyWorker: MCP Adapter failed to initialise. Error: %s', 'allyworker' ),
+						esc_html( $e->getMessage() )
+					);
+					echo '</p></div>';
+				}
+			);
 			return false;
 		}
 	}
@@ -91,14 +97,14 @@ class Mcp {
 		if ( ! is_array( $config ) ) {
 			return $config;
 		}
-		$config['server_id']    = 'wpcodex';
-		$config['server_route'] = 'wpcodex';
-		$config['server_name']  = 'WPCodex';
+		$config['server_id']    = 'allyworker';
+		$config['server_route'] = 'allyworker';
+		$config['server_name']  = 'AllyWorker';
 		return $config;
 	}
 
 	/**
-	 * Register wpcodex ability categories with the WordPress Abilities API.
+	 * Register allyworker ability categories with the WordPress Abilities API.
 	 *
 	 * Callback for the wp_abilities_api_categories_init action.
 	 *
@@ -106,40 +112,61 @@ class Mcp {
 	 * @return void
 	 */
 	public function register_ability_categories(): void {
-		wp_register_ability_category( 'wpcodex', [
-			'label'       => __( 'WPCodex', 'wpcodex' ),
-			'description' => __( 'Core WPCodex abilities for AI agent access to WordPress.', 'wpcodex' ),
-		] );
+		wp_register_ability_category(
+			'allyworker',
+			[
+				'label'       => __( 'AllyWorker', 'allyworker' ),
+				'description' => __( 'Core AllyWorker abilities for AI agent access to WordPress.', 'allyworker' ),
+			]
+		);
 
-		wp_register_ability_category( 'wpcodex-skills', [
-			'label'       => __( 'WPCodex Skills', 'wpcodex' ),
-			'description' => __( 'Abilities for managing WPCodex skill playbooks.', 'wpcodex' ),
-		] );
+		wp_register_ability_category(
+			'allyworker-skills',
+			[
+				'label'       => __( 'AllyWorker Skills', 'allyworker' ),
+				'description' => __( 'Abilities for managing AllyWorker skill playbooks.', 'allyworker' ),
+			]
+		);
 
-		wp_register_ability_category( 'wpcodex-gutenberg', [
-			'label'       => __( 'WPCodex Gutenberg', 'wpcodex' ),
-			'description' => __( 'Abilities for AI-assisted Gutenberg block editing.', 'wpcodex' ),
-		] );
+		wp_register_ability_category(
+			'allyworker-gutenberg',
+			[
+				'label'       => __( 'AllyWorker Gutenberg', 'allyworker' ),
+				'description' => __( 'Abilities for AI-assisted Gutenberg block editing.', 'allyworker' ),
+			]
+		);
 
-		wp_register_ability_category( 'wpcodex-general', [
-			'label'       => __( 'WPCodex General', 'wpcodex' ),
-			'description' => __( 'General-purpose abilities that may be used by WPCodex or other plugins.', 'wpcodex' ),
-		] );
-		
-		wp_register_ability_category( 'wpcodex-site', [
-			'label'       => __( 'WPCodex Site', 'wpcodex' ),
-			'description' => __( 'Abilities for reading and updating site settings and content.', 'wpcodex' ),
-		] );
+		wp_register_ability_category(
+			'allyworker-general',
+			[
+				'label'       => __( 'AllyWorker General', 'allyworker' ),
+				'description' => __( 'General-purpose abilities that may be used by AllyWorker or other plugins.', 'allyworker' ),
+			]
+		);
 
-		// wp_register_ability_category( 'wpcodex-plugins', [
-		// 	'label'       => __( 'WPCodex Plugins', 'wpcodex' ),
-		// 	'description' => __( 'Abilities for reading and updating plugin settings, and activating/deactivating plugins.', 'wpcodex' ),
-		// ] );
+		wp_register_ability_category(
+			'allyworker-site',
+			[
+				'label'       => __( 'AllyWorker Site', 'allyworker' ),
+				'description' => __( 'Abilities for reading and updating site settings and content.', 'allyworker' ),
+			]
+		);
 
-		// wp_register_ability_category( 'wpcodex-themes', [
-		// 	'label'       => __( 'WPCodex Themes', 'wpcodex' ),
-		// 	'description' => __( 'Abilities for reading and updating theme settings globally and per page.', 'wpcodex' ),
-		// ] );
+		wp_register_ability_category(
+			'allyworker-themes',
+			[
+				'label'       => __( 'AllyWorker Themes', 'allyworker' ),
+				'description' => __( 'Abilities for reading and updating theme settings globally and per page.', 'allyworker' ),
+			]
+		);
+
+		wp_register_ability_category(
+			'allyworker-astra',
+			[
+				'label'       => __( 'Astra', 'allyworker' ),
+				'description' => __( 'Abilities for reading and updating Astra theme settings globally and per page.', 'allyworker' ),
+			]
+		);
 	}
 
 	/**
@@ -157,25 +184,25 @@ class Mcp {
 	 * @return mixed Unwrapped error data, or the original result when not applicable.
 	 */
 	public function fix_tool_call_result( mixed $result, array $args, string $ability ): mixed {
-		if ( $ability !== 'mcp-adapter-execute-ability' ) {
+		if ( 'mcp-adapter-execute-ability' !== $ability ) {
 			return $result;
 		}
-		if ( ! is_array( $result ) || ( $result['success'] ?? null ) !== true ) {
+		if ( ! is_array( $result ) || true !== ( $result['success'] ?? null ) ) {
 			return $result;
 		}
 		/** @var array<string, mixed>|null $data */
 		$data = $result['data'] ?? null;
-		if ( ! is_array( $data ) || ( $data['success'] ?? null ) !== false ) {
+		if ( ! is_array( $data ) || false !== ( $data['success'] ?? null ) ) {
 			return $result;
 		}
 		$error = $data['error'] ?? null;
-		if ( ! is_string( $error ) || trim( $error ) === '' ) {
+		if ( ! is_string( $error ) || '' === trim( $error ) ) {
 			return $result;
 		}
 		// Append structured detail as JSON suffix so it survives downstream flattening.
 		$detail = $data;
 		unset( $detail['success'], $detail['error'] );
-		if ( $detail !== [] ) {
+		if ( [] !== $detail ) {
 			$encoded = wp_json_encode( $detail, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 			if ( is_string( $encoded ) ) {
 				$data['error'] = $error . "\n\nStructured detail (JSON):\n" . $encoded;

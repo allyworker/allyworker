@@ -3,20 +3,25 @@
  * Ability: mcp-adapter/discover-abilities
  *
  * Replaces the MCP Adapter's built-in mcp-adapter/discover-abilities so the
- * response includes WPCodex environment instructions and the skill catalog.
+ * response includes AllyWorker environment instructions and the skill catalog.
  * Agents read this at session start and immediately know what tools and skills
  * are available without a separate tool call.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Core;
+namespace AllyWorker\Abilities\Core;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Skills\Sources;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Skills\Sources;
 
+/**
+ * Class DiscoverAbilities
+ *
+ * @since 1.0.0
+ */
 class DiscoverAbilities extends AbstractAbility {
 	/** {@inheritDoc} */
 	public function get_name(): string {
@@ -25,14 +30,14 @@ class DiscoverAbilities extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Discover Abilities', 'wpcodex' );
+		return __( 'Discover Abilities', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Discover all available WordPress abilities. Returns the full ability list plus WPCodex environment instructions and skill catalog. Call this at the start of every session.',
-			'wpcodex'
+			'Discover all available WordPress abilities. Returns the full ability list plus AllyWorker environment instructions and skill catalog. Call this at the start of every session.',
+			'allyworker'
 		);
 	}
 
@@ -51,7 +56,7 @@ class DiscoverAbilities extends AbstractAbility {
 			'properties' => [
 				'instructions' => [
 					'type'        => 'string',
-					'description' => 'WPCodex environment instructions and skill catalog for this session.',
+					'description' => 'AllyWorker environment instructions and skill catalog for this session.',
 				],
 				'abilities'    => [
 					'type'  => 'array',
@@ -62,17 +67,21 @@ class DiscoverAbilities extends AbstractAbility {
 							'label'       => [ 'type' => 'string' ],
 							'description' => [ 'type' => 'string' ],
 						],
-						'required' => [ 'name', 'label', 'description' ],
+						'required'   => [ 'name', 'label', 'description' ],
 					],
 				],
 			],
-			'required' => [ 'instructions', 'abilities' ],
+			'required'   => [ 'instructions', 'abilities' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/**
@@ -83,12 +92,12 @@ class DiscoverAbilities extends AbstractAbility {
 	 */
 	public function check_permission(): bool|\WP_Error {
 		if ( ! is_user_logged_in() ) {
-			return new \WP_Error( 'wpcodex_not_authenticated', 'Authentication required.', [ 'status' => 401 ] );
+			return new \WP_Error( 'allyworker_not_authenticated', 'Authentication required.', [ 'status' => 401 ] );
 		}
 		/** @var string $cap */
-		$cap = apply_filters( 'wpcodex_discover_abilities_capability', 'read' );
+		$cap = apply_filters( 'allyworker_discover_abilities_capability', 'read' );
 		if ( ! current_user_can( $cap ) ) {
-			return new \WP_Error( 'wpcodex_insufficient_capability', 'Insufficient capability.', [ 'status' => 403 ] );
+			return new \WP_Error( 'allyworker_insufficient_capability', 'Insufficient capability.', [ 'status' => 403 ] );
 		}
 		return true;
 	}
@@ -126,6 +135,12 @@ class DiscoverAbilities extends AbstractAbility {
 		];
 	}
 
+	/**
+	 * Register this ability, replacing the MCP Adapter's default discover-abilities.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public function register(): void {
 		// wp_get_ability( 'name' ) calls WP_Abilities_Registry::get_registered()
 		// which triggers _doing_it_wrong() in WP 6.9 when the ability doesn't exist.
@@ -150,15 +165,18 @@ class DiscoverAbilities extends AbstractAbility {
 
 	/**
 	 * Build the session instructions block including the skill catalog.
+	 *
+	 * @since 1.0.0
+	 * @return string Markdown instructions string for the agent.
 	 */
 	private static function build_instructions(): string {
 		$site_url = home_url();
-		$sandbox  = WPCODEX_SANDBOX_DIR;
+		$sandbox  = ALLY_WORKER_SANDBOX_DIR;
 
 		$lines = [
-			'## WPCodex — AI Operating System for WordPress',
+			'## AllyWorker — AI Operating System for WordPress',
 			'',
-			'You are connected to a WordPress site via the WPCodex MCP server.',
+			'You are connected to a WordPress site via the AllyWorker MCP server.',
 			'',
 			'**Site:** ' . $site_url,
 			'**Sandbox directory:** ' . $sandbox,
@@ -194,52 +212,61 @@ class DiscoverAbilities extends AbstractAbility {
 		}
 
 		// Abilities & tools overview.
-		$lines = array_merge( $lines, [
-			'### Abilities',
-			'',
-			'- Execute arbitrary PHP with `wpcodex/php-execute` — full WordPress environment available (`$wpdb`, all functions, all plugins).',
-			'- Run WP-CLI commands with `wpcodex/wpcli-run`.',
-			'- Read, write, edit, delete, and list files with the `wpcodex/file-*` abilities.',
-			'- Persist PHP code across requests by writing files to the sandbox directory and using `wpcodex/file-disable` / `wpcodex/file-enable` to control loading.',
-			'- Manage skill playbooks with `wpcodex/skill-*` abilities.',
-			'',
-		] );
+		$lines = array_merge(
+			$lines,
+			[
+				'### Abilities',
+				'',
+				'- Execute arbitrary PHP with `allyworker/php-execute` — full WordPress environment available (`$wpdb`, all functions, all plugins).',
+				'- Run WP-CLI commands with `allyworker/wpcli-run`.',
+				'- Read, write, edit, delete, and list files with the `allyworker/file-*` abilities.',
+				'- Persist PHP code across requests by writing files to the sandbox directory and using `allyworker/file-disable` / `allyworker/file-enable` to control loading.',
+				'- Manage skill playbooks with `allyworker/skill-*` abilities.',
+				'',
+			]
+		);
 
 		// WordPress-native development guidelines.
-		$lines = array_merge( $lines, [
-			'## WordPress-native development',
-			'',
-			'IMPORTANT: Prefer WordPress-native features to store and manage data.',
-			'Do not hardcode content in PHP arrays when WordPress has a better mechanism:',
-			'- Custom post types (register_post_type) for structured content (unless a data-modeling plugin owns it — see below)',
-			'- Taxonomies (register_taxonomy) for categorization (same caveat)',
-			'- Post meta / custom fields (update_post_meta) for additional data on posts (same caveat)',
-			'- Options API (update_option) for settings and configuration',
-			'- Custom database tables via $wpdb only when the above are insufficient',
-			'',
-			'Take advantage of active plugins. If a data-modeling plugin is in the installed-plugins inventory above',
-			'(ACF / ACF Pro, JetEngine, Pods, ACPT, Meta Box, Toolset, Custom Post Type UI, WooCommerce, etc.),',
-			'use it for the task it owns — never write a custom register_post_type / register_taxonomy / register_meta',
-			'call in PHP for content the active plugin can model through its own UI/API.',
-			'',
-			'Use WordPress hooks (actions/filters), template hierarchy, and REST API conventions.',
-			'Write code that integrates with WordPress, not code that ignores it.',
-			'',
-		] );
+		$lines = array_merge(
+			$lines,
+			[
+				'## WordPress-native development',
+				'',
+				'IMPORTANT: Prefer WordPress-native features to store and manage data.',
+				'Do not hardcode content in PHP arrays when WordPress has a better mechanism:',
+				'- Custom post types (register_post_type) for structured content (unless a data-modeling plugin owns it — see below)',
+				'- Taxonomies (register_taxonomy) for categorization (same caveat)',
+				'- Post meta / custom fields (update_post_meta) for additional data on posts (same caveat)',
+				'- Options API (update_option) for settings and configuration',
+				'- Custom database tables via $wpdb only when the above are insufficient',
+				'',
+				'Take advantage of active plugins. If a data-modeling plugin is in the installed-plugins inventory above',
+				'(ACF / ACF Pro, JetEngine, Pods, ACPT, Meta Box, Toolset, Custom Post Type UI, WooCommerce, etc.),',
+				'use it for the task it owns — never write a custom register_post_type / register_taxonomy / register_meta',
+				'call in PHP for content the active plugin can model through its own UI/API.',
+				'',
+				'Use WordPress hooks (actions/filters), template hierarchy, and REST API conventions.',
+				'Write code that integrates with WordPress, not code that ignores it.',
+				'',
+			]
+		);
 
 		// Building pages context.
-		$lines = array_merge( $lines, self::build_building_context_lines() );
+		$lines   = array_merge( $lines, self::build_building_context_lines() );
 		$lines[] = '';
 
 		// Rules.
-		$lines = array_merge( $lines, [
-			'## Rules',
-			'',
-			'- Always inspect before modifying. Use `wpcodex/file-read` or `wpcodex/php-execute` to understand the current state.',
-			'- For destructive operations, confirm with the user first.',
-			'- Sandbox files run on every WordPress request — keep them lean and non-blocking.',
-			'',
-		] );
+		$lines = array_merge(
+			$lines,
+			[
+				'## Rules',
+				'',
+				'- Always inspect before modifying. Use `allyworker/file-read` or `allyworker/php-execute` to understand the current state.',
+				'- For destructive operations, confirm with the user first.',
+				'- Sandbox files run on every WordPress request — keep them lean and non-blocking.',
+				'',
+			]
+		);
 
 		$catalog = self::build_skill_catalog();
 		if ( '' !== $catalog ) {
@@ -254,6 +281,7 @@ class DiscoverAbilities extends AbstractAbility {
 	 *
 	 * Supports WPML, Polylang, and TranslatePress.
 	 *
+	 * @since 1.0.0
 	 * @return array{plugin: string, languages: string[]}|null
 	 */
 	private static function get_active_languages(): ?array {
@@ -262,7 +290,10 @@ class DiscoverAbilities extends AbstractAbility {
 			/** @var array<string, array{language_code: string}>|false $wpml_languages */
 			$wpml_languages = icl_get_languages( 'skip_missing=0' );
 			if ( is_array( $wpml_languages ) ) {
-				return [ 'plugin' => 'WPML', 'languages' => array_column( $wpml_languages, 'language_code' ) ];
+				return [
+					'plugin'    => 'WPML',
+					'languages' => array_column( $wpml_languages, 'language_code' ),
+				];
 			}
 		}
 
@@ -271,7 +302,10 @@ class DiscoverAbilities extends AbstractAbility {
 			/** @var string[]|false $languages */
 			$languages = pll_languages_list();
 			if ( is_array( $languages ) ) {
-				return [ 'plugin' => 'Polylang', 'languages' => $languages ];
+				return [
+					'plugin'    => 'Polylang',
+					'languages' => $languages,
+				];
 			}
 		}
 
@@ -279,7 +313,10 @@ class DiscoverAbilities extends AbstractAbility {
 		if ( class_exists( 'TRP_Translate_Press' ) ) {
 			/** @var array{translation-languages?: string[]} $trp_settings */
 			$trp_settings = get_option( 'trp_settings', [] );
-			return [ 'plugin' => 'TranslatePress', 'languages' => $trp_settings['translation-languages'] ?? [] ];
+			return [
+				'plugin'    => 'TranslatePress',
+				'languages' => $trp_settings['translation-languages'] ?? [],
+			];
 		}
 
 		return null;
@@ -288,6 +325,7 @@ class DiscoverAbilities extends AbstractAbility {
 	/**
 	 * Build the active theme + building mode context lines.
 	 *
+	 * @since 1.0.0
 	 * @return list<string>
 	 */
 	private static function build_building_context_lines(): array {
@@ -298,7 +336,7 @@ class DiscoverAbilities extends AbstractAbility {
 		$theme      = wp_get_theme();
 		$theme_desc = (string) $theme->get( 'Name' );
 		if ( $theme->get_template() !== $theme->get_stylesheet() ) {
-			$parent = $theme->parent();
+			$parent      = $theme->parent();
 			$theme_desc .= ' (child theme of ' . ( $parent instanceof \WP_Theme ? (string) $parent->get( 'Name' ) : $theme->get_template() ) . ')';
 		}
 
@@ -313,7 +351,10 @@ class DiscoverAbilities extends AbstractAbility {
 
 	/**
 	 * Build the ## Available Skills catalog block from all registered sources
-	 * (user DB + external plugin sources via the wpcodex_skill_sources filter).
+	 * (user DB + external plugin sources via the allyworker_skill_sources filter).
+	 *
+	 * @since 1.0.0
+	 * @return string Markdown skills catalog block, or empty string if no skills.
 	 */
 	private static function build_skill_catalog(): string {
 		// Use Sources::discoverable() so external plugin skills are included.
@@ -326,7 +367,7 @@ class DiscoverAbilities extends AbstractAbility {
 		$lines = [
 			'## Available Skills',
 			'',
-			'Call `wpcodex/skill-read` with the skill name to load its full instructions.',
+			'Call `allyworker/skill-read` with the skill name to load its full instructions.',
 			'',
 		];
 

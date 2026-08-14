@@ -1,5 +1,5 @@
 {
-    "name": "wpcodex/wpcodex",
+    "name": "allyworker/allyworker",
     "description": "The AI operating system for WordPress developers. Full WordPress control for AI agents — via MCP.",
     "type": "wordpress-plugin",
     "license": "GPL-3.0-or-later",
@@ -9,34 +9,41 @@
         "automattic/jetpack-autoloader": "^5.0"
     },
     "require-dev": {
-        "php-stubs/wordpress-stubs": "^6.9",
-        "overtrue/phplint": "^9.0",
-        "phpunit/phpunit": "^10.0",
         "brain/monkey": "^2.6",
+        "carthage-software/mago": "1.43.0",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "overtrue/phplint": "^9.0",
+        "php-stubs/wordpress-stubs": "^6.9",
+        "phpcsstandards/phpcsutils": "^1.0",
         "phpstan/phpstan": "^1.10",
+        "phpunit/phpunit": "^10.0",
+        "squizlabs/php_codesniffer": "^3.10",
         "szepeviktor/phpstan-wordpress": "^1.3",
-        "carthage-software/mago": "^1.24.0"
+        "wp-coding-standards/wpcs": "^3.1"
     },
     "autoload": {
         "psr-4": {
-            "WPCodex\\": "includes/"
+            "AllyWorker\\": "includes/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "WPCodex\\Tests\\": "tests/"
+            "AllyWorker\\Tests\\": "tests/"
         }
     },
     "scripts": {
         "lint":    "vendor/bin/phplint --no-cache .",
         "analyze": "vendor/bin/phpstan analyse --memory-limit=1G",
         "test":    "vendor/bin/phpunit --testdox",
-        "format":  "vendor/bin/mago format"
+        "format":  "vendor/bin/mago format",
+        "phpcs":   "vendor/bin/phpcs",
+        "phpcbf":  "vendor/bin/phpcbf"
     },
     "config": {
         "allow-plugins": {
             "composer/installers": true,
-            "automattic/jetpack-autoloader": true
+            "automattic/jetpack-autoloader": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
         },
         "sort-packages": true
     }

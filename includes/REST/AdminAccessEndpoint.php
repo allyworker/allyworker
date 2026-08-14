@@ -6,19 +6,21 @@
  * browser automation tool POSTs the token + nonce to the exchange endpoint
  * and gets back a short-lived login URL that sets a WordPress auth cookie.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\REST;
+namespace AllyWorker\REST;
 
 /**
  * Class AdminAccessEndpoint
+ *
+ * @since 1.0.0
  */
 class AdminAccessEndpoint {
 
-	private const ROUTE_NAMESPACE = 'wpcodex/v1';
+	private const ROUTE_NAMESPACE = 'allyworker/v1';
 
 	/**
 	 * Wire the rest_api_init hook.
@@ -62,6 +64,7 @@ class AdminAccessEndpoint {
 	/**
 	 * Create a one-time admin access token and binding nonce.
 	 *
+	 * @since 1.0.0
 	 * @return array{token: string, nonce: string, expires_at: int}|\WP_Error
 	 */
 	public static function create_token(
@@ -85,11 +88,11 @@ class AdminAccessEndpoint {
 		$expires_at = time() + $expires_in;
 
 		$payload = [
-			'user_id'             => $user_id,
-			'redirect_url'        => $redirect_url,
-			'expires_at'          => $expires_at,
-			'session_expires_in'  => $session_expires_in,
-			'nonce_hash'          => self::nonce_hash( $nonce ),
+			'user_id'            => $user_id,
+			'redirect_url'       => $redirect_url,
+			'expires_at'         => $expires_at,
+			'session_expires_in' => $session_expires_in,
+			'nonce_hash'         => self::nonce_hash( $nonce ),
 		];
 
 		if ( ! set_transient( self::token_transient_key( $token ), $payload, $expires_in ) ) {
@@ -106,20 +109,21 @@ class AdminAccessEndpoint {
 	/**
 	 * Exchange the one-time token + nonce for a short-lived browser login URL.
 	 *
+	 * @since 1.0.0
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function handle_exchange( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		if ( ! self::abilities_enabled() ) {
-			return new \WP_Error( 'wpcodex_disabled', 'WPCodex abilities are disabled.', [ 'status' => 403 ] );
+			return new \WP_Error( 'allyworker_disabled', 'AllyWorker abilities are disabled.', [ 'status' => 403 ] );
 		}
 
-		$token = self::get_header_value( $request, 'x-wpcodex-admin-access-token' );
+		$token = self::get_header_value( $request, 'x-allyworker-admin-access-token' );
 		if ( '' === $token ) {
 			return new \WP_Error( 'missing_admin_access_token', 'Missing admin access token.', [ 'status' => 401 ] );
 		}
 
-		$nonce = self::get_header_value( $request, 'x-wpcodex-admin-access-nonce' );
+		$nonce = self::get_header_value( $request, 'x-allyworker-admin-access-nonce' );
 		if ( '' === $nonce ) {
 			return new \WP_Error( 'missing_admin_access_nonce', 'Missing admin access nonce.', [ 'status' => 401 ] );
 		}
@@ -161,13 +165,15 @@ class AdminAccessEndpoint {
 			return new \WP_Error( 'admin_access_nonce_store_failed', 'Could not store admin access login nonce.' );
 		}
 
-		$response = new \WP_REST_Response( [
-			'login_url'          => rest_url( 'wpcodex/v1/admin-access/' . rawurlencode( $login_nonce ) ),
-			'expires_at'         => $login_expires_at,
-			'session_expires_in' => $access['session_expires_in'],
-			'redirect_url'       => $access['redirect_url'],
-			'one_time'           => true,
-		] );
+		$response = new \WP_REST_Response(
+			[
+				'login_url'          => rest_url( 'allyworker/v1/admin-access/' . rawurlencode( $login_nonce ) ),
+				'expires_at'         => $login_expires_at,
+				'session_expires_in' => $access['session_expires_in'],
+				'redirect_url'       => $access['redirect_url'],
+				'one_time'           => true,
+			]
+		);
 
 		self::add_no_store_headers( $response );
 
@@ -177,12 +183,13 @@ class AdminAccessEndpoint {
 	/**
 	 * Consume a one-time browser login nonce, set the auth cookie, and redirect.
 	 *
+	 * @since 1.0.0
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function handle_login( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		if ( ! self::abilities_enabled() ) {
-			return new \WP_Error( 'wpcodex_disabled', 'WPCodex abilities are disabled.', [ 'status' => 403 ] );
+			return new \WP_Error( 'allyworker_disabled', 'AllyWorker abilities are disabled.', [ 'status' => 403 ] );
 		}
 
 		$params = $request->get_url_params();
@@ -210,6 +217,7 @@ class AdminAccessEndpoint {
 	/**
 	 * Resolve an admin-relative redirect path to a full admin URL.
 	 *
+	 * @since 1.0.0
 	 * @return string|\WP_Error
 	 */
 	private static function resolve_redirect( string $admin_path ): string|\WP_Error {
@@ -241,6 +249,7 @@ class AdminAccessEndpoint {
 	/**
 	 * Validate a stored admin access payload.
 	 *
+	 * @since 1.0.0
 	 * @param array<array-key, mixed> $payload
 	 * @return array{user_id: int, redirect_url: string, expires_at: int, session_expires_in: int}|\WP_Error
 	 */
@@ -276,7 +285,9 @@ class AdminAccessEndpoint {
 	/**
 	 * Set the auth cookie and return a redirect response.
 	 *
+	 * @since 1.0.0
 	 * @param array{user_id: int, redirect_url: string, expires_at: int, session_expires_in: int} $access
+	 * @return \WP_REST_Response
 	 */
 	private static function create_redirect_response( array $access ): \WP_REST_Response {
 		$session_expires_in = $access['session_expires_in'];
@@ -298,13 +309,23 @@ class AdminAccessEndpoint {
 		return $response;
 	}
 
-	/** Add cache-control no-store headers to a response. */
+	/**
+	 * Add cache-control no-store headers to a response.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	private static function add_no_store_headers( \WP_REST_Response $response ): void {
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
 		$response->header( 'Pragma', 'no-cache' );
 	}
 
-	/** Extract a value from a request header or Authorization Bearer. */
+	/**
+	 * Extract a value from a request header or Authorization Bearer.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function get_header_value( \WP_REST_Request $request, string $header_name ): string {
 		$value = $request->get_header( $header_name );
 		if ( is_string( $value ) && '' !== trim( $value ) ) {
@@ -324,23 +345,43 @@ class AdminAccessEndpoint {
 		return '';
 	}
 
-	/** Return the transient key for an admin access token. */
+	/**
+	 * Return the transient key for an admin access token.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function token_transient_key( string $token ): string {
-		return 'wpcodex_admin_access_' . hash_hmac( 'sha256', $token, wp_salt( 'auth' ) );
+		return 'allyworker_admin_access_' . hash_hmac( 'sha256', $token, wp_salt( 'auth' ) );
 	}
 
-	/** Return the transient key for a one-time browser login nonce. */
+	/**
+	 * Return the transient key for a one-time browser login nonce.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function login_transient_key( string $nonce ): string {
-		return 'wpcodex_admin_login_' . hash_hmac( 'sha256', $nonce, wp_salt( 'auth' ) );
+		return 'allyworker_admin_login_' . hash_hmac( 'sha256', $nonce, wp_salt( 'auth' ) );
 	}
 
-	/** Return the binding nonce HMAC hash stored alongside a token. */
+	/**
+	 * Return the binding nonce HMAC hash stored alongside a token.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function nonce_hash( string $nonce ): string {
-		return hash_hmac( 'sha256', $nonce, wp_salt( 'nonce' ) . '|wpcodex-admin-access' );
+		return hash_hmac( 'sha256', $nonce, wp_salt( 'nonce' ) . '|allyworker-admin-access' );
 	}
 
-	/** Check whether WPCodex abilities are currently enabled. */
+	/**
+	 * Check whether AllyWorker abilities are currently enabled.
+	 *
+	 * @since 1.0.0
+	 * @return bool
+	 */
 	private static function abilities_enabled(): bool {
-		return (bool) get_option( 'wpcodex_abilities_enabled', false );
+		return (bool) get_option( 'allyworker_abilities_enabled', false );
 	}
 }

@@ -1,17 +1,17 @@
 <?php
 /**
- * Ability: wpcodex/create-upload-link
+ * Ability: allyworker/create-upload-link
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Files;
+namespace AllyWorker\Abilities\Files;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\REST\UploadEndpoint;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\REST\UploadEndpoint;
 
 /**
  * Class CreateUploadLink
@@ -22,22 +22,22 @@ class CreateUploadLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-general';
+		return 'allyworker-general';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/create-upload-link';
+		return 'allyworker/create-upload-link';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Create Upload Link', 'wpcodex' );
+		return __( 'Create Upload Link', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Creates a temporary upload endpoint and header-only bearer token that external tools (e.g. curl) can use to upload one file into the WordPress filesystem. Accepts raw PUT/POST bodies and multipart/form-data with a field named "file".', 'wpcodex' );
+		return __( 'Creates a temporary upload endpoint and header-only bearer token that external tools (e.g. curl) can use to upload one file into the WordPress filesystem. Accepts raw PUT/POST bodies and multipart/form-data with a field named "file".', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
@@ -84,14 +84,38 @@ class CreateUploadLink extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'upload_url'    => [ 'type' => 'string', 'description' => 'Temporary upload endpoint URL.' ],
-				'upload_token'  => [ 'type' => 'string', 'description' => 'Temporary bearer token. Send as the token_header value.' ],
-				'token_header'  => [ 'type' => 'string', 'description' => 'HTTP header that must carry upload_token.' ],
-				'method'        => [ 'type' => 'string', 'description' => 'Recommended HTTP method.' ],
-				'path'          => [ 'type' => 'string', 'description' => 'Absolute destination path.' ],
-				'expires_at'    => [ 'type' => 'integer', 'description' => 'Unix timestamp when the upload token expires.' ],
-				'max_bytes'     => [ 'type' => 'integer', 'description' => 'Maximum upload size accepted by the endpoint.' ],
-				'overwrite'     => [ 'type' => 'boolean', 'description' => 'Whether existing files may be replaced.' ],
+				'upload_url'    => [
+					'type'        => 'string',
+					'description' => 'Temporary upload endpoint URL.',
+				],
+				'upload_token'  => [
+					'type'        => 'string',
+					'description' => 'Temporary bearer token. Send as the token_header value.',
+				],
+				'token_header'  => [
+					'type'        => 'string',
+					'description' => 'HTTP header that must carry upload_token.',
+				],
+				'method'        => [
+					'type'        => 'string',
+					'description' => 'Recommended HTTP method.',
+				],
+				'path'          => [
+					'type'        => 'string',
+					'description' => 'Absolute destination path.',
+				],
+				'expires_at'    => [
+					'type'        => 'integer',
+					'description' => 'Unix timestamp when the upload token expires.',
+				],
+				'max_bytes'     => [
+					'type'        => 'integer',
+					'description' => 'Maximum upload size accepted by the endpoint.',
+				],
+				'overwrite'     => [
+					'type'        => 'boolean',
+					'description' => 'Whether existing files may be replaced.',
+				],
 				'curl_examples' => [
 					'type'        => 'array',
 					'description' => 'Example curl commands. Replace /path/to/local-file with the local file to upload.',
@@ -103,24 +127,31 @@ class CreateUploadLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_instructions(): string {
-		return implode( "\n", [
-			'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
-			'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
-			'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-			'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/wpcodex-sandbox/.',
-			'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
-		] );
+		return implode(
+			"\n",
+			[
+				'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
+				'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
+				'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
+				'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/wp-allyworker-sandbox/.',
+				'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
+			]
+		);
 	}
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
 		if ( empty( $input['path'] ) || ! is_string( $input['path'] ) ) {
-			return new \WP_Error( 'wpcodex_invalid_input', __( 'path must be a non-empty string.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_invalid_input', __( 'path must be a non-empty string.', 'allyworker' ) );
 		}
 
 		// Resolve and validate the destination path.
@@ -131,9 +162,16 @@ class CreateUploadLink extends AbstractAbility {
 		}
 
 		// Quick sandbox check for PHP files before signing the token.
-		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-		if ( 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true ) ) {
-			$sandbox   = WPCODEX_SANDBOX_DIR;
+		$extension    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		$is_exec_file = 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true );
+		if ( $is_exec_file && defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
+			return new \WP_Error(
+				'allyworker_disallow_file_mods',
+				__( 'Uploading PHP and server-configuration files is disabled on this site (DISALLOW_FILE_MODS is true).', 'allyworker' )
+			);
+		}
+		if ( $is_exec_file ) {
+			$sandbox   = ALLY_WORKER_SANDBOX_DIR;
 			$norm_sand = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
 			$norm_path = str_replace( '\\', '/', dirname( $path ) );
 			if ( ! str_starts_with( $norm_path, $norm_sand ) ) {
@@ -141,7 +179,7 @@ class CreateUploadLink extends AbstractAbility {
 					'php_sandbox_required',
 					sprintf(
 						/* translators: %s sandbox directory path */
-						__( 'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s.', 'wpcodex' ),
+						__( 'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s.', 'allyworker' ),
 						$sandbox
 					)
 				);
@@ -167,8 +205,8 @@ class CreateUploadLink extends AbstractAbility {
 			return $token;
 		}
 
-		$upload_url   = rest_url( 'wpcodex/v1/upload' );
-		$token_header = 'X-WPCodex-Upload-Token';
+		$upload_url   = rest_url( 'allyworker/v1/upload' );
+		$token_header = 'X-AllyWorker-Upload-Token';
 
 		return [
 			'upload_url'    => $upload_url,

@@ -6,13 +6,13 @@
  * exposes them via the protocol's prompts/list and prompts/get endpoints so AI
  * clients with native prompt support can invoke skills from their prompt menu.
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Skills;
+namespace AllyWorker\Skills;
 
 /**
  * Class Prompts
@@ -49,13 +49,15 @@ class Prompts {
 			}
 
 			$description = (string) ( $skill['description'] ?? '' );
-			$body        = Parser::render_skill_md( [
-				'name'           => $slug,
-				'description'    => $description,
-				'body'           => (string) ( $skill['body'] ?? '' ),
-				'enable_prompt'  => (bool) ( $skill['enable_prompt']  ?? true ),
-				'enable_agentic' => (bool) ( $skill['enable_agentic'] ?? true ),
-			] );
+			$body        = Parser::render_skill_md(
+				[
+					'name'           => $slug,
+					'description'    => $description,
+					'body'           => (string) ( $skill['body'] ?? '' ),
+					'enable_prompt'  => (bool) ( $skill['enable_prompt'] ?? true ),
+					'enable_agentic' => (bool) ( $skill['enable_agentic'] ?? true ),
+				]
+			);
 
 			( new SkillPromptAbility(
 				$slug,

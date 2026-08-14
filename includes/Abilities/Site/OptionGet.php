@@ -1,16 +1,16 @@
 <?php
 /**
- * Ability: wpcodex/option-get
+ * Ability: allyworker/option-get
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Site;
+namespace AllyWorker\Abilities\Site;
 
-use WPCodex\Abilities\AbstractAbility;
+use AllyWorker\Abilities\AbstractAbility;
 
 /**
  * Class OptionGet
@@ -18,22 +18,24 @@ use WPCodex\Abilities\AbstractAbility;
  * @since 1.0.0
  */
 class OptionGet extends AbstractAbility {
+	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-site';
+		return 'allyworker-site';
 	}
+
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/option-get';
+		return 'allyworker/option-get';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Get Option', 'wpcodex' );
+		return __( 'Get Option', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Get a WordPress option value by name. Returns the value as JSON.', 'wpcodex' );
+		return __( 'Get a WordPress option value by name. Returns the value as JSON.', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
@@ -45,7 +47,7 @@ class OptionGet extends AbstractAbility {
 					'type'        => 'string',
 					'description' => 'The WordPress option name.',
 				],
-				'default' => [
+				'default'     => [
 					'type'        => 'string',
 					'description' => 'Default value if the option does not exist.',
 					'default'     => '',
@@ -65,13 +67,17 @@ class OptionGet extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): string|\WP_Error {
 		if ( empty( $input['option_name'] ) || ! is_string( $input['option_name'] ) ) {
-			return new \WP_Error( 'wpcodex_invalid_input', __( 'option_name must be a non-empty string.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_invalid_input', __( 'option_name must be a non-empty string.', 'allyworker' ) );
 		}
 		$default = $input['default'] ?? '';
 		$value   = get_option( sanitize_key( $input['option_name'] ), $default );

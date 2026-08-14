@@ -1,468 +1,845 @@
 /**
- * WPCodex — Configuration page.
+ * AllyWorker — Configuration page.
  *
- * Covers the full step-by-step connect flow:
- *  - .wpcodex-config            step cards and BEM children
- *  - .wpcodex-paste-block       paste prompt block (step 3)
- *  - .wpcodex-client-tabs       pill-tab row for client selection
- *  - .wpcodex-config-block      dark code block with copy button
- *  - .wpcodex-config-footer     hint + file-path rows below the code block
- *  - .wpcodex-pw-*              application passwords table (step 2)
+ * All rules are scoped to #allyworker-configuration to avoid collisions with
+ * other admin pages. CSS custom properties are declared on the root element so
+ * inline style="" attributes in the PHP template can reference them at runtime.
+ *
+ * Classes used by this page:
+ *  - .allyworker-top / .allyworker-brand      page header + brand mark
+ *  - .allyworker-status-pill / .allyworker-dot status indicator
+ *  - .allyworker-signalpath / .allyworker-nodes animated connection diagram
+ *  - .allyworker-spine / .allyworker-station  numbered step layout
+ *  - .allyworker-panel                        white card wrapper
+ *  - .allyworker-toggle-row / .allyworker-switch on/off toggle
+ *  - .allyworker-callout                      amber info/warning block
+ *  - .allyworker-btn-*                        button variants
+ *  - .allyworker-field / .allyworker-hint     form fields
+ *  - .allyworker-pw-*                         application passwords section
+ *  - .allyworker-paste-block / .allyworker-client-tab* paste prompt block
+ *  - .allyworker-config-block                 dark code block with copy button
+ *  - .allyworker-config-footer                hint + file-path rows
  */
 
-.wpcodex-config {
+// Shared terminal colours (no SCSS variable equivalent).
+$term-text: #BFF2D6;
+$term-dim: #7C8A80;
+$switch-off: #C7C4B8;
+$success-text-dk: #175A3E;
 
-	&__notice {
-		margin-bottom: 16px;
+// ── Root / design tokens ──────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	// CSS custom properties for use in inline style="" attributes.
+	--allyworker-paper: #{$color-bg};
+	--allyworker-panel: #{$color-bg-white};
+	--allyworker-hairline: #{$color-border-lt};
+	--allyworker-ink: #{$color-text};
+	--allyworker-ink-soft: #{$color-text-muted};
+	--allyworker-amber: #{$color-accent};
+	--allyworker-amber-dim: #{$color-warning-dim};
+	--allyworker-amber-text: #{$color-warning-text};
+	--allyworker-teal: #{$color-primary};
+	--allyworker-teal-dim: #{$color-success-dim};
+	--allyworker-brick: #{$color-danger};
+	--allyworker-brick-dim: #{$color-danger-dim};
+	--allyworker-term-bg: #{$color-text};
+	--allyworker-term-text: #{$term-text};
+	--allyworker-term-dim: #{$term-dim};
+	--allyworker-radius: #{$radius-lg};
+
+	padding: 30px 20px 0px 0px;
+	color: $color-text;
+	font-family: $font-sans;
+	-webkit-font-smoothing: antialiased;
+
+	h1, h2, h3 {
+		font-family: $font-head;
+		margin: 0;
+	}
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 24px;
+		margin-bottom: 32px;
 	}
 
-	&__card {
-		background: $color-bg-white;
-		border: 1px solid $color-border-lt;
-		border-radius: $radius-md;
-		padding: 20px 24px;
-		margin-bottom: 20px;
-		box-shadow: $shadow-card;
-		transition: border-color .15s ease, opacity .25s ease, filter .25s ease;
-
-		&.is-active {
-			border-left: 4px solid $color-success;
-		}
-
-		// Locked cards: visually dimmed, interactions disabled.
-		&.is-locked {
-			opacity: .45;
-			filter: grayscale(.4);
-			pointer-events: none;
-			user-select: none;
-		}
-	}
-
-	&__card-header {
+	.allyworker-brand {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		margin-bottom: 12px;
 	}
 
-	&__step {
-		display: inline-flex;
+	.allyworker-brand-mark {
+		width: 36px;
+		height: 36px;
+		border-radius: $radius-md;
+		background: $color-text;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		background: var(--wp-admin-theme-color);
-		color: #fff;
-		font-size: .875rem;
-		font-weight: 700;
 		flex-shrink: 0;
 	}
 
-	&__card-title {
-		margin: 0;
-		font-size: 1.0625rem;
-		font-weight: 600;
+	.allyworker-brand h1 {
+		font-size: 22px;
+		letter-spacing: -0.01em;
+		color: $color-text;
+		padding: 0;
+		line-height: 1.2;
 	}
 
-	&__status {
-		margin-left: auto;
-		font-size: .75rem;
-		font-weight: 700;
-		letter-spacing: .08em;
-		padding: 3px 9px;
-		border-radius: $radius-lg;
+	.allyworker-brand-sub {
+		display: block;
+		font-size: 12.5px;
+		color: $color-text-muted;
+		font-family: $font-sans;
+		font-weight: 500;
+		margin-top: 2px;
+	}
+
+	.allyworker-status-pill {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		border: 1px solid $color-border-lt;
+		background: $color-bg-white;
+		padding: 7px 12px 7px 10px;
+		border-radius: 100px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: $color-text-muted;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+
+	.allyworker-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		flex-shrink: 0;
 
 		&.is-on {
-			background: #d7f0e0;
-			color: $color-success;
+			background: $color-primary;
+			box-shadow: 0 0 0 3px $color-success-dim;
 		}
 
 		&.is-off {
-			background: #f0f0f0;
-			color: $color-text-muted;
+			background: $color-danger;
+			box-shadow: 0 0 0 3px $color-danger-dim;
 		}
 	}
+}
 
-	// "Complete step N first" hint shown in the card header when locked.
-	&__step-hint {
-		margin-left: auto;
-		font-size: .75rem;
-		font-weight: 500;
+// ── Signal path ───────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-signalpath {
+		background: $color-bg-white;
+		border: 1px solid $color-border-lt;
+		border-radius: $radius-lg;
+		padding: 22px 24px 18px;
+		margin-bottom: 32px;
+	}
+
+	.allyworker-signalpath-caption {
+		font-size: 11.5px;
+		text-transform: uppercase;
+		letter-spacing: .08em;
 		color: $color-text-muted;
-		font-style: italic;
-		white-space: nowrap;
-	}
-
-	&__card-desc {
-		color: $color-text-muted;
-		font-size: .875rem;
-		line-height: 1.6;
-		margin-bottom: 12px;
-		max-width: 640px;
-	}
-
-	&__security-note {
-		background: #fff8e6;
-		border: 1px solid #f5e4a0;
-		border-radius: $radius-sm;
-		padding: 10px 14px;
-		font-size: .8125rem;
-		color: #7a5800;
-		line-height: 1.5;
-		margin-bottom: 16px;
-
-		strong {
-			color: #5a4000;
-		}
-
-		&--info {
-			background: #e8f0fb;
-			border-color: #b3cbef;
-			color: #1a4778;
-
-			strong {
-				color: #133563;
-			}
-		}
-	}
-
-	&__btn-disable {
-		border-color: $color-danger !important;
-		color: $color-danger !important;
-
-		&:hover {
-			background: $color-danger !important;
-			color: #fff !important;
-		}
-	}
-
-	// ── Legacy BEM elements kept for backwards compat ──
-	&__client-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-		margin-bottom: 12px;
-		border-bottom: 2px solid $color-border-lt;
-		padding-bottom: 0;
-	}
-
-	&__tab {
-		padding: 7px 14px;
-		border: none;
-		border-bottom: 2px solid transparent;
-		margin-bottom: -2px;
-		background: transparent;
-		cursor: pointer;
-		font-size: .8125rem;
-		color: $color-text-muted;
-		border-radius: $radius-sm $radius-sm 0 0;
-		transition: color .15s ease, border-color .15s ease;
-
-		&:hover {
-			color: $color-primary;
-		}
-
-		&.is-active {
-			color: $color-primary;
-			border-bottom-color: $color-primary;
-			font-weight: 600;
-		}
-	}
-
-	&__tab-panel {
-		display: none;
-
-		&.is-active {
-			display: block;
-		}
-	}
-
-	&__prompt-label {
-		display: block;
-		font-size: .8125rem;
 		font-weight: 600;
+		margin-bottom: 16px;
+	}
+
+	.allyworker-nodes {
+		display: flex;
+		align-items: center;
+	}
+
+	.allyworker-node {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		width: 110px;
+		flex-shrink: 0;
+	}
+
+	.allyworker-node-icon {
+		width: 52px;
+		height: 52px;
+		border-radius: 12px;
+		border: 1.5px solid $color-border-lt;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: $color-bg;
+
+		svg {
+			width: 24px;
+			height: 24px;
+		}
+	}
+
+	.allyworker-node-label {
+		font-size: 12.5px;
+		font-weight: 600;
+		text-align: center;
+		color: $color-text;
+	}
+
+	.allyworker-node-sub {
+		font-size: 10.5px;
 		color: $color-text-muted;
-		margin-bottom: 6px;
+		text-align: center;
 	}
 
-	&__prompt-textarea {
-		font-family: $font-mono;
-		font-size: .8125rem;
-		line-height: 1.6;
-		background: $color-bg;
-		border-color: $color-border-lt;
-		border-radius: $radius-md;
-		margin-bottom: 10px;
-		resize: vertical;
-	}
+	.allyworker-connector {
+		flex: 1;
+		height: 2px;
+		position: relative;
+		margin: 0 4px;
+		top: -18px;
 
-	&__manual {
-		margin-top: 20px;
-		border-top: 1px solid $color-border-lt;
-		padding-top: 16px;
-
-		summary {
-			cursor: pointer;
-			font-size: .875rem;
-			color: $color-text-muted;
-			user-select: none;
-
-			&:hover {
-				color: $color-primary;
-			}
+		svg {
+			width: 100%;
+			height: 12px;
+			display: block;
+			overflow: visible;
 		}
 
-		p {
-			font-size: .8125rem;
-			color: $color-text-muted;
-			margin: 10px 0 12px;
-		}
-	}
-
-	&__json {
-		font-family: $font-mono;
-		font-size: .75rem;
-		line-height: 1.6;
-		background: $color-bg;
-		border-color: $color-border-lt;
-		border-radius: $radius-sm;
-		margin-bottom: 8px;
-	}
-}
-
-// ─── Paste block (step 3) ─────────────────────────────────────────────────────
-
-.wpcodex-paste-block {
-	border: 1px solid $color-border-lt;
-	border-radius: $radius-md;
-	overflow: hidden;
-	margin-bottom: 16px;
-}
-
-.wpcodex-paste-content {
-	max-height: 160px;
-	overflow: hidden;
-	position: relative;
-	transition: max-height .2s ease;
-
-	&::after {
-		content: '';
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		height: 48px;
-		background: linear-gradient(transparent, $color-bg-white);
-	}
-
-	&.is-expanded {
-		max-height: none;
-
-		&::after {
+		&.is-dead .allyworker-pulse {
 			display: none;
 		}
 	}
 
-	pre {
-		margin: 0;
-		padding: 14px 16px;
-		font-family: $font-mono;
-		font-size: .8125rem;
-		line-height: 1.65;
-		white-space: pre-wrap;
-		word-break: break-word;
-		background: $color-bg;
-		border: none;
+	.allyworker-track {
+		stroke: $color-border-lt;
+		stroke-width: 2;
+		fill: none;
+	}
+
+	.allyworker-pulse {
+		stroke: $color-accent;
+		stroke-width: 2;
+		fill: none;
+		stroke-dasharray: 6 220;
+		animation: allyworker-travel 3.2s linear infinite;
 	}
 }
 
-.wpcodex-paste-actions {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-	padding: 10px 14px;
-	border-top: 1px solid $color-border-lt;
-	background: $color-bg-white;
+@keyframes allyworker-travel {
+	to {
+		stroke-dashoffset: -226;
+	}
 }
 
-// ─── Client pill tabs ─────────────────────────────────────────────────────────
+// ── Spine / stations ──────────────────────────────────────────────────────────
 
-.wpcodex-client-tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	margin-bottom: 10px;
+#allyworker-configuration {
+	.allyworker-spine {
+		position: relative;
+		margin-top: 8px;
 
-	.wpcodex-client-tab {
-		padding: 5px 12px;
-		border: 1px solid $color-border-lt;
-		border-radius: 20px;
-		background: $color-bg-white;
-		font-size: .8125rem;
-		cursor: pointer;
-		color: $color-text-muted;
-		transition: all .15s ease;
-		white-space: nowrap;
-
-		&:hover {
-			border-color: $color-primary;
-			color: $color-primary;
+		&::before {
+			content: "";
+			position: absolute;
+			left: 19px;
+			top: 14px;
+			bottom: 14px;
+			width: 2px;
+			background: repeating-linear-gradient(
+				to bottom, $color-border-lt 0 6px, transparent 6px 11px
+			);
 		}
+	}
+
+	.allyworker-station {
+		position: relative;
+		padding-left: 56px;
+		margin-bottom: 24px;
+	}
+
+	.allyworker-station-led {
+		position: absolute;
+		left: 0;
+		top: 2px;
+		width: 40px;
+		height: 40px;
+		border-radius: $radius-lg;
+		background: $color-bg-white;
+		border: 1.5px solid $color-border-lt;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: $font-mono;
+		font-size: 13px;
+		font-weight: 600;
+		color: $color-text-muted;
+		z-index: 1;
 
 		&.is-active {
-			background: var(--wp-admin-theme-color);
-			border-color: var(--wp-admin-theme-color);
-			color: #fff;
-			font-weight: 600;
+			border-color: $color-primary;
+			color: $color-primary;
+			background: $color-success-dim;
 		}
 	}
 }
 
-// ─── Dark code block ──────────────────────────────────────────────────────────
+// ── Panel ─────────────────────────────────────────────────────────────────────
 
-.wpcodex-config-block {
-	position: relative;
-	background: #1e2327;
-	border-radius: $radius-md;
-	overflow: hidden;
+#allyworker-configuration {
+	.allyworker-panel {
+		background: $color-bg-white;
+		border: 1px solid $color-border-lt;
+		border-radius: $radius-lg;
+		padding: 22px 26px;
+		position: relative;
 
-	pre {
-		margin: 0;
-		padding: 16px 60px 16px 16px;
-		font-family: $font-mono;
-		font-size: .8125rem;
-		line-height: 1.6;
-		color: #e0e0e0;
-		white-space: pre-wrap;
-		word-break: break-word;
-		background: transparent;
-		border: none;
-	}
-
-	.wpcodex-copy-code-btn {
-		position: absolute;
-		top: 10px;
-		right: 10px;
-		background: rgba(255, 255, 255, .12);
-		border-color: rgba(255, 255, 255, .25);
-		color: #e0e0e0;
-		font-size: .75rem;
-
-		&:hover {
-			background: rgba(255, 255, 255, .22);
-			border-color: rgba(255, 255, 255, .4);
-			color: #fff;
+		h2 {
+			font-size: 17px;
+			letter-spacing: -0.005em;
+			color: $color-text;
+			margin-bottom: 4px;
 		}
 	}
-}
 
-.wpcodex-config-footer {
-	font-size: .8125rem;
-	color: $color-text-muted;
-	border-top: 1px solid $color-border-lt;
-	margin-top: 2px;
-
-	.wpcodex-config-hint {
-		padding: 10px 16px;
-	}
-
-	.wpcodex-config-paths {
-		padding: 0 16px 10px;
-
-		ul {
-			margin: 4px 0 0;
-			padding-left: 20px;
-		}
-
-		li {
-			margin-bottom: 3px;
-		}
-	}
-}
-
-// ─── Application passwords table (step 2) ────────────────────────────────────
-
-.wpcodex-pw-section-label {
-	font-size: .8125rem;
-	font-weight: 600;
-	color: $color-text-muted;
-	text-transform: capitalize;
-	letter-spacing: .05em;
-	margin: 0 0 10px;
-}
-
-.wpcodex-pw-table-wrap {
-	border: 1px solid $color-border-lt;
-	border-radius: $radius-md;
-	overflow: hidden;
-}
-
-.wpcodex-pw-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: .875rem;
-
-	thead th {
-		text-align: left;
-		padding: 9px 14px;
-		font-size: .75rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: .05em;
+	.allyworker-panel-desc {
+		font-size: 13.5px;
 		color: $color-text-muted;
+		line-height: 1.55;
+		margin: 4px 0 16px;
+	}
+}
+
+// ── Toggle row ────────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-toggle-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 12px 14px;
 		background: $color-bg;
-		border-bottom: 1px solid $color-border-lt;
-		white-space: nowrap;
-
-		&:last-child {
-			text-align: right;
-		}
+		border-radius: $radius-md;
+		margin-bottom: 14px;
 	}
 
-	tbody tr {
-		border-bottom: 1px solid $color-border-lt;
-		transition: background .12s ease;
-
-		&:last-child {
-			border-bottom: none;
-		}
-
-		&:hover {
-			background: $color-bg;
-		}
-	}
-
-	td {
-		padding: 10px 14px;
-		vertical-align: middle;
+	.allyworker-toggle-label {
+		font-size: 13.5px;
+		font-weight: 600;
 		color: $color-text;
+	}
 
-		&.wpcodex-pw-table__name {
-			font-weight: 600;
+	.allyworker-toggle-right {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.allyworker-toggle-state {
+		font-size: 12px;
+		font-weight: 600;
+
+		&.is-on  { color: $color-primary; }
+		&.is-off { color: $color-text-muted; }
+	}
+
+	.allyworker-switch {
+		width: 40px;
+		height: 22px;
+		border-radius: 100px;
+		background: $color-primary;
+		position: relative;
+		flex-shrink: 0;
+		cursor: pointer;
+		border: none;
+		padding: 0;
+		box-shadow: none;
+
+		&::after {
+			content: "";
+			position: absolute;
+			width: 16px;
+			height: 16px;
+			background: #fff;
+			border-radius: 50%;
+			top: 3px;
+			right: 3px;
+			box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+			transition: .2s;
 		}
 
-		&.wpcodex-pw-table__meta {
-			color: $color-text-muted;
-			font-size: .8125rem;
-			white-space: nowrap;
-		}
+		&.is-off {
+			background: $switch-off;
 
-		&.wpcodex-pw-table__actions {
-			text-align: right;
-			white-space: nowrap;
+			&::after {
+				right: auto;
+				left: 3px;
+			}
 		}
 	}
 }
 
-.wpcodex-pw-revoke-btn {
-	color: $color-danger !important;
-	border-color: rgba(214, 54, 56, .35) !important;
+// ── Callout ───────────────────────────────────────────────────────────────────
 
-	&:hover {
-		background: $color-danger !important;
-		border-color: $color-danger !important;
+#allyworker-configuration {
+	.allyworker-callout {
+		display: flex;
+		gap: 10px;
+		padding: 12px 14px;
+		border-radius: $radius-md;
+		font-size: 13px;
+		line-height: 1.5;
+		margin-bottom: 14px;
+		background: $color-warning-dim;
+		color: $color-warning-text;
+
+		b, strong {
+			color: $color-warning-text;
+		}
+	}
+}
+
+// ── Confirmation gate ─────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-confirm-gate {
+		margin: 14px 0 18px;
+		padding: 14px 16px;
+		background: $color-warning-dim;
+		border: 1px solid $color-accent;
+		border-radius: $radius-md;
+	}
+
+	.allyworker-confirm-label {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		font-size: 13px;
+		line-height: 1.55;
+		color: $color-warning-text;
+		cursor: pointer;
+		font-weight: 500;
+
+		input[type="checkbox"] {
+			flex-shrink: 0;
+			margin-top: 2px;
+			width: 16px;
+			height: 16px;
+			accent-color: $color-warning-text;
+			cursor: pointer;
+		}
+	}
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-btn {
+		font-family: $font-sans;
+		font-weight: 600;
+		font-size: 13px;
+		border-radius: 7px;
+		border: 1px solid transparent;
+		padding: 9px 16px;
+		cursor: pointer;
+		line-height: 1;
+		height: auto;
+		text-decoration: none;
+		display: inline-block;
+		box-shadow: none;
+
+		&:active { transform: scale(.97); }
+	}
+
+	.allyworker-btn-primary {
+		background: $color-text;
 		color: #fff !important;
+		border-color: $color-text;
+
+		&:hover { opacity: .88; }
+	}
+
+	.allyworker-btn-ghost {
+		background: $color-bg-white;
+		border-color: $color-border-lt;
+		color: $color-text !important;
+
+		&:hover { background: $color-bg; }
+	}
+
+	.allyworker-btn-danger {
+		background: $color-bg-white;
+		border-color: $color-danger;
+		color: $color-danger !important;
+
+		&:hover { background: $color-danger-dim; }
+	}
+}
+
+// ── Form fields ───────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-field {
+		margin-bottom: 14px;
+
+		label {
+			display: block;
+			font-size: 12.5px;
+			font-weight: 600;
+			margin-bottom: 6px;
+			color: $color-text;
+		}
+
+		input[type="text"] {
+			width: 100%;
+			font-family: $font-sans;
+			font-size: 13.5px;
+			padding: 9px 12px;
+			border: 1px solid $color-border-lt;
+			border-radius: 7px;
+			background: $color-bg;
+			color: $color-text;
+			height: auto;
+			box-shadow: none;
+
+			&:focus {
+				border-color: $color-primary;
+				outline: none;
+				box-shadow: 0 0 0 2px $color-success-dim;
+			}
+		}
+	}
+
+	.allyworker-hint {
+		font-size: 11.5px;
+		color: $color-text-muted;
+		margin-top: 5px;
+	}
+}
+
+// ── Password reveal ───────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-success-strip {
+		font-size: 13px;
+		background: $color-success-dim;
+		color: $success-text-dk;
+		padding: 10px 14px;
+		border-radius: $radius-md;
+		margin-bottom: 14px;
+	}
+
+	.allyworker-pw-display {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 14px 0;
+		flex-wrap: wrap;
+	}
+
+	.allyworker-pw-value {
+		font-family: $font-mono;
+		font-size: 13.5px;
+		letter-spacing: .02em;
+		background: $color-text;
+		color: $term-text;
+		padding: 9px 14px;
+		border-radius: 7px;
+		flex: 1;
+		min-width: 180px;
+	}
+}
+
+// ── Application passwords table ───────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-pw-section-head {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		font-size: 13px;
+		font-weight: 600;
+		color: $color-text-muted;
+		margin-top: 22px;
+		padding-top: 20px;
+		border-top: 1px solid $color-border-lt;
+
+		b { color: $color-text; }
+	}
+
+	.allyworker-pw-table {
+		width: 100%;
+		border-collapse: collapse;
+		margin-top: 10px;
+		font-size: 13px;
+
+		th {
+			text-align: left;
+			font-size: 10.5px;
+			text-transform: uppercase;
+			letter-spacing: .06em;
+			color: $color-text-muted;
+			font-weight: 600;
+			padding: 8px 4px;
+			border-bottom: 1px solid $color-border-lt;
+		}
+
+		td {
+			padding: 11px 4px;
+			border-bottom: 1px solid $color-border-lt;
+			color: $color-text;
+		}
+
+		tr:last-child td { border-bottom: none; }
+
+		td.allyworker-pw-table__name { font-weight: 600; }
+
+		td.allyworker-pw-table__meta {
+			color: $color-text-muted;
+			font-family: $font-mono;
+			font-size: 12px;
+		}
+	}
+
+	.allyworker-pw-revoke-btn {
+		background: none;
+		border: none;
+		color: $color-danger !important;
+		font-family: $font-sans;
+		font-weight: 600;
+		font-size: 12px;
+		cursor: pointer;
+		padding: 0;
+		text-decoration: underline;
+		text-decoration-color: $color-danger-dim;
+		text-underline-offset: 2px;
+
+		&:hover {
+			text-decoration-color: $color-danger;
+			background: none !important;
+		}
+	}
+}
+
+// ── Dividers / links / notices ────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-hr {
+		border: none;
+		border-top: 1px solid $color-border-lt;
+		margin: 20px 0;
+	}
+
+	.allyworker-link {
+		color: $color-text !important;
+		text-decoration: underline;
+		text-decoration-color: $color-border-lt;
+		text-underline-offset: 2px;
+
+		&:hover {
+			text-decoration-color: $color-text;
+			color: $color-text !important;
+		}
+	}
+
+	.allyworker-error-notice {
+		background: $color-danger-dim;
+		color: $color-danger;
+		border-radius: $radius-md;
+		padding: 14px 16px;
+		margin-bottom: 16px;
+		font-size: 13.5px;
+		line-height: 1.55;
+
+		strong { color: $color-danger; }
+	}
+
+	.allyworker-code {
+		font-family: $font-mono;
+		font-size: 12.5px;
+		background: $color-bg;
+		border: 1px solid $color-border-lt;
+		padding: 1px 6px;
+		border-radius: $radius-sm;
+	}
+}
+
+// ── Client tabs ───────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-client-tabs {
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin: 16px 0 14px;
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+
+	.allyworker-client-tab {
+		font-family: $font-mono;
+		font-size: 12px;
+		padding: 7px 12px;
+		border-radius: 100px;
+		border: 1px solid $color-border-lt;
+		background: $color-bg;
+		cursor: pointer;
+		color: $color-text-muted;
+		line-height: 1;
+		height: auto;
+		margin-bottom: 0;
+
+		&.is-active {
+			background: $color-text;
+			color: #fff;
+			border-color: $color-text;
+			font-weight: 600;
+		}
+
+		&:hover:not(.is-active) {
+			border-color: $color-text;
+			color: $color-text;
+		}
+	}
+}
+
+// ── Paste block ───────────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-paste-block {
+		border: 1px solid $color-border-lt;
+		border-radius: $radius-md;
+		overflow: hidden;
+		margin-bottom: 16px;
+	}
+
+	.allyworker-paste-content {
+		max-height: 150px;
+		overflow: hidden;
+		position: relative;
+		transition: max-height .2s ease;
+		background: $color-bg;
+
+		&.is-expanded {
+			max-height: none;
+
+			&::after { display: none; }
+		}
+
+		&::after {
+			content: "";
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			height: 48px;
+			background: linear-gradient(transparent, $color-bg);
+		}
+
+		pre {
+			font-family: $font-mono;
+			font-size: 12px;
+			color: $color-text-muted;
+			background: $color-bg;
+			padding: 16px 18px;
+		}
+	}
+
+	.allyworker-paste-actions {
+		background: $color-bg-white;
+		border-top: 1px solid $color-border-lt;
+		padding: 10px 14px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.allyworker-show-more {
+		background: none;
+		border: none;
+		font-size: 12px;
+		font-weight: 600;
+		cursor: pointer;
+		color: $color-text;
+		padding: 0;
+		font-family: $font-sans;
+		box-shadow: none;
+		height: auto;
+	}
+}
+
+// ── Dark code block ───────────────────────────────────────────────────────────
+
+#allyworker-configuration {
+	.allyworker-config-block {
+		position: relative;
+		overflow: hidden;
+		background: $color-text;
+		border-radius: $radius-md;
+		margin-top: 14px;
+
+		pre {
+			color: $term-text;
+			font-family: $font-mono;
+			font-size: 12.5px;
+			line-height: 1.75;
+			padding: 16px 60px 16px 18px;
+			margin: 0;
+			white-space: pre-wrap;
+			word-break: break-word;
+		}
+
+		.allyworker-copy-code-btn {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			background: rgba(255, 255, 255, .12);
+			border: 1px solid rgba(255, 255, 255, .25);
+			color: #e0e0e0;
+			font-size: .75rem;
+			border-radius: $radius-sm;
+			padding: 4px 10px;
+			cursor: pointer;
+			font-family: $font-sans;
+
+			&:hover {
+				background: rgba(255, 255, 255, .22);
+				border-color: rgba(255, 255, 255, .4);
+				color: #fff;
+			}
+		}
+	}
+
+	.allyworker-config-footer {
+		font-size: .8125rem;
+		color: $color-text-muted;
+		border-top: 1px solid $color-border-lt;
+		margin-top: 2px;
+
+		.allyworker-config-hint {
+			padding: 10px 16px;
+		}
+
+		.allyworker-config-paths {
+			padding: 0 16px 10px;
+
+			ul {
+				margin: 4px 0 0;
+				padding-left: 20px;
+			}
+
+			li {
+				margin-bottom: 3px;
+			}
+		}
 	}
 }

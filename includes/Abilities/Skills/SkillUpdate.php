@@ -1,17 +1,17 @@
 <?php
 /**
- * Ability: wpcodex/skill-update
+ * Ability: allyworker/skill-update
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Skills;
+namespace AllyWorker\Abilities\Skills;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Skills\Repository;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Skills\Repository;
 
 /**
  * Class SkillUpdate
@@ -22,22 +22,22 @@ class SkillUpdate extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-skills';
+		return 'allyworker-skills';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/skill-update';
+		return 'allyworker/skill-update';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Update Skill', 'wpcodex' );
+		return __( 'Update Skill', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Update an existing skill by name. Pass only the fields you want to change.', 'wpcodex' );
+		return __( 'Update an existing skill by name. Pass only the fields you want to change.', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
@@ -45,13 +45,16 @@ class SkillUpdate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'The skill name/slug to update.' ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'The skill name/slug to update.',
+				],
 				'description'    => [ 'type' => 'string' ],
 				'body'           => [ 'type' => 'string' ],
 				'enable_agentic' => [ 'type' => 'boolean' ],
 				'enable_prompt'  => [ 'type' => 'boolean' ],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -60,26 +63,33 @@ class SkillUpdate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'Skill name.' ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'Skill name.',
+				],
 				'changed_fields' => [
 					'type'        => 'array',
 					'items'       => [ 'type' => 'string' ],
 					'description' => 'List of fields that were updated.',
 				],
 			],
-			'required' => [ 'name', 'changed_fields' ],
+			'required'   => [ 'name', 'changed_fields' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
 		if ( empty( $input['name'] ) || ! is_string( $input['name'] ) ) {
-			return new \WP_Error( 'wpcodex_invalid_input', __( 'name must be a non-empty string.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_invalid_input', __( 'name must be a non-empty string.', 'allyworker' ) );
 		}
 		$data = [];
 		if ( isset( $input['description'] ) ) {
@@ -95,7 +105,7 @@ class SkillUpdate extends AbstractAbility {
 			$data['enable_prompt'] = (bool) $input['enable_prompt'];
 		}
 		if ( empty( $data ) ) {
-			return new \WP_Error( 'wpcodex_invalid_input', __( 'No fields to update were provided.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_invalid_input', __( 'No fields to update were provided.', 'allyworker' ) );
 		}
 		return Repository::instance()->update( $input['name'], $data );
 	}

@@ -1,17 +1,17 @@
 <?php
 /**
- * Ability: wpcodex/gutenberg-delete-pending-change
+ * Ability: allyworker/gutenberg-delete-pending-change
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Gutenberg;
+namespace AllyWorker\Abilities\Gutenberg;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Utils\GutenbergStorage;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Utils\GutenbergStorage;
 
 /**
  * Class DeletePaddingChange
@@ -24,29 +24,29 @@ class DeletePaddingChange extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-gutenberg';
+		return 'allyworker-gutenberg';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/gutenberg-delete-pending-change';
+		return 'allyworker/gutenberg-delete-pending-change';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Delete Gutenberg Pending Change', 'wpcodex' );
+		return __( 'Delete Gutenberg Pending Change', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Cancels one Gutenberg pending item without touching target post_content. Use for per-item recovery when you need to remove one change from a batch.', 'wpcodex' );
+		return __( 'Cancels one Gutenberg pending item without touching target post_content. Use for per-item recovery when you need to remove one change from a batch.', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'item_id' => [
 					'type'        => 'integer',
 					'description' => 'Gutenberg pending item id to cancel.',
@@ -64,7 +64,11 @@ class DeletePaddingChange extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => true, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => true,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

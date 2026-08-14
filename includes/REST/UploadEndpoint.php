@@ -6,19 +6,21 @@
  * (e.g. curl) can use to upload files directly into the WordPress filesystem
  * without sending the file through the MCP JSON transport.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\REST;
+namespace AllyWorker\REST;
 
 /**
  * Class UploadEndpoint
+ *
+ * @since 1.0.0
  */
 class UploadEndpoint {
 
-	private const ROUTE_NAMESPACE = 'wpcodex/v1';
+	private const ROUTE_NAMESPACE = 'allyworker/v1';
 	private const ROUTE           = '/upload';
 
 	/**
@@ -51,6 +53,7 @@ class UploadEndpoint {
 	/**
 	 * Sign an upload-link payload into a bearer token.
 	 *
+	 * @since 1.0.0
 	 * @param array<string, mixed> $payload
 	 * @return string|\WP_Error
 	 */
@@ -69,6 +72,7 @@ class UploadEndpoint {
 	/**
 	 * Verify a bearer token and return its payload.
 	 *
+	 * @since 1.0.0
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function verify_token( string $token ): array|\WP_Error {
@@ -116,12 +120,13 @@ class UploadEndpoint {
 	/**
 	 * Handle a signed upload request.
 	 *
+	 * @since 1.0.0
 	 * @param \WP_REST_Request $request Incoming REST request.
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function handle( \WP_REST_Request $request ): array|\WP_Error {
 		if ( ! self::abilities_enabled() ) {
-			return new \WP_Error( 'wpcodex_disabled', 'WPCodex abilities are disabled.', [ 'status' => 403 ] );
+			return new \WP_Error( 'allyworker_disabled', 'AllyWorker abilities are disabled.', [ 'status' => 403 ] );
 		}
 
 		$token = self::get_token_from_request( $request );
@@ -172,6 +177,7 @@ class UploadEndpoint {
 	/**
 	 * Resolve and validate the upload destination from a verified token payload.
 	 *
+	 * @since 1.0.0
 	 * @param array<string, mixed> $payload
 	 * @return array{path: string, max_bytes: int, overwrite: bool, directories_created: array<int, string>}|\WP_Error
 	 */
@@ -216,9 +222,9 @@ class UploadEndpoint {
 		}
 
 		return [
-			'path'               => $resolved,
-			'max_bytes'          => max( 1, (int) $payload['max_bytes'] ),
-			'overwrite'          => true === $payload['overwrite'],
+			'path'                => $resolved,
+			'max_bytes'           => max( 1, (int) $payload['max_bytes'] ),
+			'overwrite'           => true === $payload['overwrite'],
 			'directories_created' => $directories_created,
 		];
 	}
@@ -227,6 +233,7 @@ class UploadEndpoint {
 	/**
 	 * Open the uploaded file as a stream (multipart or raw body).
 	 *
+	 * @since 1.0.0
 	 * @param \WP_REST_Request $request
 	 * @return array{stream: resource, source: string, filename: string}|\WP_Error
 	 */
@@ -244,12 +251,17 @@ class UploadEndpoint {
 			return new \WP_Error( 'upload_read_failed', 'Could not read upload request body.' );
 		}
 
-		return [ 'stream' => $stream, 'source' => 'raw', 'filename' => '' ];
+		return [
+			'stream'   => $stream,
+			'source'   => 'raw',
+			'filename' => '',
+		];
 	}
 
 	/**
 	 * Open a multipart upload as a stream.
 	 *
+	 * @since 1.0.0
 	 * @param array<array-key, mixed> $file
 	 * @return array{stream: resource, source: string, filename: string}|\WP_Error
 	 */
@@ -272,12 +284,17 @@ class UploadEndpoint {
 
 		$name = is_string( $file['name'] ?? null ) ? sanitize_file_name( (string) $file['name'] ) : '';
 
-		return [ 'stream' => $stream, 'source' => 'multipart', 'filename' => $name ];
+		return [
+			'stream'   => $stream,
+			'source'   => 'multipart',
+			'filename' => $name,
+		];
 	}
 
 	/**
 	 * Write an upload stream to a new (non-existent) destination file.
 	 *
+	 * @since 1.0.0
 	 * @param resource $source
 	 * @return array{bytes_written: int, created: bool}|\WP_Error
 	 */
@@ -302,18 +319,22 @@ class UploadEndpoint {
 
 		chmod( $resolved, 0644 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
 
-		return [ 'bytes_written' => $bytes_written, 'created' => true ];
+		return [
+			'bytes_written' => $bytes_written,
+			'created'       => true,
+		];
 	}
 
 	/**
 	 * Write an upload stream, replacing the destination if it already exists.
 	 *
+	 * @since 1.0.0
 	 * @param resource $source
 	 * @return array{bytes_written: int, created: bool}|\WP_Error
 	 */
 	private static function overwrite_stream( $source, string $resolved, int $max_bytes ): array|\WP_Error {
-		$created      = ! file_exists( $resolved );
-		$tmp          = tempnam( dirname( $resolved ), '.wpcodex-upload-' );
+		$created = ! file_exists( $resolved );
+		$tmp     = tempnam( dirname( $resolved ), '.allyworker-upload-' );
 		if ( false === $tmp ) {
 			return new \WP_Error( 'upload_temp_failed', sprintf( 'Could not create temporary upload file in: %s', dirname( $resolved ) ) );
 		}
@@ -344,12 +365,16 @@ class UploadEndpoint {
 
 		chmod( $resolved, 0644 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
 
-		return [ 'bytes_written' => $bytes_written, 'created' => $created ];
+		return [
+			'bytes_written' => $bytes_written,
+			'created'       => $created,
+		];
 	}
 
 	/**
 	 * Copy a stream while enforcing a byte limit.
 	 *
+	 * @since 1.0.0
 	 * @param resource $source
 	 * @param resource $target
 	 * @return int|\WP_Error
@@ -384,7 +409,9 @@ class UploadEndpoint {
 	/**
 	 * Resolve a path and ensure it stays within ABSPATH.
 	 *
+	 * @since 1.0.0
 	 * @throws \InvalidArgumentException When path is outside allowed roots.
+	 * @return string
 	 */
 	private static function resolve_path( string $path ): string {
 		// Prepend ABSPATH to relative paths.
@@ -406,12 +433,15 @@ class UploadEndpoint {
 		}
 
 		throw new \InvalidArgumentException( // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, not HTML output
-			__( 'Path traversal outside WordPress root is not allowed.', 'wpcodex' )
+			__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
 		);
 	}
 
 	/**
 	 * Determine whether a file extension or name requires the sandbox.
+	 *
+	 * @since 1.0.0
+	 * @return bool
 	 */
 	private static function path_requires_sandbox( string $path ): bool {
 		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
@@ -431,6 +461,7 @@ class UploadEndpoint {
 	 *
 	 * Non-PHP files outside the sandbox are intentionally allowed.
 	 *
+	 * @since 1.0.0
 	 * @return bool|\WP_Error
 	 */
 	private static function check_php_execution_sandbox( string $path ): bool|\WP_Error {
@@ -438,7 +469,7 @@ class UploadEndpoint {
 			return true;
 		}
 
-		$sandbox = WPCODEX_SANDBOX_DIR;
+		$sandbox            = ALLY_WORKER_SANDBOX_DIR;
 		$normalized_sandbox = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
 		$normalized_path    = str_replace( '\\', '/', dirname( $path ) );
 
@@ -446,7 +477,7 @@ class UploadEndpoint {
 			return new \WP_Error(
 				'php_sandbox_required',
 				sprintf(
-					'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s. Use a path like "wp-content/wpcodex-sandbox/my-feature.php".',
+					'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s. Use a path like "wp-content/wp-allyworker-sandbox/my-feature.php".',
 					$sandbox
 				)
 			);
@@ -458,6 +489,7 @@ class UploadEndpoint {
 	/**
 	 * Create a parent directory tree and return the list of directories created.
 	 *
+	 * @since 1.0.0
 	 * @return array<int, string>|\WP_Error
 	 */
 	private static function ensure_parent_dir( string $parent_dir ): array|\WP_Error {
@@ -483,9 +515,12 @@ class UploadEndpoint {
 
 	/**
 	 * Extract the upload token from the request (custom header or Bearer).
+	 *
+	 * @since 1.0.0
+	 * @return string
 	 */
 	public static function get_token_from_request( \WP_REST_Request $request ): string {
-		$header = $request->get_header( 'x-wpcodex-upload-token' );
+		$header = $request->get_header( 'x-allyworker-upload-token' );
 		if ( is_string( $header ) && '' !== trim( $header ) ) {
 			return trim( $header );
 		}
@@ -502,17 +537,32 @@ class UploadEndpoint {
 		return '';
 	}
 
-	/** Return the HMAC signing secret. */
+	/**
+	 * Return the HMAC signing secret.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function token_secret(): string {
-		return wp_salt( 'auth' ) . '|' . wp_salt( 'secure_auth' ) . '|wpcodex-upload-link';
+		return wp_salt( 'auth' ) . '|' . wp_salt( 'secure_auth' ) . '|allyworker-upload-link';
 	}
 
-	/** Base64url-encode a binary string. */
+	/**
+	 * Base64url-encode a binary string.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function base64url_encode( string $value ): string {
 		return rtrim( strtr( base64_encode( $value ), '+/', '-_' ), '=' );
 	}
 
-	/** Base64url-decode a string. Returns false on invalid input. */
+	/**
+	 * Base64url-decode a string. Returns false on invalid input.
+	 *
+	 * @since 1.0.0
+	 * @return string|false
+	 */
 	private static function base64url_decode( string $value ): string|false {
 		$padding = strlen( $value ) % 4;
 		if ( 0 !== $padding ) {
@@ -522,7 +572,12 @@ class UploadEndpoint {
 		return base64_decode( strtr( $value, '-_', '+/' ), true );
 	}
 
-	/** Human-readable PHP upload error message. */
+	/**
+	 * Human-readable PHP upload error message.
+	 *
+	 * @since 1.0.0
+	 * @return string
+	 */
 	private static function upload_error_message( int $error ): string {
 		return match ( $error ) {
 			UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Uploaded file exceeds the configured PHP upload size limit.',
@@ -535,8 +590,13 @@ class UploadEndpoint {
 		};
 	}
 
-	/** Check whether WPCodex abilities are currently enabled. */
+	/**
+	 * Check whether AllyWorker abilities are currently enabled.
+	 *
+	 * @since 1.0.0
+	 * @return bool
+	 */
 	private static function abilities_enabled(): bool {
-		return (bool) get_option( 'wpcodex_abilities_enabled', false );
+		return (bool) get_option( 'allyworker_abilities_enabled', false );
 	}
 }

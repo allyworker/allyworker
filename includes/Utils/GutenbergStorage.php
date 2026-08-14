@@ -3,16 +3,16 @@
  * Gutenberg CPT queue — storage and finalizer-runtime engine.
  *
  * Central static utility class for the Block Editor Queue system.
- * Manages the wpcodex_gb_change CPT, batch/item lifecycle, lease-based
+ * Manages the allyworker_gb_change CPT, batch/item lifecycle, lease-based
  * concurrency, and the browser-side JS finalizer runtime heartbeat.
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Utils;
+namespace AllyWorker\Utils;
 
 use WP_Block_Type_Registry;
 use WP_Error;
@@ -37,11 +37,11 @@ class GutenbergStorage {
 	public function __construct() {
 		add_action( 'init', [ $this, 'register_storage' ] );
 		add_action( 'init', [ $this, 'schedule_cleanup' ] );
-		add_action( 'wpcodex_gutenberg_cleanup', [ $this, 'cleanup_queue' ] );
+		add_action( 'allyworker_gutenberg_cleanup', [ $this, 'cleanup_queue' ] );
 	}
 
 	/** @var string Custom post type slug for both batches and items. */
-	public const POST_TYPE = 'wpcodex_gb_change';
+	public const POST_TYPE = 'allyworker_gb_change';
 
 	/** @var string Meta value for batch posts. */
 	public const KIND_BATCH = 'batch';
@@ -49,27 +49,27 @@ class GutenbergStorage {
 	/** @var string Meta value for item posts. */
 	public const KIND_ITEM = 'item';
 
-	public const META_KIND              = '_wpcodex_gb_kind';
-	public const META_STATUS            = '_wpcodex_gb_status';
-	public const META_STATUS_UPDATED_AT = '_wpcodex_gb_status_updated_at';
-	public const META_AGENT_LABEL       = '_wpcodex_gb_agent_label';
-	public const META_AGENT_SESSION_ID  = '_wpcodex_gb_agent_session_id';
-	public const META_READY_AT          = '_wpcodex_gb_ready_at';
-	public const META_FINALIZED_AT      = '_wpcodex_gb_finalized_at';
-	public const META_LEASE_OWNER       = '_wpcodex_gb_lease_owner';
-	public const META_LEASE_EXPIRES_AT  = '_wpcodex_gb_lease_expires_at';
-	public const META_LAST_ERROR        = '_wpcodex_gb_last_error';
-	public const META_TARGET_ID         = '_wpcodex_gb_target_id';
-	public const META_TARGET_TYPE       = '_wpcodex_gb_target_type';
-	public const META_OPERATION         = '_wpcodex_gb_operation';
-	public const META_BASE_CONTENT_HASH = '_wpcodex_gb_base_content_hash';
-	public const META_BASE_CONTENT      = '_wpcodex_gb_base_content';
-	public const META_BASE_REVISION_ID  = '_wpcodex_gb_base_revision_id';
-	public const META_SPEC_HASH         = '_wpcodex_gb_spec_hash';
-	public const META_BLOCK_SPEC        = '_wpcodex_gb_block_spec';
-	public const META_VALIDATION_ERRORS = '_wpcodex_gb_validation_errors';
-	public const META_FINALIZATION_MODE = '_wpcodex_gb_finalization_mode';
-	public const META_FINALIZED_CONTENT = '_wpcodex_gb_finalized_content';
+	public const META_KIND              = '_allyworker_gb_kind';
+	public const META_STATUS            = '_allyworker_gb_status';
+	public const META_STATUS_UPDATED_AT = '_allyworker_gb_status_updated_at';
+	public const META_AGENT_LABEL       = '_allyworker_gb_agent_label';
+	public const META_AGENT_SESSION_ID  = '_allyworker_gb_agent_session_id';
+	public const META_READY_AT          = '_allyworker_gb_ready_at';
+	public const META_FINALIZED_AT      = '_allyworker_gb_finalized_at';
+	public const META_LEASE_OWNER       = '_allyworker_gb_lease_owner';
+	public const META_LEASE_EXPIRES_AT  = '_allyworker_gb_lease_expires_at';
+	public const META_LAST_ERROR        = '_allyworker_gb_last_error';
+	public const META_TARGET_ID         = '_allyworker_gb_target_id';
+	public const META_TARGET_TYPE       = '_allyworker_gb_target_type';
+	public const META_OPERATION         = '_allyworker_gb_operation';
+	public const META_BASE_CONTENT_HASH = '_allyworker_gb_base_content_hash';
+	public const META_BASE_CONTENT      = '_allyworker_gb_base_content';
+	public const META_BASE_REVISION_ID  = '_allyworker_gb_base_revision_id';
+	public const META_SPEC_HASH         = '_allyworker_gb_spec_hash';
+	public const META_BLOCK_SPEC        = '_allyworker_gb_block_spec';
+	public const META_VALIDATION_ERRORS = '_allyworker_gb_validation_errors';
+	public const META_FINALIZATION_MODE = '_allyworker_gb_finalization_mode';
+	public const META_FINALIZED_CONTENT = '_allyworker_gb_finalized_content';
 
 	// -------------------------------------------------------------------------
 	// Status constants
@@ -137,10 +137,10 @@ class GutenbergStorage {
 	// -------------------------------------------------------------------------
 
 	/** @var string Transient key for finalizer runtime heartbeat records. */
-	public const FINALIZER_RUNTIME_TRANSIENT = 'wpcodex_gb_finalizer_runtimes';
+	public const FINALIZER_RUNTIME_TRANSIENT = 'allyworker_gb_finalizer_runtimes';
 
 	/** @var string Option key for the token-gated poll/SSE token. */
-	public const FINALIZER_RUNTIME_POLL_TOKEN_OPTION = 'wpcodex_gb_finalizer_poll_token';
+	public const FINALIZER_RUNTIME_POLL_TOKEN_OPTION = 'allyworker_gb_finalizer_poll_token';
 
 	/** @var int Random bytes used when generating the poll token. */
 	private const FINALIZER_RUNTIME_POLL_TOKEN_BYTES = 16;
@@ -166,7 +166,7 @@ class GutenbergStorage {
 	 */
 	public static function register_storage(): void {
 		register_post_type( self::POST_TYPE, [
-			'label'           => __( 'Gutenberg pending changes', 'wpcodex' ),
+			'label'           => __( 'Gutenberg pending changes', 'allyworker' ),
 			'public'          => false,
 			'show_ui'         => false,
 			'show_in_rest'    => false,
@@ -225,13 +225,13 @@ class GutenbergStorage {
 	 * @return void
 	 */
 	public static function schedule_cleanup(): void {
-		if ( wp_next_scheduled( 'wpcodex_gutenberg_cleanup' ) !== false ) {
+		if ( false !== wp_next_scheduled( 'allyworker_gutenberg_cleanup' ) ) {
 			return;
 		}
 		wp_schedule_event(
 			time() + self::CLEANUP_START_DELAY,
 			'daily',
-			'wpcodex_gutenberg_cleanup'
+			'allyworker_gutenberg_cleanup'
 		);
 	}
 
@@ -242,7 +242,7 @@ class GutenbergStorage {
 	 * @return void
 	 */
 	public static function unschedule_cleanup(): void {
-		wp_clear_scheduled_hook( 'wpcodex_gutenberg_cleanup' );
+		wp_clear_scheduled_hook( 'allyworker_gutenberg_cleanup' );
 	}
 
 	/**
@@ -258,7 +258,7 @@ class GutenbergStorage {
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - self::RETENTION_SECONDS );
 		foreach ( self::get_batches( self::TERMINAL_STATUSES, -1 ) as $batch ) {
 			$updated_at = self::meta_string( $batch->ID, self::META_STATUS_UPDATED_AT );
-			if ( $updated_at === '' || strcmp( $updated_at, $cutoff ) > 0 ) {
+			if ( '' === $updated_at || strcmp( $updated_at, $cutoff ) > 0 ) {
 				continue;
 			}
 			foreach ( self::get_items( $batch->ID ) as $item ) {
@@ -267,11 +267,7 @@ class GutenbergStorage {
 			wp_delete_post( $batch->ID, true );
 		}
 	}
-
-	// -------------------------------------------------------------------------
-	// Helpers
-	// -------------------------------------------------------------------------
-
+	
 	/**
 	 * Return the current UTC time as a MySQL datetime string.
 	 *
@@ -319,7 +315,7 @@ class GutenbergStorage {
 	 */
 	public static function gb_status( int $post_id ): string {
 		$s = self::meta_string( $post_id, self::META_STATUS );
-		return $s !== '' ? $s : self::STATUS_DRAFT;
+		return '' !== $s ? $s : self::STATUS_DRAFT;
 	}
 
 	/**
@@ -333,7 +329,7 @@ class GutenbergStorage {
 	public static function set_status( int $post_id, string $status ): void {
 		update_post_meta( $post_id, self::META_STATUS, $status );
 		update_post_meta( $post_id, self::META_STATUS_UPDATED_AT, self::now_mysql() );
-		if ( $status === self::STATUS_FINALIZED ) {
+		if ( self::STATUS_FINALIZED === $status ) {
 			update_post_meta( $post_id, self::META_FINALIZED_AT, self::now_mysql() );
 		}
 	}
@@ -350,11 +346,11 @@ class GutenbergStorage {
 	 * @return bool True if the transition succeeded; false if the post was in a disallowed status or the lock could not be acquired.
 	 */
 	public static function atomic_status_transition( int $post_id, array $from_statuses, string $to_status ): bool {
-		if ( $from_statuses === [] ) {
+		if ( [] === $from_statuses ) {
 			return false;
 		}
 		$lock_owner = self::status_transition_lock( $post_id );
-		if ( $lock_owner === '' ) {
+		if ( '' === $lock_owner ) {
 			return false;
 		}
 		try {
@@ -376,7 +372,7 @@ class GutenbergStorage {
 	 * @return string Lock owner UUID on success; empty string if the lock is held.
 	 */
 	private static function status_transition_lock( int $post_id ): string {
-		$option  = sprintf( 'wpcodex_gb_status_lock_%d', $post_id );
+		$option  = sprintf( 'allyworker_gb_status_lock_%d', $post_id );
 		$owner   = (string) wp_generate_uuid4();
 		$payload = self::status_lock_payload( $owner );
 
@@ -429,7 +425,7 @@ class GutenbergStorage {
 	 * @return void
 	 */
 	private static function release_status_transition_lock( int $post_id, string $owner ): void {
-		$option = sprintf( 'wpcodex_gb_status_lock_%d', $post_id );
+		$option = sprintf( 'allyworker_gb_status_lock_%d', $post_id );
 		/** @var mixed $value */
 		$value = get_option( $option, '' );
 		if ( is_string( $value ) && str_starts_with( $value, $owner . '|' ) ) {
@@ -475,15 +471,15 @@ class GutenbergStorage {
 	 * @return bool True if the stored lease matches and has not expired.
 	 */
 	public static function lease_is_valid( int $post_id, string $lease_owner ): bool {
-		if ( $lease_owner === '' || self::meta_string( $post_id, self::META_LEASE_OWNER ) !== $lease_owner ) {
+		if ( '' === $lease_owner || self::meta_string( $post_id, self::META_LEASE_OWNER ) !== $lease_owner ) {
 			return false;
 		}
 		$expires_at = self::meta_string( $post_id, self::META_LEASE_EXPIRES_AT );
-		if ( $expires_at === '' ) {
+		if ( '' === $expires_at ) {
 			return false;
 		}
 		$expires = strtotime( $expires_at . ' UTC' );
-		return $expires !== false && $expires > time();
+		return false !== $expires && $expires > time();
 	}
 
 	/**
@@ -498,8 +494,8 @@ class GutenbergStorage {
 		$post = get_post( $batch_id );
 		if (
 			! $post instanceof WP_Post
-			|| $post->post_type !== self::POST_TYPE
-			|| self::meta_string( $post->ID, self::META_KIND ) !== self::KIND_BATCH
+			|| self::POST_TYPE !== $post->post_type
+			|| self::KIND_BATCH !== self::meta_string( $post->ID, self::META_KIND )
 		) {
 			return null;
 		}
@@ -518,8 +514,8 @@ class GutenbergStorage {
 		$post = get_post( $item_id );
 		if (
 			! $post instanceof WP_Post
-			|| $post->post_type !== self::POST_TYPE
-			|| self::meta_string( $post->ID, self::META_KIND ) !== self::KIND_ITEM
+			|| self::POST_TYPE !== $post->post_type
+			|| self::KIND_ITEM !== self::meta_string( $post->ID, self::META_KIND )
 		) {
 			return null;
 		}
@@ -538,7 +534,7 @@ class GutenbergStorage {
 		$meta_query = [
 			[ 'key' => self::META_KIND, 'value' => self::KIND_BATCH ],
 		];
-		if ( $statuses !== null ) {
+		if ( null !== $statuses ) {
 			$meta_query[] = [
 				'key'     => self::META_STATUS,
 				'value'   => $statuses,
@@ -568,7 +564,7 @@ class GutenbergStorage {
 		$meta_query = [
 			[ 'key' => self::META_KIND, 'value' => self::KIND_ITEM ],
 		];
-		if ( $statuses !== null ) {
+		if ( null !== $statuses ) {
 			$meta_query[] = [
 				'key'     => self::META_STATUS,
 				'value'   => $statuses,
@@ -603,7 +599,7 @@ class GutenbergStorage {
 		string $agent_session_id,
 		string $agent_note
 	): int|WP_Error {
-		$label            = trim( $label ) !== '' ? sanitize_text_field( $label ) : __( 'Untitled Gutenberg batch', 'wpcodex' );
+		$label            = '' !== trim( $label ) ? sanitize_text_field( $label ) : __( 'Untitled Gutenberg batch', 'allyworker' );
 		$agent_label      = sanitize_text_field( $agent_label );
 		$agent_session_id = sanitize_text_field( $agent_session_id );
 
@@ -729,12 +725,12 @@ class GutenbergStorage {
 	 */
 	public static function input_target_type( array $input, WP_Post $target ): string {
 		if ( array_key_exists( 'target_type', $input ) ) {
-			return is_scalar( $input['target_type'] ) && (string) $input['target_type'] !== ''
+			return is_scalar( $input['target_type'] ) && '' !== (string) $input['target_type']
 				? (string) $input['target_type']
 				: $target->post_type;
 		}
 		if ( array_key_exists( 'post_type', $input ) ) {
-			return is_scalar( $input['post_type'] ) && (string) $input['post_type'] !== ''
+			return is_scalar( $input['post_type'] ) && '' !== (string) $input['post_type']
 				? (string) $input['post_type']
 				: $target->post_type;
 		}
@@ -750,10 +746,10 @@ class GutenbergStorage {
 	 */
 	public static function target_title( WP_Post $target ): string {
 		$title = trim( $target->post_title );
-		return $title !== ''
+		return '' !== $title
 			? $title
 			/* translators: %d: post ID */
-			: sprintf( __( '(no title) #%d', 'wpcodex' ), $target->ID );
+			: sprintf( __( '(no title) #%d', 'allyworker' ), $target->ID );
 	}
 
 	/**
@@ -781,7 +777,7 @@ class GutenbergStorage {
 			'orderby'     => 'date',
 			'order'       => 'DESC',
 		] );
-		if ( $revisions === [] ) {
+		if ( [] === $revisions ) {
 			return 0;
 		}
 		$revision = reset( $revisions );
@@ -799,19 +795,20 @@ class GutenbergStorage {
 		if ( ! is_array( $value ) ) {
 			return new WP_Error( 'gutenberg_invalid_block_spec', 'block_spec must be an array of Gutenberg block objects.' );
 		}
-		if ( ( $value['name'] ?? null ) !== null && is_string( $value['name'] ) ) {
+		if ( null !== ( $value['name'] ?? null ) && is_string( $value['name'] ) ) {
 			$value = [ $value ];
 		}
-		$blocks = [];
-		$values = array_values( $value );
-		for ( $i = 0; $i < count( $values ); ++$i ) {
+		$blocks       = [];
+		$values       = array_values( $value );
+		$values_count = count( $values );
+		for ( $i = 0; $i < $values_count; ++$i ) {
 			$normalized = self::normalize_block( $values[ $i ], sprintf( 'block_spec[%s]', (string) $i ) );
 			if ( is_wp_error( $normalized ) ) {
 				return $normalized;
 			}
 			$blocks[] = $normalized;
 		}
-		if ( $blocks === [] ) {
+		if ( [] === $blocks ) {
 			return new WP_Error( 'gutenberg_empty_block_spec', 'block_spec must contain at least one block.' );
 		}
 		return $blocks;
@@ -829,7 +826,7 @@ class GutenbergStorage {
 		if ( ! is_array( $value ) ) {
 			return new WP_Error( 'gutenberg_invalid_block_spec', sprintf( '%s must be an object.', $path ) );
 		}
-		if ( ! array_key_exists( 'name', $value ) || ! is_string( $value['name'] ) || trim( $value['name'] ) === '' ) {
+		if ( ! array_key_exists( 'name', $value ) || ! is_string( $value['name'] ) || '' === trim( $value['name'] ) ) {
 			return new WP_Error( 'gutenberg_invalid_block_spec', sprintf( '%s.name must be a non-empty block name.', $path ) );
 		}
 		$name = trim( $value['name'] );
@@ -846,7 +843,8 @@ class GutenbergStorage {
 		$inner_blocks = is_array( $value['innerBlocks'] ?? null ) ? array_values( $value['innerBlocks'] ) : [];
 
 		$normalized_inner = [];
-		for ( $i = 0; $i < count( $inner_blocks ); ++$i ) {
+		$inner_count      = count( $inner_blocks );
+		for ( $i = 0; $i < $inner_count; ++$i ) {
 			$normalized = self::normalize_block( $inner_blocks[ $i ], sprintf( '%s.innerBlocks[%s]', $path, (string) $i ) );
 			if ( is_wp_error( $normalized ) ) {
 				return $normalized;
@@ -886,7 +884,7 @@ class GutenbergStorage {
 		$names = [];
 		foreach ( $blocks as $block ) {
 			$name = is_string( $block['name'] ?? null ) ? $block['name'] : '';
-			if ( $name !== '' ) {
+			if ( '' !== $name ) {
 				$names[] = $name;
 			}
 		}
@@ -902,11 +900,11 @@ class GutenbergStorage {
 	 */
 	public static function blocks_are_raw_html_only( array $blocks ): bool {
 		$leaves = self::leaf_block_names( $blocks );
-		if ( $leaves === [] ) {
+		if ( [] === $leaves ) {
 			return false;
 		}
 		foreach ( $leaves as $name ) {
-			if ( $name !== 'core/html' && $name !== 'core/freeform' ) {
+			if ( 'core/html' !== $name && 'core/freeform' !== $name ) {
 				return false;
 			}
 		}
@@ -924,14 +922,14 @@ class GutenbergStorage {
 		$names = [];
 		foreach ( $blocks as $block ) {
 			$inner = self::block_inner_specs( $block );
-			if ( $inner !== [] ) {
+			if ( [] !== $inner ) {
 				foreach ( self::leaf_block_names( $inner ) as $name ) {
 					$names[] = $name;
 				}
 				continue;
 			}
 			$name = is_string( $block['name'] ?? null ) ? $block['name'] : '';
-			if ( $name !== '' ) {
+			if ( '' !== $name ) {
 				$names[] = $name;
 			}
 		}
@@ -939,7 +937,7 @@ class GutenbergStorage {
 	}
 
 	/**
-	 * Validate that every block in the tree is a WPCodex-owned dynamic block.
+	 * Validate that every block in the tree is a AllyWorker-owned dynamic block.
 	 *
 	 * Returns a WP_Error if any non-dynamic block is found, directing the agent
 	 * to use the queue flow instead.
@@ -951,23 +949,25 @@ class GutenbergStorage {
 	public static function validate_dynamic_only_blocks( array $blocks ): ?WP_Error {
 		foreach ( $blocks as $block ) {
 			$name = is_string( $block['name'] ?? null ) ? $block['name'] : '';
-			if ( ! self::is_wpcodex_dynamic_block( $name ) ) {
+			if ( ! self::is_allyworker_dynamic_block( $name ) ) {
 				return new WP_Error(
 					'gutenberg_static_blocks_require_finalization',
 					sprintf(
-						'Block "%s" is not a registered WPCodex-owned dynamic-only block. Native/static Gutenberg blocks must be queued with wpcodex/gutenberg-add-pending-change and finalized in a browser before they are live.',
-						$name !== '' ? $name : '(missing name)'
+						'Block "%s" is not a registered AllyWorker-owned dynamic-only block. '
+						. 'Native/static Gutenberg blocks must be queued with '
+						. 'allyworker/gutenberg-add-pending-change and finalized in a browser before they are live.',
+						'' !== $name ? $name : '(missing name)'
 					),
 					[
 						'status'                => 400,
 						'finalization_required' => true,
-						'queue_ability'         => 'wpcodex/gutenberg-add-pending-change',
-						'enable_ability'        => 'wpcodex/gutenberg-enable-batch-finalization',
+						'queue_ability'         => 'allyworker/gutenberg-add-pending-change',
+						'enable_ability'        => 'allyworker/gutenberg-enable-batch-finalization',
 					]
 				);
 			}
 			$inner_error = self::validate_dynamic_only_blocks( self::block_inner_specs( $block ) );
-			if ( $inner_error !== null ) {
+			if ( null !== $inner_error ) {
 				return $inner_error;
 			}
 		}
@@ -975,21 +975,21 @@ class GutenbergStorage {
 	}
 
 	/**
-	 * Return true when the given block name is a registered WPCodex dynamic block.
+	 * Return true when the given block name is a registered AllyWorker dynamic block.
 	 *
 	 * @since 1.0.0
-	 * @param string $name Block name (e.g. "wpcodex/my-block").
+	 * @param string $name Block name (e.g. "allyworker/my-block").
 	 * @return bool
 	 */
-	public static function is_wpcodex_dynamic_block( string $name ): bool {
-		if ( ! str_starts_with( $name, 'wpcodex/' ) ) {
+	public static function is_allyworker_dynamic_block( string $name ): bool {
+		if ( ! str_starts_with( $name, 'allyworker/' ) ) {
 			return false;
 		}
 		if ( ! class_exists( WP_Block_Type_Registry::class ) ) {
 			return false;
 		}
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $name );
-		return $block_type !== null && $block_type->is_dynamic();
+		return null !== $block_type && $block_type->is_dynamic();
 	}
 
 	/**
@@ -1003,8 +1003,8 @@ class GutenbergStorage {
 	 */
 	public static function item_change_summary( WP_Post $target, string $operation, array $blocks ): string {
 		$names        = self::top_level_block_names( $blocks );
-		$name_summary = $names === []
-			? __( 'no blocks', 'wpcodex' )
+		$name_summary = [] === $names
+			? __( 'no blocks', 'allyworker' )
 			: implode( ', ', array_slice( $names, 0, 5 ) );
 		return sprintf(
 			'%s for %s #%d: %d top-level block(s): %s',
@@ -1035,7 +1035,7 @@ class GutenbergStorage {
 	 * @return string Admin URL.
 	 */
 	public static function finalizer_dashboard_url(): string {
-		return add_query_arg( [ 'page' => 'wpcodex-block-editor' ], admin_url( 'admin.php' ) );
+		return add_query_arg( [ 'page' => 'allyworker-block-editor' ], admin_url( 'admin.php' ) );
 	}
 
 	/**
@@ -1048,7 +1048,7 @@ class GutenbergStorage {
 	public static function batch_label( WP_Post $batch ): string {
 		$label = trim( $batch->post_title );
 		/* translators: %d: batch post ID */
-		return $label !== '' ? $label : sprintf( __( 'Gutenberg batch #%d', 'wpcodex' ), $batch->ID );
+		return '' !== $label ? $label : sprintf( __( 'Gutenberg batch #%d', 'allyworker' ), $batch->ID );
 	}
 
 	/**
@@ -1060,25 +1060,32 @@ class GutenbergStorage {
 	 */
 	public static function user_instruction( WP_Post $batch ): string {
 		$runtime = self::finalizer_runtime_status( $batch );
-		if ( ( $runtime['online'] ?? false ) === true && ( $runtime['can_finalize_batch'] ?? false ) === true ) {
+		if ( true === ( $runtime['online'] ?? false ) && true === ( $runtime['can_finalize_batch'] ?? false ) ) {
 			return sprintf(
-				'The WPCodex Block Editor Queue page is open and should automatically finalize Gutenberg batch #%d: %s. Do not ask the user to do anything unless the page goes offline; stream %s with curl -N, or poll %s with curl, until the batch becomes finalized, failed, or conflicted. Do not treat these Gutenberg changes as live until finalization completes.',
+				'The AllyWorker Block Editor Queue page is open and should automatically finalize '
+				. 'Gutenberg batch #%d: %s. Do not ask the user to do anything unless the page goes offline; '
+				. 'stream %s with curl -N, or poll %s with curl, until the batch becomes finalized, failed, '
+				. 'or conflicted. Do not treat these Gutenberg changes as live until finalization completes.',
 				$batch->ID,
 				self::batch_label( $batch ),
 				(string) ( $runtime['sse_url'] ?? self::finalizer_runtime_sse_url( $batch->ID ) ),
 				(string) ( $runtime['poll_url'] ?? self::finalizer_runtime_poll_url( $batch->ID ) )
 			);
 		}
-		if ( ( $runtime['online'] ?? false ) === true ) {
+		if ( true === ( $runtime['online'] ?? false ) ) {
 			return sprintf(
-				'A WPCodex Block Editor Queue page is open, but that browser user may not be able to finalize Gutenberg batch #%d: %s. Ask the user to open %s as a user who can edit every target. Do not treat these Gutenberg changes as live until finalization completes.',
+				'A AllyWorker Block Editor Queue page is open, but that browser user may not be able to '
+				. 'finalize Gutenberg batch #%d: %s. Ask the user to open %s as a user who can edit every '
+				. 'target. Do not treat these Gutenberg changes as live until finalization completes.',
 				$batch->ID,
 				self::batch_label( $batch ),
 				self::finalizer_dashboard_url()
 			);
 		}
 		return sprintf(
-			'The WPCodex Block Editor Queue page is not currently online. Ask the user to open %s and keep it open. It will automatically finalize Gutenberg batch #%d: %s when it can. Do not treat these Gutenberg changes as live until finalization completes.',
+			'The AllyWorker Block Editor Queue page is not currently online. Ask the user to open %s '
+			. 'and keep it open. It will automatically finalize Gutenberg batch #%d: %s when it can. '
+			. 'Do not treat these Gutenberg changes as live until finalization completes.',
 			self::finalizer_dashboard_url(),
 			$batch->ID,
 			self::batch_label( $batch )
@@ -1137,7 +1144,7 @@ class GutenbergStorage {
 		return [
 			'batch_id'              => $batch->ID,
 			'label'                 => self::batch_label( $batch ),
-			'agent_label'           => $agent_label !== '' ? $agent_label : 'the originating agent',
+			'agent_label'           => '' !== $agent_label ? $agent_label : 'the originating agent',
 			'agent_session_id'      => $agent_session_id,
 			'agent_note'            => $batch->post_excerpt,
 			'status'                => self::gb_status( $batch->ID ),
@@ -1203,7 +1210,7 @@ class GutenbergStorage {
 			'target_title'          => $target instanceof WP_Post
 				? self::target_title( $target )
 				/* translators: %d: target post ID */
-				: sprintf( __( 'Missing target #%d', 'wpcodex' ), $target_id ),
+				: sprintf( __( 'Missing target #%d', 'allyworker' ), $target_id ),
 			'operation'             => self::meta_string( $item->ID, self::META_OPERATION ),
 			'status'                => self::gb_status( $item->ID ),
 			'created_at'            => $item->post_date_gmt,
@@ -1225,7 +1232,7 @@ class GutenbergStorage {
 	 */
 	public static function item_blocks( WP_Post $item ): array|WP_Error {
 		$encoded = self::meta_string( $item->ID, self::META_BLOCK_SPEC );
-		if ( $encoded === '' ) {
+		if ( '' === $encoded ) {
 			$encoded = $item->post_content;
 		}
 		/** @var mixed $decoded */
@@ -1306,10 +1313,10 @@ class GutenbergStorage {
 			'batch_id'       => $item->post_parent,
 			'batch_label'    => $batch instanceof WP_Post ? self::batch_label( $batch ) : '',
 			'batch_status'   => $batch instanceof WP_Post ? self::gb_status( $batch->ID ) : '',
-			'agent_label'    => $agent_label !== '' ? $agent_label : 'the originating agent',
+			'agent_label'    => '' !== $agent_label ? $agent_label : 'the originating agent',
 			'target_id'      => $target_id,
 			'target_type'    => $target_type,
-			'cancel_ability' => 'wpcodex/gutenberg-delete-pending-batch',
+			'cancel_ability' => 'allyworker/gutenberg-delete-pending-batch',
 			'cancel_params'  => [ 'batch_id' => $item->post_parent ],
 		];
 	}
@@ -1363,7 +1370,7 @@ class GutenbergStorage {
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - self::RETENTION_SECONDS );
 		foreach ( self::get_batches( [ self::STATUS_FAILED ], -1 ) as $batch ) {
 			$updated_at = self::meta_string( $batch->ID, self::META_STATUS_UPDATED_AT );
-			if ( $updated_at !== '' && strcmp( $updated_at, $cutoff ) > 0 ) {
+			if ( '' !== $updated_at && strcmp( $updated_at, $cutoff ) > 0 ) {
 				continue;
 			}
 			self::set_status( $batch->ID, self::STATUS_STALE );
@@ -1382,14 +1389,14 @@ class GutenbergStorage {
 	 */
 	public static function release_expired_leases_for_batch( WP_Post $batch ): void {
 		if (
-			self::gb_status( $batch->ID ) === self::STATUS_RUNNING
+			self::STATUS_RUNNING === self::gb_status( $batch->ID )
 			&& ! self::lease_is_valid( $batch->ID, self::meta_string( $batch->ID, self::META_LEASE_OWNER ) )
 		) {
 			self::set_status( $batch->ID, self::STATUS_FAILED );
 			update_post_meta(
 				$batch->ID,
 				self::META_LAST_ERROR,
-				__( 'A previous Block Editor Queue tab stopped before renewing its lease. Retry finalization for this batch.', 'wpcodex' )
+				__( 'A previous Block Editor Queue tab stopped before renewing its lease. Retry finalization for this batch.', 'allyworker' )
 			);
 			self::clear_lease( $batch->ID );
 		}
@@ -1442,10 +1449,10 @@ class GutenbergStorage {
 		}
 
 		$current_status = self::gb_status( $batch->ID );
-		if ( $current_status === self::STATUS_DRAFT ) {
+		if ( self::STATUS_DRAFT === $current_status ) {
 			return new WP_Error(
 				'gutenberg_batch_not_ready',
-				'Draft Gutenberg batches cannot be finalized until wpcodex/gutenberg-enable-batch-finalization is called.',
+				'Draft Gutenberg batches cannot be finalized until allyworker/gutenberg-enable-batch-finalization is called.',
 				[ 'status' => 409 ]
 			);
 		}
@@ -1495,7 +1502,7 @@ class GutenbergStorage {
 		if ( ! $batch instanceof WP_Post ) {
 			return new WP_Error( 'gutenberg_batch_not_found', sprintf( 'Gutenberg batch %d was not found.', $batch_id ), [ 'status' => 404 ] );
 		}
-		if ( self::gb_status( $batch->ID ) !== self::STATUS_RUNNING || ! self::lease_is_valid( $batch->ID, $lease_owner ) ) {
+		if ( self::STATUS_RUNNING !== self::gb_status( $batch->ID ) || ! self::lease_is_valid( $batch->ID, $lease_owner ) ) {
 			return new WP_Error( 'gutenberg_batch_lease_invalid', 'The batch finalization lease is no longer active.', [ 'status' => 409 ] );
 		}
 
@@ -1503,7 +1510,7 @@ class GutenbergStorage {
 		$item = null;
 		for ( $attempt = 0; $attempt < self::ITEM_CLAIM_ATTEMPTS; ++$attempt ) {
 			$ready_items = self::get_items( $batch->ID, [ self::STATUS_READY ] );
-			if ( $ready_items === [] ) {
+			if ( [] === $ready_items ) {
 				return self::finish_batch_if_complete( $batch );
 			}
 			$candidate = $ready_items[0];
@@ -1554,7 +1561,7 @@ class GutenbergStorage {
 	 * @return array<string, mixed>|WP_Error Done payload or WP_Error.
 	 */
 	public static function commit_prepared_items( WP_Post $batch, array $prepared_items ): array|WP_Error {
-		if ( $prepared_items === [] ) {
+		if ( [] === $prepared_items ) {
 			return self::finalize_batch( $batch );
 		}
 
@@ -1565,7 +1572,7 @@ class GutenbergStorage {
 				return self::fail_prepared_item( $item, [ [ 'message' => 'The target post no longer exists.' ] ], 'Target post missing; live content was left unchanged.' );
 			}
 			$base_hash = self::meta_string( $item->ID, self::META_BASE_CONTENT_HASH );
-			if ( $base_hash !== '' && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
+			if ( '' !== $base_hash && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
 				return self::conflict_prepared_item( $item );
 			}
 		}
@@ -1579,7 +1586,7 @@ class GutenbergStorage {
 				return self::fail_prepared_item( $item, [ [ 'message' => 'The target post no longer exists.' ] ], 'Target post missing; live content was left unchanged.' );
 			}
 			$base_hash = self::meta_string( $item->ID, self::META_BASE_CONTENT_HASH );
-			if ( $base_hash !== '' && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
+			if ( '' !== $base_hash && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
 				self::restore_written_prepared_items( $written_items );
 				return self::conflict_prepared_item( $item );
 			}
@@ -1657,18 +1664,18 @@ class GutenbergStorage {
 	 */
 	public static function finish_batch_if_complete( WP_Post $batch ): array|WP_Error {
 		$ready = self::get_items( $batch->ID, [ self::STATUS_READY ] );
-		if ( $ready !== [] ) {
+		if ( [] !== $ready ) {
 			return [ 'done' => false, 'batch' => self::shape_batch( $batch ) ];
 		}
 		$failed = self::get_items( $batch->ID, [ self::STATUS_FAILED, self::STATUS_CONFLICTED ] );
-		if ( $failed !== [] ) {
+		if ( [] !== $failed ) {
 			self::set_status( $batch->ID, self::STATUS_FAILED );
 			self::clear_lease( $batch->ID );
 			$fresh = self::find_batch( $batch->ID ) ?? $batch;
 			return [ 'done' => true, 'batch' => self::shape_batch( $fresh ) ];
 		}
 		$running = self::get_items( $batch->ID, [ self::STATUS_RUNNING ] );
-		if ( $running !== [] ) {
+		if ( [] !== $running ) {
 			return [ 'done' => false, 'batch' => self::shape_batch( $batch ) ];
 		}
 		return self::commit_prepared_items( $batch, self::get_items( $batch->ID, [ self::STATUS_PREPARED ] ) );
@@ -1687,7 +1694,7 @@ class GutenbergStorage {
 		}
 		return array_filter(
 			$validations,
-			static fn( mixed $v ): bool => ! is_array( $v ) || ( $v['isValid'] ?? false ) !== true
+			static fn( mixed $v ): bool => ! is_array( $v ) || true !== ( $v['isValid'] ?? false )
 		) !== [];
 	}
 
@@ -1803,7 +1810,7 @@ class GutenbergStorage {
 			'message'  => 'The target content changed after this Gutenberg item was queued. Re-read the target and queue a fresh change.',
 			'category' => 'content-conflict',
 			'code'     => 'base_content_changed',
-		] ], $item ) );
+		] ], $item ) ); // phpcs:ignore WordPress.Arrays.ArrayIndentation.CloseBraceNotAligned -- compact inline format
 		self::mark_batch_failed( $item->post_parent, 'At least one target changed after it was queued; live content was left unchanged.' );
 		return new WP_Error(
 			'gutenberg_target_changed',
@@ -1844,7 +1851,7 @@ class GutenbergStorage {
 		if ( ! $item instanceof WP_Post ) {
 			return new WP_Error( 'gutenberg_item_not_found', sprintf( 'Gutenberg item %d was not found.', $item_id ), [ 'status' => 404 ] );
 		}
-		if ( self::gb_status( $item->ID ) !== self::STATUS_RUNNING || ! self::lease_is_valid( $item->ID, $lease_owner ) ) {
+		if ( self::STATUS_RUNNING !== self::gb_status( $item->ID ) || ! self::lease_is_valid( $item->ID, $lease_owner ) ) {
 			return new WP_Error( 'gutenberg_item_lease_invalid', 'The item finalization lease is no longer active.', [ 'status' => 409 ] );
 		}
 		if ( self::validation_payload_has_failures( $validations ) ) {
@@ -1858,13 +1865,18 @@ class GutenbergStorage {
 		}
 
 		$base_hash = self::meta_string( $item->ID, self::META_BASE_CONTENT_HASH );
-		if ( $base_hash !== '' && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
+		if ( '' !== $base_hash && ! hash_equals( $base_hash, self::content_hash( $target->post_content ) ) ) {
 			return self::conflict_prepared_item( $item );
 		}
 
 		$staged = update_post_meta( $item->ID, self::META_FINALIZED_CONTENT, wp_slash( $content ) );
-		if ( $staged === false ) {
-			return self::fail_item( $item->ID, $lease_owner, [ [ 'message' => 'WordPress failed to stage finalized Gutenberg content.' ] ], 'WordPress failed to stage finalized content; live content was left unchanged.' );
+		if ( false === $staged ) {
+			return self::fail_item(
+				$item->ID,
+				$lease_owner,
+				[ [ 'message' => 'WordPress failed to stage finalized Gutenberg content.' ] ],
+				'WordPress failed to stage finalized content; live content was left unchanged.'
+			);
 		}
 
 		self::set_status( $item->ID, self::STATUS_PREPARED );
@@ -1900,13 +1912,13 @@ class GutenbergStorage {
 		if ( ! $item instanceof WP_Post ) {
 			return new WP_Error( 'gutenberg_item_not_found', sprintf( 'Gutenberg item %d was not found.', $item_id ), [ 'status' => 404 ] );
 		}
-		if ( self::gb_status( $item->ID ) !== self::STATUS_RUNNING || ! self::lease_is_valid( $item->ID, $lease_owner ) ) {
+		if ( self::STATUS_RUNNING !== self::gb_status( $item->ID ) || ! self::lease_is_valid( $item->ID, $lease_owner ) ) {
 			return new WP_Error( 'gutenberg_item_lease_invalid', 'The item finalization lease is no longer active.', [ 'status' => 409 ] );
 		}
 		self::set_status( $item->ID, self::STATUS_FAILED );
 		self::clear_lease( $item->ID );
 		update_post_meta( $item->ID, self::META_VALIDATION_ERRORS, self::compact_validation_errors( $errors, $item ) );
-		self::mark_batch_failed( $item->post_parent, $message !== '' ? $message : 'One or more Gutenberg items failed validation.' );
+		self::mark_batch_failed( $item->post_parent, '' !== $message ? $message : 'One or more Gutenberg items failed validation.' );
 
 		$batch      = self::find_batch( $item->post_parent );
 		$fresh_item = self::find_item( $item->ID );
@@ -1948,13 +1960,13 @@ class GutenbergStorage {
 		if ( ! $batch instanceof WP_Post ) {
 			return new WP_Error( 'gutenberg_batch_not_found', sprintf( 'Gutenberg batch %d was not found.', $batch_id ), [ 'status' => 404 ] );
 		}
-		if ( self::gb_status( $batch->ID ) === self::STATUS_FINALIZED ) {
+		if ( self::STATUS_FINALIZED === self::gb_status( $batch->ID ) ) {
 			return new WP_Error( 'gutenberg_batch_already_finalized', 'Finalized Gutenberg batches cannot be canceled.', [ 'status' => 409 ] );
 		}
 		self::set_status( $batch->ID, self::STATUS_CANCELED );
 		self::clear_lease( $batch->ID );
 		foreach ( self::get_items( $batch->ID ) as $item ) {
-			if ( self::gb_status( $item->ID ) === self::STATUS_FINALIZED ) {
+			if ( self::STATUS_FINALIZED === self::gb_status( $item->ID ) ) {
 				continue;
 			}
 			self::set_status( $item->ID, self::STATUS_CANCELED );
@@ -1998,16 +2010,22 @@ class GutenbergStorage {
 	 */
 	public static function finalizer_runtime_startup_instruction(): string {
 		$runtime = self::finalizer_runtime_status();
-		if ( ( $runtime['online'] ?? false ) === true ) {
+		if ( true === ( $runtime['online'] ?? false ) ) {
 			return sprintf(
-				'The WPCodex Block Editor Queue page is open. Keep %s open while Gutenberg static/native changes are queued and finalized. You can stream %s with curl -N, or poll %s with curl, to check whether the page is still online. If a later status shows finalizer_runtime.online=false, ask the user to reopen it before treating queued changes as live.',
+				'The AllyWorker Block Editor Queue page is open. Keep %s open while Gutenberg '
+				. 'static/native changes are queued and finalized. You can stream %s with curl -N, or poll '
+				. '%s with curl, to check whether the page is still online. If a later status shows '
+				. 'finalizer_runtime.online=false, ask the user to reopen it before treating queued changes as live.',
 				self::finalizer_dashboard_url(),
 				(string) ( $runtime['sse_url'] ?? self::finalizer_runtime_sse_url() ),
 				(string) ( $runtime['poll_url'] ?? self::finalizer_runtime_poll_url() )
 			);
 		}
 		return sprintf(
-			'The WPCodex Block Editor Queue page is not currently online. Before queueing Gutenberg static/native changes, ask the user to open %s in wp-admin and keep it open while you work. Stream %s with curl -N, or poll %s with curl; if it stays or becomes offline, ask the user to reopen it before treating queued changes as live.',
+			'The AllyWorker Block Editor Queue page is not currently online. Before queueing Gutenberg '
+			. 'static/native changes, ask the user to open %s in wp-admin and keep it open while you work. '
+			. 'Stream %s with curl -N, or poll %s with curl; if it stays or becomes offline, ask the user '
+			. 'to reopen it before treating queued changes as live.',
 			self::finalizer_dashboard_url(),
 			(string) ( $runtime['sse_url'] ?? self::finalizer_runtime_sse_url() ),
 			(string) ( $runtime['poll_url'] ?? self::finalizer_runtime_poll_url() )
@@ -2054,7 +2072,7 @@ class GutenbergStorage {
 	 * @return bool True if valid.
 	 */
 	public static function finalizer_runtime_batch_token_is_valid( int $batch_id, string $token ): bool {
-		return $batch_id > 0 && $token !== '' && hash_equals( self::finalizer_runtime_batch_token( $batch_id ), $token );
+		return $batch_id > 0 && '' !== $token && hash_equals( self::finalizer_runtime_batch_token( $batch_id ), $token );
 	}
 
 	/**
@@ -2066,7 +2084,7 @@ class GutenbergStorage {
 	 */
 	public static function finalizer_runtime_url_args( ?int $batch_id = null ): array {
 		$args = [ 'token' => self::finalizer_runtime_poll_token() ];
-		if ( $batch_id !== null && $batch_id > 0 ) {
+		if ( null !== $batch_id && $batch_id > 0 ) {
 			$args['batch_id']    = $batch_id;
 			$args['batch_token'] = self::finalizer_runtime_batch_token( $batch_id );
 		}
@@ -2083,7 +2101,7 @@ class GutenbergStorage {
 	public static function finalizer_runtime_poll_url( ?int $batch_id = null ): string {
 		return add_query_arg(
 			self::finalizer_runtime_url_args( $batch_id ),
-			rest_url( 'wpcodex/v1/gutenberg/finalizer-runtime/status' )
+			rest_url( 'allyworker/v1/gutenberg/finalizer-runtime/status' )
 		);
 	}
 
@@ -2097,7 +2115,7 @@ class GutenbergStorage {
 	public static function finalizer_runtime_sse_url( ?int $batch_id = null ): string {
 		return add_query_arg(
 			self::finalizer_runtime_url_args( $batch_id ),
-			rest_url( 'wpcodex/v1/gutenberg/finalizer-runtime/events' )
+			rest_url( 'allyworker/v1/gutenberg/finalizer-runtime/events' )
 		);
 	}
 
@@ -2145,7 +2163,7 @@ class GutenbergStorage {
 		}
 
 		return [
-			'online'               => $records !== [],
+			'online'               => [] !== $records,
 			'can_finalize_batch'   => $batch instanceof WP_Post ? $can_finalize : null,
 			'online_runtime_count' => count( $records ),
 			'dashboard_url'        => self::finalizer_dashboard_url(),
@@ -2211,10 +2229,10 @@ class GutenbergStorage {
 	 * @return string "last_heartbeat_stale", "not_seen", or "" when online.
 	 */
 	public static function finalizer_runtime_offline_reason( array $online_records, array $all_records ): string {
-		if ( $online_records !== [] ) {
+		if ( [] !== $online_records ) {
 			return '';
 		}
-		if ( $all_records !== [] ) {
+		if ( [] !== $all_records ) {
 			return 'last_heartbeat_stale';
 		}
 		return 'not_seen';

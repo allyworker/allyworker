@@ -10,17 +10,19 @@
  * WordPress hooks are registered directly in __construct.
  * load() must be called explicitly from Plugin::init().
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Runner;
+namespace AllyWorker\Runner;
 
-use WPCodex\Admin\AdminMenu;
+use AllyWorker\Admin\AdminMenu;
 
 /**
  * Class SandboxLoader
+ *
+ * @since 1.0.0
  */
 class SandboxLoader {
 
@@ -33,8 +35,13 @@ class SandboxLoader {
 	/** Absolute path to the .crashed marker file. Set in register(). */
 	private string $crashed_file;
 
+	/**
+	 * Initialize sandbox paths and wire the admin notices hook.
+	 *
+	 * @since 1.0.0
+	 */
 	public function __construct() {
-		$this->sandbox_dir  = WPCODEX_SANDBOX_DIR;
+		$this->sandbox_dir  = ALLY_WORKER_SANDBOX_DIR;
 		$this->crashed_file = $this->sandbox_dir . self::CRASHED_MARKER;
 
 		add_action( 'admin_notices', [ $this, 'maybe_show_crash_notice' ] );
@@ -44,8 +51,11 @@ class SandboxLoader {
 	 * Load all enabled sandbox PHP files.
 	 *
 	 * Called explicitly from Plugin::init().
-	 * Reads the wpcodex_abilities_enabled option to decide whether to run
+	 * Reads the allyworker_abilities_enabled option to decide whether to run
 	 * the full crash-recovery path or the lighter no-overhead path.
+	 *
+	 * @since 1.0.0
+	 * @return void
 	 */
 	public function load(): void {
 		if ( ! is_dir( $this->sandbox_dir ) ) {
@@ -70,6 +80,9 @@ class SandboxLoader {
 	 * Admin notices callback — shows a safe-mode warning when .crashed exists.
 	 *
 	 * Registered via register() on the admin_notices hook.
+	 *
+	 * @since 1.0.0
+	 * @return void
 	 */
 	public function maybe_show_crash_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -84,12 +97,14 @@ class SandboxLoader {
 		$info = is_string( $raw ) ? json_decode( $raw, true ) : null;
 
 		$file_name = is_array( $info ) ? ( (string) ( $info['sandbox_file'] ?? '' ) ) : '';
-		$error_msg = is_array( $info ) ? ( (string) ( $info['message']      ?? '' ) ) : '';
+		$error_msg = is_array( $info ) ? ( (string) ( $info['message'] ?? '' ) ) : '';
 
 		$notice = sprintf(
 			'<strong>%s</strong> %s',
-			esc_html__( 'WPCodex Sandbox: Safe mode is active.', 'wpcodex' ),
-			esc_html__( 'A sandbox file caused a fatal error. All sandbox files are disabled until you fix or delete the broken file, then delete the .crashed marker from the sandbox directory.', 'wpcodex' )
+			esc_html__( 'AllyWorker Sandbox: Safe mode is active.', 'allyworker' ),
+			// phpcs:disable Generic.Files.LineLength -- long translatable string
+			esc_html__( 'A sandbox file caused a fatal error. All sandbox files are disabled until you fix or delete the broken file, then delete the .crashed marker from the sandbox directory.', 'allyworker' )
+			// phpcs:enable Generic.Files.LineLength
 		);
 
 		if ( '' !== $file_name ) {
@@ -113,6 +128,9 @@ class SandboxLoader {
 	/**
 	 * Load sandbox files without crash-recovery overhead.
 	 * Used when AI Abilities are disabled.
+	 *
+	 * @since 1.0.0
+	 * @return void
 	 */
 	private function load_files_simple(): void {
 		foreach ( $this->collect_files() as $file ) {
@@ -126,6 +144,9 @@ class SandboxLoader {
 	 * $current_sandbox_file is passed by reference to the shutdown handler
 	 * so it knows which file was loading when a fatal occurred. It is set
 	 * to null after the loop so the handler is a no-op on clean exits.
+	 *
+	 * @since 1.0.0
+	 * @return void
 	 */
 	private function load_files_with_crash_recovery(): void {
 		$files = $this->collect_files();
@@ -154,7 +175,9 @@ class SandboxLoader {
 	 * Shutdown handler — writes a .crashed marker when a fatal error occurs
 	 * while a sandbox file is being loaded.
 	 *
+	 * @since 1.0.0
 	 * @param string|null $current_sandbox_file The file being loaded at crash time, or null if loading completed cleanly.
+	 * @return void
 	 */
 	private function handle_shutdown( ?string $current_sandbox_file ): void {
 		if ( null === $current_sandbox_file ) {
@@ -180,7 +203,10 @@ class SandboxLoader {
 	/**
 	 * Whether safe mode is currently active.
 	 *
-	 * True when the .crashed marker exists or ?wpcodex_safe_mode=1 is set.
+	 * True when the .crashed marker exists or ?allyworker_safe_mode=1 is set.
+	 *
+	 * @since 1.0.0
+	 * @return bool
 	 */
 	private function is_safe_mode(): bool {
 		if ( file_exists( $this->crashed_file ) ) {
@@ -188,13 +214,14 @@ class SandboxLoader {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return isset( $_GET['wpcodex_safe_mode'] ) && '1' === $_GET['wpcodex_safe_mode'];
+		return isset( $_GET['allyworker_safe_mode'] ) && '1' === $_GET['allyworker_safe_mode'];
 	}
 
 	/**
 	 * Return an ordered list of loadable sandbox PHP files.
 	 * Excludes index.php (the directory guard stub).
 	 *
+	 * @since 1.0.0
 	 * @return list<string>
 	 */
 	private function collect_files(): array {

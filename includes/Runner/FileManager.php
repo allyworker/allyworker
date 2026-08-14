@@ -2,26 +2,29 @@
 /**
  * File Manager — filesystem operations with path traversal protection.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Runner;
+namespace AllyWorker\Runner;
 
 /**
  * Class FileManager
  *
- * Provides structured filesystem operations for the WPCodex file abilities.
+ * Provides structured filesystem operations for the AllyWorker file abilities.
  * All methods return typed arrays on success and throw \RuntimeException or
  * \InvalidArgumentException on failure so callers can convert to \WP_Error.
+ *
+ * @since 1.0.0
  */
-// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception messages are not HTML output; they go into error handling, not the browser.
 class FileManager {
 
-	private const BACKUP_TRANSIENT_PREFIX = 'wpcodex_bak_';
+	// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception messages are not HTML output; they go into error handling, not the browser.
 
-	/** Extensions / basenames that must be written inside WPCODEX_SANDBOX_DIR. */
+	private const BACKUP_TRANSIENT_PREFIX = 'allyworker_bak_';
+
+	/** Extensions / basenames that must be written inside ALLY_WORKER_SANDBOX_DIR. */
 	private const SANDBOX_REQUIRED_EXT   = [ 'php' ];
 	private const SANDBOX_REQUIRED_NAMES = [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ];
 
@@ -35,8 +38,17 @@ class FileManager {
 	/** @var self|null */
 	private static ?self $instance = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 */
 	private function __construct() {}
 
+	/**
+	 * Return the singleton instance of FileManager.
+	 *
+	 * @since 1.0.0
+	 * @return self
+	 */
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -61,7 +73,7 @@ class FileManager {
 			throw new \RuntimeException(
 				sprintf(
 					/* translators: %s: File path. */
-					__( 'File not found: %s', 'wpcodex' ),
+					__( 'File not found: %s', 'allyworker' ),
 					esc_html( $path )
 				)
 			);
@@ -71,7 +83,7 @@ class FileManager {
 			throw new \RuntimeException(
 				sprintf(
 					/* translators: %s: File path. */
-					__( 'File not readable: %s', 'wpcodex' ),
+					__( 'File not readable: %s', 'allyworker' ),
 					esc_html( $path )
 				)
 			);
@@ -84,7 +96,7 @@ class FileManager {
 		if ( false === $fh ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to open: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to open: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
@@ -101,7 +113,7 @@ class FileManager {
 		if ( false === $raw ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to read: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to read: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
@@ -145,6 +157,9 @@ class FileManager {
 	/**
 	 * Write a file, creating it or overwriting/appending as requested.
 	 *
+	 * @since 1.0.0
+	 * @param string $path     File path.
+	 * @param string $content  File content (raw or base64-encoded).
 	 * @param string $encoding 'utf-8' (default) or 'base64' — when base64, content is decoded first.
 	 * @param string $mode     'overwrite' (default, atomic with .bak) or 'append'.
 	 * @return array{path: string, bytes_written: int, created: bool, directories_created: list<string>, size: int}
@@ -164,7 +179,7 @@ class FileManager {
 		if ( is_link( $path ) ) {
 			throw new \InvalidArgumentException(
 				/* translators: %s: file path */
-				sprintf( __( 'Refusing to write through symlink: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Refusing to write through symlink: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
@@ -175,7 +190,7 @@ class FileManager {
 		if ( 'base64' === $encoding ) {
 			$decoded = base64_decode( $content, true );
 			if ( false === $decoded ) {
-				throw new \RuntimeException( __( 'Content is not valid base64.', 'wpcodex' ) );
+				throw new \RuntimeException( __( 'Content is not valid base64.', 'allyworker' ) );
 			}
 			$content = $decoded;
 		}
@@ -188,7 +203,7 @@ class FileManager {
 			if ( ! $create_directories ) {
 				throw new \RuntimeException(
 					/* translators: %s: directory path */
-					sprintf( __( 'Parent directory does not exist: %s', 'wpcodex' ), esc_html( $parent_dir ) )
+					sprintf( __( 'Parent directory does not exist: %s', 'allyworker' ), esc_html( $parent_dir ) )
 				);
 			}
 			$directories_created = $this->ensure_and_track_dirs( $parent_dir );
@@ -197,7 +212,7 @@ class FileManager {
 		if ( ! wp_is_writable( $parent_dir ) ) {
 			throw new \RuntimeException(
 				/* translators: %s: directory path */
-				sprintf( __( 'Directory not writable: %s', 'wpcodex' ), esc_html( $parent_dir ) )
+				sprintf( __( 'Directory not writable: %s', 'allyworker' ), esc_html( $parent_dir ) )
 			);
 		}
 
@@ -207,7 +222,7 @@ class FileManager {
 			if ( false === $result ) {
 				throw new \RuntimeException(
 					/* translators: %s: file path */
-					sprintf( __( 'Failed to append to: %s', 'wpcodex' ), esc_html( $path ) )
+					sprintf( __( 'Failed to append to: %s', 'allyworker' ), esc_html( $path ) )
 				);
 			}
 		} else {
@@ -234,6 +249,7 @@ class FileManager {
 	/**
 	 * Edit a file by exact string replacement.
 	 *
+	 * @since 1.0.0
 	 * @return array{path: string, replacements: int, size: int}
 	 * @throws \InvalidArgumentException On path traversal.
 	 * @throws \RuntimeException On not-found, not-unique (when replace_all=false), or I/O errors.
@@ -244,7 +260,7 @@ class FileManager {
 		if ( ! file_exists( $path ) ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'File not found: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'File not found: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
@@ -253,21 +269,21 @@ class FileManager {
 		if ( false === $current ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to read: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to read: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
 		$count = substr_count( $current, $old_string );
 
 		if ( 0 === $count ) {
-			throw new \RuntimeException( __( 'old_string not found in file.', 'wpcodex' ) );
+			throw new \RuntimeException( __( 'old_string not found in file.', 'allyworker' ) );
 		}
 
 		if ( ! $replace_all && $count > 1 ) {
 			throw new \RuntimeException(
 				sprintf(
 					/* translators: %d occurrence count */
-					__( 'old_string appears %d times — must appear exactly once for a safe edit, or set replace_all to true.', 'wpcodex' ),
+					__( 'old_string appears %d times — must appear exactly once for a safe edit, or set replace_all to true.', 'allyworker' ),
 					$count
 				)
 			);
@@ -291,6 +307,7 @@ class FileManager {
 	/**
 	 * List a directory with optional depth, glob pattern, hidden-file control, and entry limit.
 	 *
+	 * @since 1.0.0
 	 * @return array{path: string, entries: list<array<string, mixed>>, total: int, truncated: bool}
 	 * @throws \InvalidArgumentException On path traversal.
 	 * @throws \RuntimeException When path is not a directory.
@@ -309,19 +326,22 @@ class FileManager {
 		if ( ! is_dir( $path ) ) {
 			throw new \RuntimeException(
 				/* translators: %s: directory path */
-				sprintf( __( 'Not a directory: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Not a directory: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
 		$all = $this->scan_entries( $path, $pattern, $max_depth, $include_hidden, 1 );
 
 		// Sort: directories first, then files; each group case-insensitive alpha.
-		usort( $all, static function ( array $a, array $b ): int {
-			if ( $a['type'] !== $b['type'] ) {
-				return $a['type'] === 'dir' ? -1 : 1;
+		usort(
+			$all,
+			static function ( array $a, array $b ): int {
+				if ( $a['type'] !== $b['type'] ) {
+					return 'dir' === $a['type'] ? -1 : 1;
+				}
+				return strnatcasecmp( (string) $a['name'], (string) $b['name'] );
 			}
-			return strnatcasecmp( (string) $a['name'], (string) $b['name'] );
-		} );
+		);
 
 		$total     = count( $all );
 		$truncated = $total > $limit;
@@ -340,6 +360,7 @@ class FileManager {
 	 *
 	 * Idempotent: if the path does not exist, returns success with deleted=false.
 	 *
+	 * @since 1.0.0
 	 * @return array{path: string, type: string, deleted: bool, items_deleted: int}
 	 * @throws \InvalidArgumentException On path traversal or protected-path violations.
 	 * @throws \RuntimeException On I/O errors.
@@ -352,7 +373,12 @@ class FileManager {
 
 		// Idempotent: not-found = success.
 		if ( ! file_exists( $path ) && ! is_link( $path ) ) {
-			return [ 'path' => $path, 'type' => 'unknown', 'deleted' => false, 'items_deleted' => 0 ];
+			return [
+				'path'          => $path,
+				'type'          => 'unknown',
+				'deleted'       => false,
+				'items_deleted' => 0,
+			];
 		}
 
 		$is_dir = is_dir( $path ) && ! is_link( $path );
@@ -362,24 +388,34 @@ class FileManager {
 				throw new \RuntimeException(
 					sprintf(
 						/* translators: %s: directory path */
-						__( 'Path is a directory — set recursive to true to delete it: %s', 'wpcodex' ),
+						__( 'Path is a directory — set recursive to true to delete it: %s', 'allyworker' ),
 						esc_html( $path )
 					)
 				);
 			}
 			$items_deleted = $this->delete_recursive( $path );
-			return [ 'path' => $path, 'type' => 'dir', 'deleted' => true, 'items_deleted' => $items_deleted ];
+			return [
+				'path'          => $path,
+				'type'          => 'dir',
+				'deleted'       => true,
+				'items_deleted' => $items_deleted,
+			];
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		if ( ! unlink( $path ) ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to delete: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to delete: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 
-		return [ 'path' => $path, 'type' => 'file', 'deleted' => true, 'items_deleted' => 1 ];
+		return [
+			'path'          => $path,
+			'type'          => 'file',
+			'deleted'       => true,
+			'items_deleted' => 1,
+		];
 	}
 
 	/**
@@ -388,7 +424,9 @@ class FileManager {
 	 * Made public so ability classes can call it for pre-validation before using
 	 * native PHP functions on the resolved path.
 	 *
+	 * @since 1.0.0
 	 * @throws \InvalidArgumentException On traversal attempt.
+	 * @return string
 	 */
 	public function resolve_path( string $path ): string {
 		if ( ! $this->is_absolute_path( $path ) ) {
@@ -399,7 +437,7 @@ class FileManager {
 			rtrim( str_replace( '\\', '/', ABSPATH ), '/' ) . '/',
 			rtrim( str_replace( '\\', '/', sys_get_temp_dir() ), '/' ) . '/',
 		];
-		$normalized_path = str_replace( '\\', '/', $path );
+		$normalized_path  = str_replace( '\\', '/', $path );
 
 		foreach ( $normalized_bases as $base ) {
 			if ( str_starts_with( $normalized_path, $base ) ) {
@@ -409,20 +447,25 @@ class FileManager {
 
 		if ( preg_match( '#^[A-Za-z]:/#', $normalized_path ) ) {
 			throw new \InvalidArgumentException(
-				__( 'Path traversal outside WordPress root is not allowed.', 'wpcodex' )
+				__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
 			);
 		}
 
 		if ( str_starts_with( $normalized_path, '/' ) || str_starts_with( $normalized_path, '\\' ) ) {
 			throw new \InvalidArgumentException(
-				__( 'Path traversal outside WordPress root is not allowed.', 'wpcodex' )
+				__( 'Path traversal outside WordPress root is not allowed.', 'allyworker' )
 			);
 		}
 
 		return $path;
 	}
 
-	// Private helpers
+	/**
+	 * Check whether a path string is absolute (starts with / or a drive letter).
+	 *
+	 * @since 1.0.0
+	 * @return bool
+	 */
 	private function is_absolute_path( string $path ): bool {
 		return str_starts_with( $path, '/' )
 			|| str_starts_with( $path, '\\' )
@@ -430,9 +473,11 @@ class FileManager {
 	}
 
 	/**
-	 * Assert that a PHP / execution-control file lives inside WPCODEX_SANDBOX_DIR.
+	 * Assert that a PHP / execution-control file lives inside ALLY_WORKER_SANDBOX_DIR.
 	 *
+	 * @since 1.0.0
 	 * @throws \InvalidArgumentException When the path is outside the sandbox.
+	 * @return void
 	 */
 	private function assert_sandbox_if_required( string $path ): void {
 		$ext      = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
@@ -445,15 +490,15 @@ class FileManager {
 			return;
 		}
 
-		if ( ! defined( 'WPCODEX_SANDBOX_DIR' ) ) {
+		if ( ! defined( 'ALLY_WORKER_SANDBOX_DIR' ) ) {
 			throw new \InvalidArgumentException(
-				__( 'PHP and execution-control files require the sandbox but WPCODEX_SANDBOX_DIR is not defined.', 'wpcodex' )
+				__( 'PHP and execution-control files require the sandbox but ALLY_WORKER_SANDBOX_DIR is not defined.', 'allyworker' )
 			);
 		}
 
-		$sandbox          = WPCODEX_SANDBOX_DIR;
-		$normalized_box   = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
-		$normalized_dir   = rtrim( str_replace( '\\', '/', dirname( $path ) ), '/' );
+		$sandbox        = ALLY_WORKER_SANDBOX_DIR;
+		$normalized_box = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
+		$normalized_dir = rtrim( str_replace( '\\', '/', dirname( $path ) ), '/' );
 
 		if ( $normalized_dir !== $normalized_box
 			&& ! str_starts_with( $normalized_dir . '/', $normalized_box . '/' )
@@ -461,7 +506,7 @@ class FileManager {
 			throw new \InvalidArgumentException(
 				sprintf(
 					/* translators: %s: sandbox directory path */
-					__( 'PHP files can only be written to the sandbox directory: %s', 'wpcodex' ),
+					__( 'PHP files can only be written to the sandbox directory: %s', 'allyworker' ),
 					esc_html( $sandbox )
 				)
 			);
@@ -471,7 +516,9 @@ class FileManager {
 	/**
 	 * Assert that a path does not point to a protected core directory.
 	 *
+	 * @since 1.0.0
 	 * @throws \InvalidArgumentException When the path matches a protected directory.
+	 * @return void
 	 */
 	private function assert_not_protected( string $path ): void {
 		$protected = [ rtrim( str_replace( '\\', '/', ABSPATH ), '/' ) ];
@@ -486,7 +533,7 @@ class FileManager {
 				throw new \InvalidArgumentException(
 					sprintf(
 						/* translators: %s: directory path */
-						__( 'Deleting this path is not allowed — it is a protected WordPress directory: %s', 'wpcodex' ),
+						__( 'Deleting this path is not allowed — it is a protected WordPress directory: %s', 'allyworker' ),
 						esc_html( $path )
 					)
 				);
@@ -497,6 +544,7 @@ class FileManager {
 	/**
 	 * Create the parent directory tree and return the list of created directories.
 	 *
+	 * @since 1.0.0
 	 * @return list<string>
 	 */
 	private function ensure_and_track_dirs( string $parent_dir ): array {
@@ -527,6 +575,7 @@ class FileManager {
 	 * Directories are always recursed; the pattern filters which entries appear
 	 * in the output (applied to both files and directories).
 	 *
+	 * @since 1.0.0
 	 * @return list<array<string, mixed>>
 	 */
 	private function scan_entries(
@@ -550,13 +599,13 @@ class FileManager {
 				continue;
 			}
 
-			$full  = $dir . DIRECTORY_SEPARATOR . $name;
-			$is_d  = is_dir( $full ) && ! is_link( $full );
-			$type  = $is_d ? 'dir' : 'file';
+			$full = $dir . DIRECTORY_SEPARATOR . $name;
+			$is_d = is_dir( $full ) && ! is_link( $full );
+			$type = $is_d ? 'dir' : 'file';
 
 			// Include entry if it matches the pattern.
 			if ( fnmatch( $pattern, $name ) ) {
-				$perms   = fileperms( $full );
+				$perms     = fileperms( $full );
 				$entries[] = [
 					'name'        => $name,
 					'path'        => $full,
@@ -577,7 +626,12 @@ class FileManager {
 		return $entries;
 	}
 
-	/** Delete a directory tree recursively and return the item count. */
+	/**
+	 * Delete a directory tree recursively and return the item count.
+	 *
+	 * @since 1.0.0
+	 * @return int
+	 */
 	private function delete_recursive( string $dir ): int {
 		$count = 0;
 		$items = scandir( $dir );
@@ -607,6 +661,12 @@ class FileManager {
 		return $count;
 	}
 
+	/**
+	 * Copy an existing file to a .bak backup and record the backup in a transient.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	private function backup( string $path ): void {
 		$backup = $path . '.bak';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
@@ -614,19 +674,32 @@ class FileManager {
 			$key = self::BACKUP_TRANSIENT_PREFIX . md5( $path );
 			set_transient(
 				$key,
-				wp_json_encode( [ 'original' => $path, 'backup' => $backup, 'ts' => time() ] ),
+				wp_json_encode(
+					[
+						'original' => $path,
+						'backup'   => $backup,
+						'ts'       => time(),
+					]
+				),
 				DAY_IN_SECONDS
 			);
 		}
 	}
 
+	/**
+	 * Write content atomically: write to a temp file, then rename into place.
+	 *
+	 * @since 1.0.0
+	 * @throws \RuntimeException On I/O failures.
+	 * @return void
+	 */
 	private function atomic_write( string $path, string $content ): void {
 		$tmp = $path . '.tmp_' . bin2hex( random_bytes( 4 ) );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		if ( false === file_put_contents( $tmp, $content ) ) {
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to write temp file for: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to write temp file for: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
@@ -635,7 +708,7 @@ class FileManager {
 			@unlink( $tmp );
 			throw new \RuntimeException(
 				/* translators: %s: file path */
-				sprintf( __( 'Failed to rename temp file to: %s', 'wpcodex' ), esc_html( $path ) )
+				sprintf( __( 'Failed to rename temp file to: %s', 'allyworker' ), esc_html( $path ) )
 			);
 		}
 	}

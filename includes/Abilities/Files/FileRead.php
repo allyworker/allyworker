@@ -1,17 +1,17 @@
 <?php
 /**
- * Ability: wpcodex/file-read
+ * Ability: allyworker/file-read
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Files;
+namespace AllyWorker\Abilities\Files;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Runner\FileManager;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Runner\FileManager;
 
 /**
  * Class FileRead
@@ -22,29 +22,29 @@ class FileRead extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-general';
+		return 'allyworker-general';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/file-read';
+		return 'allyworker/file-read';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Read File', 'wpcodex' );
+		return __( 'Read File', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Read the contents of a file from the WordPress filesystem. Returns base64-encoded content for binary files.', 'wpcodex' );
+		return __( 'Read the contents of a file from the WordPress filesystem. Returns base64-encoded content for binary files.', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_input_schema(): array {
 		return [
-			'type'       => 'object',
-			'properties' => [
+			'type'                 => 'object',
+			'properties'           => [
 				'path'   => [
 					'type'        => 'string',
 					'description' => 'Absolute path or path relative to ABSPATH.',
@@ -73,27 +73,53 @@ class FileRead extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'path'       => [ 'type' => 'string', 'description' => 'Resolved absolute path.' ],
-				'content'    => [ 'type' => 'string', 'description' => 'File content (UTF-8 text or base64-encoded binary).' ],
-				'encoding'   => [ 'type' => 'string', 'enum' => [ 'utf-8', 'base64' ], 'description' => 'Content encoding.' ],
-				'size'       => [ 'type' => 'integer', 'description' => 'Total file size in bytes.' ],
-				'bytes_read' => [ 'type' => 'integer', 'description' => 'Number of bytes returned in this response.' ],
-				'truncated'  => [ 'type' => 'boolean', 'description' => 'True when the file was larger than the requested limit.' ],
-				'mime_type'  => [ 'type' => 'string', 'description' => 'Detected MIME type.' ],
+				'path'       => [
+					'type'        => 'string',
+					'description' => 'Resolved absolute path.',
+				],
+				'content'    => [
+					'type'        => 'string',
+					'description' => 'File content (UTF-8 text or base64-encoded binary).',
+				],
+				'encoding'   => [
+					'type'        => 'string',
+					'enum'        => [ 'utf-8', 'base64' ],
+					'description' => 'Content encoding.',
+				],
+				'size'       => [
+					'type'        => 'integer',
+					'description' => 'Total file size in bytes.',
+				],
+				'bytes_read' => [
+					'type'        => 'integer',
+					'description' => 'Number of bytes returned in this response.',
+				],
+				'truncated'  => [
+					'type'        => 'boolean',
+					'description' => 'True when the file was larger than the requested limit.',
+				],
+				'mime_type'  => [
+					'type'        => 'string',
+					'description' => 'Detected MIME type.',
+				],
 			],
-			'required' => [ 'path', 'content', 'encoding', 'size', 'bytes_read', 'truncated', 'mime_type' ],
+			'required'   => [ 'path', 'content', 'encoding', 'size', 'bytes_read', 'truncated', 'mime_type' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
 		if ( empty( $input['path'] ) || ! is_string( $input['path'] ) ) {
-			return new \WP_Error( 'wpcodex_invalid_input', __( 'path must be a non-empty string.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_invalid_input', __( 'path must be a non-empty string.', 'allyworker' ) );
 		}
 
 		$offset = max( 0, (int) ( $input['offset'] ?? 0 ) );
@@ -102,9 +128,9 @@ class FileRead extends AbstractAbility {
 		try {
 			return FileManager::instance()->read_file( $input['path'], $offset, $limit );
 		} catch ( \InvalidArgumentException $e ) {
-			return new \WP_Error( 'wpcodex_path_error', $e->getMessage() );
+			return new \WP_Error( 'allyworker_path_error', $e->getMessage() );
 		} catch ( \RuntimeException $e ) {
-			return new \WP_Error( 'wpcodex_file_error', $e->getMessage() );
+			return new \WP_Error( 'allyworker_file_error', $e->getMessage() );
 		}
 	}
 }

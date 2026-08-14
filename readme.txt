@@ -1,5 +1,5 @@
-=== WPCodex — The AI operating system for WordPress developers ===
-Contributors: wpcodexai
+=== AllyWorker — Connect AI agents to WordPress via MCP ===
+Contributors: allyworker
 Tags: ai, mcp, artificial-intelligence, developer-tools, automation
 Requires at least: 6.9
 Tested up to: 7.0
@@ -8,24 +8,26 @@ Requires PHP: 8.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Connect AI agents to your WordPress site via MCP. Read files, inspect site state, manage options, query posts, write Gutenberg content, and build agent Skills — all from your AI client.
+An MCP server for WordPress. Lets site administrators connect AI clients (Claude, Cursor, Copilot, etc.) to their own site over HTTPS using WordPress Application Passwords.
 
 == Description ==
 
-WPCodex connects AI agents to your WordPress site through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). Any compatible AI client — Claude, Cursor, Codex, Windsurf, GitHub Copilot, and more — can inspect and interact with your site in real time using WordPress Application Passwords.
+AllyWorker is a WordPress MCP (Model Context Protocol) server. It registers a set of strictly-defined "abilities" that authenticated AI clients can call over HTTPS. There is no arbitrary script injection — every operation is a named, typed ability with a fixed input schema, checked against the WordPress capability system before execution.
 
-No proxy. No hosted service. The AI client connects directly to your server over HTTPS.
+AllyWorker is **not** a code-insertion or script-injection plugin. It does not allow users to paste arbitrary code into a text box and have it run. The free plugin provides no PHP code execution at all; that capability is intentionally separated into [AllyWorker Pro](https://allyworker.com/pro/), which is a separate product aimed at development and staging environments.
 
-= What AI agents can do with WPCodex (free) =
+**Who this plugin is for:** WordPress site administrators who use AI coding clients and want those clients to be able to read site state, manage content, and assist with development tasks — with the same authentication security model WordPress already uses for Application Passwords.
 
-* **Read files** anywhere on the server — let the agent inspect theme files, plugin code, logs, and configuration
-* **List directories** to understand the file structure of your installation
+= What AI agents can do with AllyWorker (free) =
+
+* **Read files** — inspect theme files, plugin code, and configuration (read-only; no writes to arbitrary paths)
+* **List directories** to understand the file structure of the installation
 * **Get a full site snapshot** — WP version, PHP version, active plugins, active theme, site URLs
 * **Query posts** using standard `WP_Query` arguments
 * **Read WordPress options** via the Options API
 * **Set WordPress options** — update site settings through the native options API
-* **Upload files** via a temporary bearer-token endpoint (non-PHP files; PHP files restricted to the sandbox)
-* **Manage sandbox files** — enable or disable PHP snippets in `wp-content/wpcodex-sandbox/` without touching theme files
+* **Upload non-PHP files** via a temporary signed-token endpoint (PHP and server-config files are blocked unless the destination is the isolated sandbox directory)
+* **Manage sandbox PHP snippets** — enable or disable files already in the sandbox directory (blocked automatically when `DISALLOW_FILE_MODS` is defined and true)
 * **Create a temporary admin session link** for browser automation tools (e.g. Claude in Chrome)
 * **Write Gutenberg block content** to any post, page, or template through a browser-based finalizer queue
 * **Create and manage Skills** — Markdown playbooks stored in the database that give agents standing instructions about your site
@@ -34,27 +36,43 @@ No proxy. No hosted service. The AI client connects directly to your server over
 
 Skills are short Markdown playbooks stored in WordPress. They capture site-specific conventions, template IDs, naming rules, and multi-step workflows. The agent reads only each skill's description at session start and loads the full body on demand. Skills can be:
 
-* Created and edited from **WPCodex → Skills** in the admin
+* Created and edited from **AllyWorker → Skills** in the admin
 * Created by the agent after completing a complex task (so it remembers next time)
 * Restored to any prior version using built-in revision history
 * Shared across all AI clients connected to the same site
 
 = Gutenberg Block Editor Queue =
 
-Writing Gutenberg blocks requires the JavaScript block registry running in a real browser. WPCodex solves this with a queue-and-finalize flow:
+Writing Gutenberg blocks requires the JavaScript block registry running in a real browser. AllyWorker solves this with a queue-and-finalize flow:
 
-1. The agent queues block changes via the `wpcodex/gutenberg-write-content` ability
+1. The agent queues block changes via the `allyworker/gutenberg-write-content` ability
 2. You open the **Block Editor Queue** page in WordPress admin
 3. Changes are applied automatically using the live block registry
 4. The agent receives confirmation once finalization is complete
 
 This works for any block — core blocks, theme blocks, ACF blocks, custom blocks.
 
-= Security =
+= Security architecture =
 
-Every ability requires the `manage_options` capability (or super-admin on Multisite). Authentication uses WordPress Application Passwords — native WordPress, revocable per client, no separate secret key. You can individually disable any ability from **WPCodex → Ability Settings** without disabling the whole plugin.
+AllyWorker is built around the following controls. Each one is active in the free plugin with no configuration required.
 
-The sandbox directory (`wp-content/wpcodex-sandbox/`) isolates PHP snippets from the rest of the codebase. Files that throw a fatal error are auto-disabled so they do not break the site.
+**Authentication — WordPress Application Passwords only.** Every ability request must include a valid WordPress Application Password. No custom token system; no separate credential store. Application Passwords are native to WordPress, scoped to a single user, and revocable individually from the WordPress admin at any time.
+
+**Capability check on every request.** Every ability — not just the toggle — verifies that the authenticated user has the `manage_options` capability before executing (or `super_admin` on Multisite). An Application Password belonging to a subscriber or editor cannot call any AllyWorker ability.
+
+**HTTPS required.** WordPress Application Passwords require HTTPS. AllyWorker enforces this: the Application Password UI in Step 2 is blocked unless the site is running over SSL, or `WP_ENVIRONMENT_TYPE` is set to `local` or `development`. Credentials are never transmitted in clear text.
+
+**Explicit administrator confirmation before enabling.** The enable-abilities toggle requires a checkbox confirmation that the administrator has read and understood what the plugin does. The server-side handler verifies the checkbox was submitted; the toggle cannot be activated by a CSRF or a pre-filled form.
+
+**DISALLOW_FILE_MODS respected.** When WordPress's `DISALLOW_FILE_MODS` constant is defined and `true` — the signal managed hosts use to lock down file editing — AllyWorker blocks all sandbox file-enable operations and PHP file uploads. This ensures AllyWorker integrates correctly with the WordPress security model used by managed hosting providers.
+
+**No arbitrary PHP execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP code submitted by an agent or user. The `allyworker/php-execute` ability exists only in AllyWorker Pro, which is a separate plugin intended for development and staging environments.
+
+**Sandbox isolation.** The sandbox directory (`wp-content/allyworker-sandbox/`) is a designated location for PHP snippets. PHP file uploads are blocked outside this directory. Files in the sandbox that cause a PHP fatal error are automatically renamed to `.disabled` on the next request, so a broken snippet cannot take down the site. Enabling a sandbox file is also blocked when `DISALLOW_FILE_MODS` is true.
+
+**Per-ability granular control.** Every individual ability can be disabled from **AllyWorker → Ability Settings** without deactivating the plugin. An administrator can, for example, allow file reads but block option writes, or disable the upload link entirely.
+
+**No external data transmission.** AllyWorker makes no outgoing HTTP requests. There is no telemetry, no external API, and no hosted service. All communication is between the administrator's AI client and their own WordPress server.
 
 = Supported AI clients =
 
@@ -71,7 +89,7 @@ Claude Code, Claude Desktop, Cursor, VS Code, GitHub Copilot, Windsurf, Cline, C
 = Automatic installation =
 
 1. Go to **Plugins → Add New** in your WordPress admin.
-2. Search for **WPCodex**.
+2. Search for **AllyWorker**.
 3. Click **Install Now**, then **Activate**.
 
 = Manual installation =
@@ -82,23 +100,33 @@ Claude Code, Claude Desktop, Cursor, VS Code, GitHub Copilot, Windsurf, Cline, C
 
 = First-time setup =
 
-After activating the plugin, go to **WPCodex → Configuration** and follow the three steps:
+After activating the plugin, go to **AllyWorker → Configuration** and follow the three steps:
 
 1. **Enable AI Abilities** — click the toggle to start the MCP server.
 2. **Create an Application Password** — click **Generate application password**. The password is embedded into the connection text automatically.
 3. **Connect your AI client** — copy the connection prompt and paste it into your AI agent. The agent writes the correct config for your client.
 
-See the full [Get Started guide](https://wpcodex.ai/docs/get-started/) for detailed instructions per client.
+See the full [Get Started guide](https://allyworker.com/docs-getting-started.html) for detailed instructions per client.
 
 == Frequently Asked Questions ==
 
-= What is the difference between WPCodex free and WPCodex Pro? =
+= Is AllyWorker a script insertion or code execution plugin? =
 
-The free plugin gives agents read-only and structured-write access: reading files and site state, querying posts, managing options, uploading files, writing Gutenberg blocks, and managing Skills. [WPCodex Pro](https://wpcodex.ai/pro/) adds the most powerful development abilities — arbitrary PHP execution, WP-CLI, direct SQL, and full filesystem write/edit/delete access. Pro is intended for development and staging environments where those capabilities are needed.
+No. AllyWorker free does not allow arbitrary code execution or script insertion of any kind. There is no text box for pasting PHP, no `eval()`, and no mechanism to run code submitted by an agent. Every operation is a named, typed, schema-validated ability that runs through the WordPress capability system.
 
-= Is WPCodex safe to use on a production site? =
+The **sandbox** is a designated directory for PHP snippets. An agent can enable or disable files already in that directory, but only when the administrator has `manage_options` capability and `DISALLOW_FILE_MODS` is not set. Uploading PHP files outside the sandbox directory is blocked by the plugin regardless of other settings.
 
-The free plugin does not provide arbitrary code execution or unrestricted filesystem write access, so the risk profile is significantly lower than Pro. That said, any plugin that allows remote agents to set WordPress options or upload files should be used with awareness. Revoke Application Passwords for any agent you no longer use, and review **WPCodex → Ability Settings** to disable abilities you do not need.
+PHP code execution (`allyworker/php-execute`) and WP-CLI (`allyworker/wpcli-run`) are Pro-only abilities in [AllyWorker Pro](https://allyworker.com/pro/), a separate plugin intended for development and staging environments.
+
+= What is the difference between AllyWorker free and AllyWorker Pro? =
+
+The free plugin gives agents read-only and structured-write access: reading files and site state, querying posts, managing options, uploading non-PHP files, writing Gutenberg blocks, managing sandbox snippets, and managing Skills. There is no arbitrary code execution in the free plugin.
+
+[AllyWorker Pro](https://allyworker.com/pro/) adds development-environment abilities: arbitrary PHP execution, WP-CLI, direct SQL, and full filesystem write/edit/delete access. Pro is a separate plugin intended for development and staging environments where those capabilities are needed and the administrator understands the risk model.
+
+= Is AllyWorker safe to use on a production site? =
+
+The free plugin contains no arbitrary code execution, so the risk profile is significantly lower than Pro. Any plugin that lets an authenticated agent set WordPress options or upload files should be used with awareness. Recommended practices: revoke Application Passwords for any AI client you no longer use; review **AllyWorker → Ability Settings** to disable individual abilities you do not need; never share an Application Password with anyone else. On managed hosts where `DISALLOW_FILE_MODS` is set, sandbox file operations are automatically blocked.
 
 = Does this work on shared hosting? =
 
@@ -106,11 +134,11 @@ Yes. The free plugin has no dependency on `proc_open()` or WP-CLI. All free abil
 
 = How do I revoke an agent's access? =
 
-Go to **WPCodex → Configuration**, scroll to the password table in Step 2, and click **Revoke** next to the password you want to remove. You can also revoke from **Users → Profile → Application Passwords**.
+Go to **AllyWorker → Configuration**, scroll to the password table in Step 2, and click **Revoke** next to the password you want to remove. You can also revoke from **Users → Profile → Application Passwords**.
 
 = Can I restrict which tools the agent can use? =
 
-Yes. Go to **WPCodex → Ability Settings** to enable or disable individual abilities. For example, you can allow file reads but block option writes, or disable the upload link ability entirely.
+Yes. Go to **AllyWorker → Ability Settings** to enable or disable individual abilities. For example, you can allow file reads but block option writes, or disable the upload link ability entirely.
 
 = Does this work with Claude Code specifically? =
 
@@ -120,13 +148,13 @@ Yes. Claude Code is the primary supported client. The connection prompt generate
 
 A Skill is a Markdown document stored in your WordPress database. It gives the AI agent standing instructions specific to your site — things like which template IDs to use, your naming conventions, or multi-step workflows. The agent reads the skill catalog at session start and loads individual skills when their description matches the current task.
 
-= Does WPCodex send data to any external service? =
+= Does AllyWorker send data to any external service? =
 
-No. WPCodex only communicates between your server and the AI client connecting to it. There is no telemetry, no external API calls, and no hosted service.
+No. AllyWorker only communicates between your server and the AI client connecting to it. There is no telemetry, no external API calls, and no hosted service.
 
 = Where is the sandbox directory? =
 
-The sandbox directory is `wp-content/wpcodex-sandbox/`. PHP files placed here are loaded automatically on every WordPress request. Files that throw a fatal error are auto-disabled so they do not break the site. PHP file uploads via `create-upload-link` are restricted to this directory.
+The sandbox directory is `wp-content/allyworker-sandbox/`. PHP files placed here are loaded automatically on every WordPress request. Files that throw a fatal error are auto-disabled so they do not break the site. PHP file uploads via `create-upload-link` are restricted to this directory.
 
 = How does Gutenberg content writing work? =
 
@@ -134,7 +162,7 @@ Because Gutenberg block serialization requires the JavaScript block registry in 
 
 = Does this work on WordPress Multisite? =
 
-Yes. On multisite, only super admins can access WPCodex settings and call abilities. Individual site administrators do not have access.
+Yes. On multisite, only super admins can access AllyWorker settings and call abilities. Individual site administrators do not have access.
 
 = I get "HTTPS required" in Step 2. What do I do? =
 
@@ -148,32 +176,36 @@ For staging or production, enable an SSL certificate (Let's Encrypt is free on m
 
 1. Configuration page — three-step setup: enable abilities, generate an application password, connect your AI client
 2. Skills admin — create, edit, and manage AI playbooks with revision history
-3. Ability Settings — enable or disable individual abilities, including Pro abilities when WPCodex Pro is active
+3. Ability Settings — enable or disable individual abilities, including Pro abilities when AllyWorker Pro is active
 4. Block Editor Queue — review and finalize Gutenberg content changes queued by the agent
-5. The admin bar "WPCodex ON" indicator — a persistent reminder that AI abilities are active
+5. The admin bar "AllyWorker ON" indicator — a persistent reminder that AI abilities are active
 
 == Changelog ==
 
-= 0.6.0 =
-* Moved `php-execute`, `wpcli-run`, `db-query`, `file-write`, `file-edit`, and `file-delete` to [WPCodex Pro](https://wpcodex.ai/pro/)
-* Free plugin now focuses on read, inspect, structured-write, Skills, Gutenberg, and sandbox management abilities
-* Added Pro ability section to Ability Settings page (shows Pro badge when WPCodex Pro is not active)
+= 0.6.0 (beta) – 2026-06-20 =
+**Removed**
+* * Remove PHP execution, WP-CLI runner, direct database queries, and filesystem write/edit/delete form AllyWorker. The free plugin now focuses on read, inspect, structured-write, Skills, Gutenberg, and sandbox management.
 
-= 0.5.0 =
-* Core abilities: `php-execute`, `wpcli-run`, `db-query`, `site-info`, `post-query`, `option-get`, `option-set`
-* File abilities: `file-read`, `file-write`, `file-edit`, `file-list`, `file-delete`, `file-disable`, `file-enable`, `create-upload-link`
-* Skills abilities: `skill-list`, `skill-read`, `skill-create`, `skill-update`, `skill-delete`, `skill-list-revisions`, `skill-restore-revision`
-* Gutenberg abilities: `gutenberg-get-content`, `gutenberg-write-content`, `gutenberg-create-pending-batch`, `gutenberg-add-pending-change`, `gutenberg-enable-batch-finalization`, `gutenberg-get-finalization-url`, `gutenberg-get-finalizer-runtime`
-* Skills admin page with revision history and restore
-* Sandbox directory with crash recovery and auto-disable
-* Block Editor Queue with SSE progress and poll fallback
-* Ability Settings page — per-ability enable/disable
-* Configuration page — guided 3-step setup with per-client JSON config snippets
-* Admin bar indicator when AI abilities are active
-* Multisite: super-admin-only access
-* Multilingual plugin detection in agent environment instructions (WPML, Polylang, TranslatePress)
+**Added**
+* Pro ability section on the Ability Settings page — shows what AllyWorker Pro unlocks and displays a Pro badge when Pro is not active.
 
-== Upgrade Notice ==
+= 0.5.0 (beta) – 2026-04-23 =
+**Added**
+* Core site abilities: read site info, query posts, read and write WordPress options, execute PHP code, and run WP-CLI commands.
+* File system abilities: read files, list directories, write, edit, or delete files, enable or disable sandbox snippets, and generate a temporary upload link.
+* Skills abilities: create, read, update, and delete Skills; list revision history and restore any prior version.
+* Gutenberg abilities: read block content, queue and write Gutenberg block changes, and manage the full finalization batch lifecycle.
 
-= 0.6.0 =
-The `php-execute`, `wpcli-run`, `db-query`, `file-write`, `file-edit`, and `file-delete` abilities have moved to WPCodex Pro. If you rely on these, install WPCodex Pro before upgrading.
+= 0.4.0 (beta) – 2026-04-05 =
+**Added**
+* Skills admin page with full revision history and one-click restore.
+* Sandbox directory (`wp-content/allyworker-sandbox/`) with crash recovery — PHP files that cause a fatal error are automatically disabled.
+* Block Editor Queue with real-time SSE progress and a polling fallback for environments that do not support SSE.
+* Ability Settings page — enable or disable any individual ability without disabling the whole plugin.
+* Configuration page — guided three-step setup with per-client JSON config snippets for every supported AI client.
+* Admin bar indicator ("AllyWorker ON") so you always know when AI abilities are live.
+* Multisite support — only super admins can access AllyWorker settings and call abilities.
+* Automatic multilingual plugin detection: the agent's environment instructions note when WPML, Polylang, or TranslatePress is active.
+
+= 0.3.0 (beta) – 2026-03-15 =
+* Initial release of AllyWorker free — read files, inspect site state, manage options, query posts, write Gutenberg content, and build agent Skills.

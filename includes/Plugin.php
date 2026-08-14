@@ -2,27 +2,27 @@
 /**
  * Plugin bootstrap — singleton that wires everything together.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex;
+namespace AllyWorker;
 
-use WPCodex\Abilities\Abilities;
-use WPCodex\Admin\AbilityPolicy;
-use WPCodex\Admin\AdminMenu;
-use WPCodex\REST\AdminAccessEndpoint;
-use WPCodex\REST\GutenbergFinalizerEndpoint;
-use WPCodex\REST\UploadEndpoint;
-use WPCodex\Runner\SandboxLoader;
-use WPCodex\Skills\BuiltIn;
-use WPCodex\Skills\Notices as SkillNotices;
-use WPCodex\Skills\Prompts;
-use WPCodex\Skills\Schema as SkillsSchema;
-use WPCodex\Tools\Mcp;
-use WPCodex\Utils\GutenbergStorage;
-use WPCodex\Utils\Requirements;
+use AllyWorker\Abilities\Abilities;
+use AllyWorker\Admin\AbilityPolicy;
+use AllyWorker\Admin\AdminMenu;
+use AllyWorker\REST\AdminAccessEndpoint;
+use AllyWorker\REST\GutenbergFinalizerEndpoint;
+use AllyWorker\REST\UploadEndpoint;
+use AllyWorker\Runner\SandboxLoader;
+use AllyWorker\Skills\BuiltIn;
+use AllyWorker\Skills\Notices as SkillNotices;
+use AllyWorker\Skills\Prompts;
+use AllyWorker\Skills\Schema as SkillsSchema;
+use AllyWorker\Tools\Mcp;
+use AllyWorker\Utils\GutenbergStorage;
+use AllyWorker\Utils\Requirements;
 
 /**
  * Class Plugin
@@ -47,6 +47,11 @@ final class Plugin {
 	 */
 	private ?Abilities $abilities = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 *
+	 * @since 1.0.0
+	 */
 	private function __construct() {}
 
 	/**
@@ -68,7 +73,7 @@ final class Plugin {
 	 * The MCP server, abilities, and all REST endpoints are only booted when
 	 * the site owner has explicitly added:
 	 *
-	 *   define( 'WP_CODEX_ENABLE_MCP', true );
+	 *   define( 'WP_ALLY_WORKER_ENABLE', true );
 	 *
 	 * to their wp-config.php. Without this constant the plugin is inert —
 	 * it runs no MCP transport, registers no abilities, and exposes no
@@ -88,7 +93,7 @@ final class Plugin {
 		new Prompts();
 		new SkillNotices();
 
-		if ( defined( 'WP_CODEX_ENABLE_MCP' ) && WP_CODEX_ENABLE_MCP ) {
+		if ( defined( 'WP_ALLY_WORKER_ENABLE' ) && WP_ALLY_WORKER_ENABLE ) {
 			new Mcp();
 			new AbilityPolicy();
 			$this->abilities = new Abilities();
@@ -107,44 +112,46 @@ final class Plugin {
 	}
 
 	/**
-	 * Queues an admin notice shown when WP_CODEX_ENABLE_MCP is not defined.
+	 * Queues an admin notice shown when WP_ALLY_WORKER_ENABLE is not defined.
 	 *
 	 * Explains to the site administrator exactly what constant to add to
 	 * wp-config.php in order to activate the MCP server.
 	 *
 	 * @since 1.0.0
 	 */
-	public function add_mcp_disabled_notice() {
+	public function add_mcp_disabled_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
-		if ( ! $screen || 'toplevel_page_wpcodex' !== $screen->id ) {
+		if ( ! $screen || 'toplevel_page_allyworker' !== $screen->id ) {
 			return;
 		}
 
-		echo '<div class="notice notice-info">';
+		echo '<div class="notice notice-info" style="margin-top: 20px;">';
 		echo '<p><strong>';
-		esc_html_e( 'WPCodex — MCP server is disabled (safe by default).', 'wpcodex' );
+		esc_html_e( 'AllyWorker — MCP server is disabled (safe by default).', 'allyworker' );
 		echo '</strong></p><p>';
 		esc_html_e(
 			'To enable the MCP server and give your AI agent access to this site, add the following line to your wp-config.php:',
-			'wpcodex'
+			'allyworker'
 		);
 		echo '</p>';
 		echo '<pre style="background:#f6f7f7;border:1px solid #dcdcde;padding:8px 14px;display:inline-block;border-radius:3px;font-size:13px;">';
-		echo "define( 'WP_CODEX_ENABLE_MCP', true );";
+		echo "define( 'WP_ALLY_WORKER_ENABLE', true );";
 		echo '</pre>';
 		echo '<p>';
 		echo wp_kses(
 			sprintf(
 				/* translators: %s: documentation URL */
+				// phpcs:disable Generic.Files.LineLength -- long translatable string
 				__(
 					'This constant must be set intentionally — it activates PHP execution, filesystem access, database queries, and WP-CLI for authenticated AI clients. Only enable it on development or staging sites. ',
-					'wpcodex'
+					'allyworker'
 				),
-				//<a href="%s" target="_blank" rel="noopener noreferrer">Read the documentation →</a>
-				//esc_url( 'https://wpcodex.ai/docs/getting-started' )
+				// phpcs:enable Generic.Files.LineLength
+				// <a href="%s" target="_blank" rel="noopener noreferrer">Read the documentation →</a>
+				// esc_url( 'https://allyworker.com/docs/getting-started' )
 			),
 			[
 				'a' => [
@@ -185,9 +192,9 @@ final class Plugin {
 	private function load_textdomain(): void {
 		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- load_plugin_textdomain is correct for manually bundled/GlotPress translations
 		load_plugin_textdomain(
-			'wpcodex',
+			'allyworker',
 			false,
-			dirname( WPCODEX_BASENAME ) . '/languages'
+			dirname( ALLY_WORKER_BASENAME ) . '/languages'
 		);
 	}
 
@@ -197,17 +204,17 @@ final class Plugin {
 	 * @since 1.0.0
 	 */
 	private static function create_sandbox_directory(): void {
-		if ( ! is_dir( WPCODEX_SANDBOX_DIR ) ) {
-			wp_mkdir_p( WPCODEX_SANDBOX_DIR );
+		if ( ! is_dir( ALLY_WORKER_SANDBOX_DIR ) ) {
+			wp_mkdir_p( ALLY_WORKER_SANDBOX_DIR );
 		}
 
-		$htaccess = WPCODEX_SANDBOX_DIR . '.htaccess';
+		$htaccess = ALLY_WORKER_SANDBOX_DIR . '.htaccess';
 		if ( ! file_exists( $htaccess ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			file_put_contents( $htaccess, "Deny from all\n" );
 		}
 
-		$index = WPCODEX_SANDBOX_DIR . 'index.php';
+		$index = ALLY_WORKER_SANDBOX_DIR . 'index.php';
 		if ( ! file_exists( $index ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			file_put_contents( $index, "<?php\n// Silence is golden.\n" );

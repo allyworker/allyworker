@@ -2,23 +2,34 @@
 /**
  * Skills Repository — all database operations for skill records.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Skills;
+namespace AllyWorker\Skills;
 
 /**
  * Class Repository
+ *
+ * @since 1.0.0
  */
 class Repository {
 
 	/** @var self|null */
 	private static ?self $instance = null;
 
+	/**
+	 * Private constructor — use instance() to get the singleton.
+	 */
 	private function __construct() {}
 
+	/**
+	 * Return the singleton instance of Repository.
+	 *
+	 * @since 1.0.0
+	 * @return self
+	 */
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -29,6 +40,7 @@ class Repository {
 	/**
 	 * Return all skills (metadata only — no body for list calls).
 	 *
+	 * @since 1.0.0
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function all(): array {
@@ -42,16 +54,20 @@ class Repository {
 		if ( ! is_array( $rows ) ) {
 			return [];
 		}
-		return array_map( static function ( array $row ): array {
-			$row['enable_agentic'] = (bool) $row['enable_agentic'];
-			$row['enable_prompt']  = (bool) $row['enable_prompt'];
-			return $row;
-		}, $rows );
+		return array_map(
+			static function ( array $row ): array {
+				$row['enable_agentic'] = (bool) $row['enable_agentic'];
+				$row['enable_prompt']  = (bool) $row['enable_prompt'];
+				return $row;
+			},
+			$rows
+		);
 	}
 
 	/**
 	 * Find a single skill by name.
 	 *
+	 * @since 1.0.0
 	 * @return array<string, mixed>|null
 	 */
 	public function find( string $name ): ?array {
@@ -87,9 +103,9 @@ class Repository {
 		if ( null !== $existing ) {
 			if ( 'fail' === $on_conflict ) {
 				return new \WP_Error(
-					'wpcodex_duplicate',
+					'allyworker_duplicate',
 					/* translators: %s skill name */
-					sprintf( __( 'A skill named "%s" already exists.', 'wpcodex' ), esc_html( $name ) )
+					sprintf( __( 'A skill named "%s" already exists.', 'allyworker' ), esc_html( $name ) )
 				);
 			}
 
@@ -122,7 +138,7 @@ class Repository {
 		);
 
 		if ( false === $result ) {
-			return new \WP_Error( 'wpcodex_db_error', $wpdb->last_error );
+			return new \WP_Error( 'allyworker_db_error', $wpdb->last_error );
 		}
 
 		Notices::set_pending_reload_notice();
@@ -160,9 +176,9 @@ class Repository {
 
 		if ( null === $this->find( $name ) ) {
 			return new \WP_Error(
-				'wpcodex_not_found',
+				'allyworker_not_found',
 				/* translators: %s skill name */
-				sprintf( __( 'Skill "%s" not found.', 'wpcodex' ), esc_html( $name ) )
+				sprintf( __( 'Skill "%s" not found.', 'allyworker' ), esc_html( $name ) )
 			);
 		}
 
@@ -176,8 +192,8 @@ class Repository {
 			$changed_fields[]      = 'description';
 		}
 		if ( isset( $data['body'] ) ) {
-			$fields['body'] = $data['body'];
-			$formats[]      = '%s';
+			$fields['body']   = $data['body'];
+			$formats[]        = '%s';
 			$changed_fields[] = 'body';
 		}
 		if ( isset( $data['enable_agentic'] ) ) {
@@ -192,7 +208,10 @@ class Repository {
 		}
 
 		if ( empty( $fields ) ) {
-			return [ 'name' => $name, 'changed_fields' => [] ];
+			return [
+				'name'           => $name,
+				'changed_fields' => [],
+			];
 		}
 
 		// Snapshot before overwriting body or description.
@@ -210,12 +229,15 @@ class Repository {
 		);
 
 		if ( false === $result ) {
-			return new \WP_Error( 'wpcodex_db_error', $wpdb->last_error );
+			return new \WP_Error( 'allyworker_db_error', $wpdb->last_error );
 		}
 
 		Notices::set_pending_reload_notice();
 
-		return [ 'name' => $name, 'changed_fields' => $changed_fields ];
+		return [
+			'name'           => $name,
+			'changed_fields' => $changed_fields,
+		];
 	}
 
 	/**
@@ -227,7 +249,7 @@ class Repository {
 		global $wpdb;
 
 		if ( null === $this->find( $name ) ) {
-			return true; // idempotent: already absent
+			return true; // Idempotent: already absent.
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -238,7 +260,7 @@ class Repository {
 		);
 
 		if ( false === $result ) {
-			return new \WP_Error( 'wpcodex_db_error', $wpdb->last_error );
+			return new \WP_Error( 'allyworker_db_error', $wpdb->last_error );
 		}
 
 		Notices::set_pending_reload_notice();
@@ -247,7 +269,7 @@ class Repository {
 	}
 
 	// -------------------------------------------------------------------------
-	// Revision history
+	// Revision history.
 	// -------------------------------------------------------------------------
 
 	/**
@@ -268,11 +290,14 @@ class Repository {
 		if ( ! is_array( $rows ) ) {
 			return [];
 		}
-		return array_map( static function ( array $row ): array {
-			$row['enable_agentic'] = (bool) $row['enable_agentic'];
-			$row['enable_prompt']  = (bool) $row['enable_prompt'];
-			return $row;
-		}, $rows );
+		return array_map(
+			static function ( array $row ): array {
+				$row['enable_agentic'] = (bool) $row['enable_agentic'];
+				$row['enable_prompt']  = (bool) $row['enable_prompt'];
+				return $row;
+			},
+			$rows
+		);
 	}
 
 	/**
@@ -294,9 +319,9 @@ class Repository {
 
 		if ( ! is_array( $rev ) ) {
 			return new \WP_Error(
-				'wpcodex_not_found',
+				'allyworker_not_found',
 				/* translators: %d revision ID */
-				sprintf( __( 'Revision #%d not found.', 'wpcodex' ), $revision_id )
+				sprintf( __( 'Revision #%d not found.', 'allyworker' ), $revision_id )
 			);
 		}
 
@@ -304,9 +329,9 @@ class Repository {
 
 		if ( null === $this->find( $skill_name ) ) {
 			return new \WP_Error(
-				'wpcodex_not_found',
+				'allyworker_not_found',
 				/* translators: %s skill name */
-				sprintf( __( 'Skill "%s" not found.', 'wpcodex' ), esc_html( $skill_name ) )
+				sprintf( __( 'Skill "%s" not found.', 'allyworker' ), esc_html( $skill_name ) )
 			);
 		}
 
@@ -329,7 +354,7 @@ class Repository {
 		);
 
 		if ( false === $result ) {
-			return new \WP_Error( 'wpcodex_db_error', $wpdb->last_error );
+			return new \WP_Error( 'allyworker_db_error', $wpdb->last_error );
 		}
 
 		$this->prune_revisions( $skill_name );

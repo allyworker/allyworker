@@ -3,27 +3,27 @@
  * Ability registration aggregator.
  *
  * Instantiates every built-in ability and registers them all at once.
- * Pro plugins extend the list via the 'wpcodex_abilities' filter:
+ * Pro plugins extend the list via the 'allyworker_abilities' filter:
  *
- *   add_filter( 'wp_codex_abilities', function ( array $abilities ): array {
+ *   add_filter( 'allyworker_abilities', function ( array $abilities ): array {
  *       $abilities[] = new \MyProPlugin\Abilities\MyProAbility();
  *       return $abilities;
  *   } );
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities;
+namespace AllyWorker\Abilities;
 
-use WPCodex\Admin\AbilityPolicy;
-use WPCodex\Abilities\Core;
-use WPCodex\Abilities\Files;
-use WPCodex\Abilities\Gutenberg;
-use WPCodex\Abilities\Site;
-use WPCodex\Abilities\Skills;
-use WPCodex\Abilities\Themes;
+use AllyWorker\Admin\AbilityPolicy;
+use AllyWorker\Abilities\Core;
+use AllyWorker\Abilities\Files;
+use AllyWorker\Abilities\Gutenberg;
+use AllyWorker\Abilities\Site;
+use AllyWorker\Abilities\Skills;
+use AllyWorker\Abilities\Themes;
 
 
 /**
@@ -55,7 +55,7 @@ class Abilities {
 		// so mcp-adapter/discover-abilities already exists when DiscoverAbilities
 		// unregisters and replaces it.
 		add_action( 'wp_abilities_api_init', [ $this, 'register' ], 20 );
-		add_action( 'init' , [ $this, 'add_theme_and_plugin_abilities' ] );
+		add_action( 'init', [ $this, 'add_theme_and_plugin_abilities' ] );
 	}
 
 	/**
@@ -74,7 +74,7 @@ class Abilities {
 	public static function get_all_ability_data(): array {
 		if ( empty( self::$all_abilities ) ) {
 			/** @var AbstractAbility[] $abilities */
-			$abilities = apply_filters( 'wp_codex_abilities', static::create_abilities() );
+			$abilities = apply_filters( 'allyworker_abilities', static::create_abilities() );
 			foreach ( $abilities as $ability ) {
 				self::$all_abilities[ $ability->get_name() ] = [
 					'id'          => $ability->get_name(),
@@ -94,14 +94,14 @@ class Abilities {
 	 * ability (enabled and disabled) so the settings page can display them all
 	 * regardless of their enabled/disabled state.
 	 *
-	 * The 'wpcodex_abilities' filter lets pro plugins append their own ability
+	 * The 'allyworker_abilities' filter lets pro plugins append their own ability
 	 * instances without touching this file.
 	 *
 	 * @since 1.1.0
 	 */
 	public function register(): void {
 		/** @var AbstractAbility[] $abilities */
-		$abilities = apply_filters( 'wp_codex_abilities', static::create_abilities() );
+		$abilities = apply_filters( 'allyworker_abilities', static::create_abilities() );
 
 		// Rebuild the static index on every invocation so it reflects the
 		// current filter output (e.g. pro-plugin additions).
@@ -125,7 +125,7 @@ class Abilities {
 	/**
 	 * Determines whether an ability should be registered.
 	 *
-	 * Reads the wpcodex_ability_* option set in AbilityPolicy (the admin
+	 * Reads the allyworker_ability_* option set in AbilityPolicy (the admin
 	 * Enable/Disable toggle). Abilities are enabled by default.
 	 *
 	 * @since  1.1.0
@@ -141,7 +141,7 @@ class Abilities {
 	 *
 	 * Static so get_all_ability_data() can build the index on admin page
 	 * loads without constructing a registering Abilities instance. The
-	 * wpcodex_abilities filter is still applied by every caller, so
+	 * allyworker_abilities filter is still applied by every caller, so
 	 * third-party abilities added via the filter are always included.
 	 *
 	 * @since  1.1.0
@@ -186,12 +186,18 @@ class Abilities {
 			new Gutenberg\DeletePaddingChange(),
 			new Gutenberg\GetPadding(),
 			new Gutenberg\ListPadding(),
-			new Gutenberg\GetFinalizerRuntime()
+			new Gutenberg\GetFinalizerRuntime(),
 		];
 	}
-	
+
+	/**
+	 * Register theme and plugin abilities, then fire extension hooks.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public function add_theme_and_plugin_abilities(): void {
-		// new Themes\Themes();
+		new Themes\Themes();
 		/**
 		 * Fires during the 'init' action after all core abilities have been registered.
 		 *
@@ -202,7 +208,7 @@ class Abilities {
 		 *
 		 * @since 1.1.0
 		 */
-		do_action( 'wp_codex_theme_abilities' );
-		do_action( 'wp_codex_plugin_abilities' );
+		do_action( 'allyworker_theme_abilities' );
+		do_action( 'allyworker_plugin_abilities' );
 	}
 }

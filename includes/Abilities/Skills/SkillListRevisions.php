@@ -1,17 +1,17 @@
 <?php
 /**
- * Ability: wpcodex/skill-list-revisions
+ * Ability: allyworker/skill-list-revisions
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Skills;
+namespace AllyWorker\Abilities\Skills;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Skills\Repository;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Skills\Repository;
 
 /**
  * Class SkillListRevisions
@@ -22,24 +22,24 @@ class SkillListRevisions extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-skills';
+		return 'allyworker-skills';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/skill-list-revisions';
+		return 'allyworker/skill-list-revisions';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'List Skill Revisions', 'wpcodex' );
+		return __( 'List Skill Revisions', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
 			'Return up to 10 saved revisions for a skill, newest first. Each revision includes the body, description, and flags captured before the previous save.',
-			'wpcodex'
+			'allyworker'
 		);
 	}
 
@@ -53,7 +53,7 @@ class SkillListRevisions extends AbstractAbility {
 					'description' => 'Skill name/slug.',
 				],
 			],
-			'required' => [ 'name' ],
+			'required'   => [ 'name' ],
 		];
 	}
 
@@ -72,14 +72,18 @@ class SkillListRevisions extends AbstractAbility {
 					'enable_prompt'  => [ 'type' => 'boolean' ],
 					'created_at'     => [ 'type' => 'string' ],
 				],
-				'required' => [ 'id', 'skill_name', 'description', 'body', 'enable_agentic', 'enable_prompt', 'created_at' ],
+				'required'   => [ 'id', 'skill_name', 'description', 'body', 'enable_agentic', 'enable_prompt', 'created_at' ],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => true,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */

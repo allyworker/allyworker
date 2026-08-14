@@ -1,19 +1,19 @@
 <?php
 /**
- * Ability: wpcodex/skill-create
+ * Ability: allyworker/skill-create
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Skills;
+namespace AllyWorker\Abilities\Skills;
 
-use WPCodex\Abilities\AbstractAbility;
-use WPCodex\Skills\Repository;
-use WPCodex\Skills\Sources;
-use WPCodex\Skills\Parser;
+use AllyWorker\Abilities\AbstractAbility;
+use AllyWorker\Skills\Repository;
+use AllyWorker\Skills\Sources;
+use AllyWorker\Skills\Parser;
 
 /**
  * Class SkillCreate
@@ -24,24 +24,24 @@ class SkillCreate extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-skills';
+		return 'allyworker-skills';
 	}
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/skill-create';
+		return 'allyworker/skill-create';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Create Skill', 'wpcodex' );
+		return __( 'Create Skill', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Create a new WPCodex skill. The description is the trigger — write it so the agent knows when to fire this skill automatically.',
-			'wpcodex'
+			'Create a new AllyWorker skill. The description is the trigger — write it so the agent knows when to fire this skill automatically.',
+			'allyworker'
 		);
 	}
 
@@ -50,11 +50,28 @@ class SkillCreate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'name'           => [ 'type' => 'string', 'description' => 'Unique slug for the skill.' ],
-				'description'    => [ 'type' => 'string', 'description' => 'One-line trigger description.' ],
-				'body'           => [ 'type' => 'string', 'description' => 'Markdown body of the skill.' ],
-				'enable_agentic' => [ 'type' => 'boolean', 'description' => 'Auto-fire when description matches. Default: true.', 'default' => true ],
-				'enable_prompt'  => [ 'type' => 'boolean', 'description' => 'Expose in AI client prompt menu. Default: true.', 'default' => true ],
+				'name'           => [
+					'type'        => 'string',
+					'description' => 'Unique slug for the skill.',
+				],
+				'description'    => [
+					'type'        => 'string',
+					'description' => 'One-line trigger description.',
+				],
+				'body'           => [
+					'type'        => 'string',
+					'description' => 'Markdown body of the skill.',
+				],
+				'enable_agentic' => [
+					'type'        => 'boolean',
+					'description' => 'Auto-fire when description matches. Default: true.',
+					'default'     => true,
+				],
+				'enable_prompt'  => [
+					'type'        => 'boolean',
+					'description' => 'Expose in AI client prompt menu. Default: true.',
+					'default'     => true,
+				],
 				'on_conflict'    => [
 					'type'        => 'string',
 					'enum'        => [ 'fail', 'replace', 'rename' ],
@@ -62,7 +79,7 @@ class SkillCreate extends AbstractAbility {
 					'default'     => 'fail',
 				],
 			],
-			'required' => [ 'name', 'description', 'body' ],
+			'required'   => [ 'name', 'description', 'body' ],
 		];
 	}
 
@@ -71,17 +88,31 @@ class SkillCreate extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'id'     => [ 'type' => 'integer', 'description' => 'Database ID of the created skill.' ],
-				'name'   => [ 'type' => 'string', 'description' => 'Final skill name (may differ when on_conflict=rename).' ],
-				'action' => [ 'type' => 'string', 'enum' => [ 'created', 'replaced', 'renamed' ], 'description' => 'What was done.' ],
+				'id'     => [
+					'type'        => 'integer',
+					'description' => 'Database ID of the created skill.',
+				],
+				'name'   => [
+					'type'        => 'string',
+					'description' => 'Final skill name (may differ when on_conflict=rename).',
+				],
+				'action' => [
+					'type'        => 'string',
+					'enum'        => [ 'created', 'replaced', 'renamed' ],
+					'description' => 'What was done.',
+				],
 			],
-			'required' => [ 'id', 'name', 'action' ],
+			'required'   => [ 'id', 'name', 'action' ],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => false ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => false,
+		];
 	}
 
 	/** {@inheritDoc} */
@@ -89,9 +120,9 @@ class SkillCreate extends AbstractAbility {
 		foreach ( [ 'name', 'description', 'body' ] as $key ) {
 			if ( empty( $input[ $key ] ) || ! is_string( $input[ $key ] ) ) {
 				return new \WP_Error(
-					'wpcodex_invalid_input',
+					'allyworker_invalid_input',
 					/* translators: %s argument name */
-					sprintf( __( '%s must be a non-empty string.', 'wpcodex' ), $key )
+					sprintf( __( '%s must be a non-empty string.', 'allyworker' ), $key )
 				);
 			}
 		}
@@ -106,10 +137,10 @@ class SkillCreate extends AbstractAbility {
 		$external_label = Sources::exists_in_external_source( $slug );
 		if ( null !== $external_label ) {
 			return new \WP_Error(
-				'wpcodex_external_source',
+				'allyworker_external_source',
 				sprintf(
 					/* translators: 1: slug 2: source label */
-					__( 'Skill "%1$s" belongs to the "%2$s" source and cannot be modified here.', 'wpcodex' ),
+					__( 'Skill "%1$s" belongs to the "%2$s" source and cannot be modified here.', 'allyworker' ),
 					esc_html( $slug ),
 					esc_html( $external_label )
 				)

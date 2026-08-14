@@ -1,16 +1,16 @@
 <?php
 /**
- * Ability: wpcodex/astra-flush-cache
+ * Ability: allyworker/astra-flush-cache
  *
- * @package WPCodex
+ * @package AllyWorker
  * @since   1.0.0
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Abilities\Themes\Astra;
+namespace AllyWorker\Abilities\Themes\Astra;
 
-use WPCodex\Abilities\AbstractAbility;
+use AllyWorker\Abilities\AbstractAbility;
 
 /**
  * Class FlushCache
@@ -24,27 +24,27 @@ class FlushCache extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_name(): string {
-		return 'wpcodex/astra-flush-cache';
+		return 'allyworker/astra-flush-cache';
 	}
 
 	/** {@inheritDoc} */
 	public function get_label(): string {
-		return __( 'Astra: Flush Cache', 'wpcodex' );
+		return __( 'Astra: Flush Cache', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
 		return __(
-			'Clear Astra\'s dynamic CSS cache (transients, option-based cache, and file cache) '
+			'Clear Astra\'s dynamic CSS cache (transients, option-based cache, and file cache) ' // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- split for readability
 			. 'so that any changes made to astra-settings or page meta take effect immediately. '
 			. 'Always call this after updating Astra settings if flush_cache was set to false.',
-			'wpcodex'
+			'allyworker'
 		);
 	}
 
 	/** {@inheritDoc} */
 	public function get_category(): string {
-		return 'wpcodex-astra';
+		return 'allyworker-themes';
 	}
 
 	/** {@inheritDoc} */
@@ -62,28 +62,39 @@ class FlushCache extends AbstractAbility {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'cleared'  => [ 'type' => 'integer', 'description' => 'Number of transient / cache entries cleared.' ],
-				'messages' => [ 'type' => 'array', 'items' => [ 'type' => 'string' ], 'description' => 'Detail log.' ],
+				'cleared'  => [
+					'type'        => 'integer',
+					'description' => 'Number of transient / cache entries cleared.',
+				],
+				'messages' => [
+					'type'        => 'array',
+					'items'       => [ 'type' => 'string' ],
+					'description' => 'Detail log.',
+				],
 			],
 		];
 	}
 
 	/** {@inheritDoc} */
 	public function get_annotations(): array {
-		return [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ];
+		return [
+			'readonly'    => false,
+			'destructive' => false,
+			'idempotent'  => true,
+		];
 	}
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
 		if ( ! GetSettings::astra_is_active() ) {
-			return new \WP_Error( 'wpcodex_astra_inactive', __( 'The Astra theme is not currently active.', 'wpcodex' ) );
+			return new \WP_Error( 'allyworker_astra_inactive', __( 'The Astra theme is not currently active.', 'allyworker' ) );
 		}
 
 		$cleared  = 0;
 		$messages = [];
 
-		$flushed  = self::flush();
-		$cleared += $flushed ? 1 : 0;
+		$flushed    = self::flush();
+		$cleared   += $flushed ? 1 : 0;
 		$messages[] = $flushed
 			? 'Astra dynamic CSS cache flushed.'
 			: 'Astra native cache flush not available (astra_cache_flush not found); manual transient deletion performed.';
@@ -118,7 +129,7 @@ class FlushCache extends AbstractAbility {
 			'astra_get_dynamic_css_cache',
 		];
 
-		$stylesheet = get_stylesheet();
+		$stylesheet         = get_stylesheet();
 		$known_transients[] = 'astra_addon_css_cache_' . $stylesheet;
 		$known_transients[] = 'astra_theme_css_' . $stylesheet;
 

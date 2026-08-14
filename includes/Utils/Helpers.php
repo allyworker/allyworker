@@ -2,14 +2,17 @@
 /**
  * Shared helpers used across ability files.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Utils;
+namespace AllyWorker\Utils;
+
 /**
  * Class Helpers
+ *
+ * @since 1.0.0
  */
 class Helpers {
 
@@ -22,12 +25,15 @@ class Helpers {
 	 *
 	 * Every ability passes this as its permission_callback so the check is
 	 * consistent and testable in one place.
+	 *
+	 * @since 1.0.0
+	 * @return bool|\WP_Error True if authorized, WP_Error otherwise.
 	 */
 	public static function ability_permission(): bool|\WP_Error {
 		if ( ! is_user_logged_in() ) {
 			return new \WP_Error(
-				'wpcodex_not_authenticated',
-				__( 'You must be logged in to use WPCodex abilities.', 'wpcodex' ),
+				'allyworker_not_authenticated',
+				__( 'You must be logged in to use AllyWorker abilities.', 'allyworker' ),
 				[ 'status' => 401 ]
 			);
 		}
@@ -36,8 +42,8 @@ class Helpers {
 
 		if ( ! $allowed ) {
 			return new \WP_Error(
-				'wpcodex_insufficient_capability',
-				__( 'You must have the manage_options capability (or be a super admin on multisite) to use WPCodex abilities.', 'wpcodex' ),
+				'allyworker_insufficient_capability',
+				__( 'You must have the manage_options capability (or be a super admin on multisite) to use AllyWorker abilities.', 'allyworker' ),
 				[ 'status' => 403 ]
 			);
 		}

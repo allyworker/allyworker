@@ -2,12 +2,12 @@
 /**
  * Skills frontmatter parser.
  *
- * @package WPCodex
+ * @package AllyWorker
  */
 
 declare( strict_types=1 );
 
-namespace WPCodex\Skills;
+namespace AllyWorker\Skills;
 
 /**
  * Class Parser
@@ -92,7 +92,7 @@ class Parser {
 					}
 				}
 			} else {
-				$parse_error = __( 'Frontmatter started with --- but had no closing ---.', 'wpcodex' );
+				$parse_error = __( 'Frontmatter started with --- but had no closing ---.', 'allyworker' );
 			}
 		}
 
@@ -128,11 +128,11 @@ class Parser {
 	public static function render_skill_md( array $skill ): string {
 		return sprintf(
 			"---\nname: %s\ndescription: %s\nenable_prompt: %s\nenable_agentic: %s\n---\n\n%s",
-			$skill['name']           ?? '',
+			$skill['name'] ?? '',
 			str_replace( "\n", ' ', $skill['description'] ?? '' ),
-			( $skill['enable_prompt']  ?? true )  ? 'true' : 'false',
-			( $skill['enable_agentic'] ?? true )  ? 'true' : 'false',
-			$skill['body']           ?? ''
+			( $skill['enable_prompt'] ?? true ) ? 'true' : 'false',
+			( $skill['enable_agentic'] ?? true ) ? 'true' : 'false',
+			$skill['body'] ?? ''
 		);
 	}
 }
