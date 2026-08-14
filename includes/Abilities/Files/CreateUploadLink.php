@@ -142,8 +142,7 @@ class CreateUploadLink extends AbstractAbility {
 				'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
 				'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
 				'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-				'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/wp-allyworker-sandbox/.',
-				'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
+				'PHP files (*.php) and server-configuration files (.htaccess, php.ini, .user.ini, web.config) cannot be uploaded. This ability is for non-executable files only.',
 			]
 		);
 	}
@@ -161,29 +160,20 @@ class CreateUploadLink extends AbstractAbility {
 			$path = ABSPATH . $path;
 		}
 
-		// Quick sandbox check for PHP files before signing the token.
+		// PHP and server-configuration file uploads are not supported in the free plugin.
+		// Uploading executable files via the MCP API and having them auto-execute via a
+		// sandbox loader constitutes an arbitrary code execution path. The free plugin
+		// intentionally has no such path. AllyWorker Pro provides PHP execution
+		// capabilities for development and staging environments via allyworker/php-execute
+		// and allyworker/file-write (sandbox-restricted).
 		$extension    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
 		$is_exec_file = 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true );
-		if ( $is_exec_file && defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
-			return new \WP_Error(
-				'allyworker_disallow_file_mods',
-				__( 'Uploading PHP and server-configuration files is disabled on this site (DISALLOW_FILE_MODS is true).', 'allyworker' )
-			);
-		}
 		if ( $is_exec_file ) {
-			$sandbox   = ALLY_WORKER_SANDBOX_DIR;
-			$norm_sand = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
-			$norm_path = str_replace( '\\', '/', dirname( $path ) );
-			if ( ! str_starts_with( $norm_path, $norm_sand ) ) {
-				return new \WP_Error(
-					'php_sandbox_required',
-					sprintf(
-						/* translators: %s sandbox directory path */
-						__( 'PHP files and PHP execution control files can only be uploaded to the sandbox directory: %s.', 'allyworker' ),
-						$sandbox
-					)
-				);
-			}
+			return new \WP_Error(
+				'php_upload_not_supported',
+				// phpcs:ignore Generic.Files.LineLength -- long translatable string
+				__( 'Uploading PHP and server-configuration files is not supported in AllyWorker free. Use AllyWorker Pro for development and staging environments.', 'allyworker' )
+			);
 		}
 
 		$expires_in         = max( 30, min( 3600, (int) ( $input['expires_in'] ?? 900 ) ) );

@@ -1,13 +1,17 @@
 <?php
 /**
- * Sandbox Loader — loads AI-written PHP files from the sandbox directory.
+ * Sandbox Loader — manages the sandbox directory and fires the sandbox load action.
+ *
+ * The free plugin does not execute any sandbox PHP itself. load() fires the
+ * 'allyworker_sandbox_load' action so that extensions (e.g. AllyWorker Pro)
+ * can hook in and load files. Without an extension hooking that action, no
+ * PHP files are executed.
  *
  * Usage from Plugin::init():
  *   $loader = new SandboxLoader();
- *   $loader->register(); // registers the admin_notices hook
- *   $loader->load();     // loads sandbox files
+ *   $loader->load(); // fires allyworker_sandbox_load when abilities are on
  *
- * WordPress hooks are registered directly in __construct.
+ * The admin_notices hook (crash notice) is registered in __construct.
  * load() must be called explicitly from Plugin::init().
  *
  * @package AllyWorker
@@ -48,11 +52,13 @@ class SandboxLoader {
 	}
 
 	/**
-	 * Load all enabled sandbox PHP files.
+	 * Fire the sandbox load action so extensions can load sandbox PHP files.
+	 *
+	 * The free plugin does not load any PHP files itself. Extensions such as
+	 * AllyWorker Pro hook 'allyworker_sandbox_load' to provide that capability.
+	 * This keeps the free plugin free of any arbitrary PHP execution path.
 	 *
 	 * Called explicitly from Plugin::init().
-	 * Reads the allyworker_abilities_enabled option to decide whether to run
-	 * the full crash-recovery path or the lighter no-overhead path.
 	 *
 	 * @since 1.0.0
 	 * @return void
@@ -63,9 +69,7 @@ class SandboxLoader {
 		}
 
 		$abilities_enabled = (bool) get_option( AdminMenu::ABILITIES_ENABLED_OPTION, false );
-
 		if ( ! $abilities_enabled ) {
-			$this->load_files_simple();
 			return;
 		}
 
@@ -73,7 +77,18 @@ class SandboxLoader {
 			return;
 		}
 
-		$this->load_files_with_crash_recovery();
+		/**
+		 * Fires when the AllyWorker sandbox is ready to be loaded.
+		 *
+		 * Extensions hook this action to load sandbox PHP files. The free plugin
+		 * does not execute any PHP files itself — this action is the only way
+		 * sandbox files are loaded, and only when an extension (e.g. AllyWorker
+		 * Pro) is active and hooks it.
+		 *
+		 * @since 1.0.0
+		 * @param string $sandbox_dir Absolute path to the sandbox directory.
+		 */
+		do_action( 'allyworker_sandbox_load', $this->sandbox_dir );
 	}
 
 	/**
@@ -126,81 +141,6 @@ class SandboxLoader {
 
 
 	/**
-	 * Load sandbox files without crash-recovery overhead.
-	 * Used when AI Abilities are disabled.
-	 *
-	 * @since 1.0.0
-	 * @return void
-	 */
-	private function load_files_simple(): void {
-		foreach ( $this->collect_files() as $file ) {
-			require_once $file; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable
-		}
-	}
-
-	/**
-	 * Load sandbox files with a shutdown-function crash detector.
-	 *
-	 * $current_sandbox_file is passed by reference to the shutdown handler
-	 * so it knows which file was loading when a fatal occurred. It is set
-	 * to null after the loop so the handler is a no-op on clean exits.
-	 *
-	 * @since 1.0.0
-	 * @return void
-	 */
-	private function load_files_with_crash_recovery(): void {
-		$files = $this->collect_files();
-
-		if ( empty( $files ) ) {
-			return;
-		}
-
-		$current_sandbox_file = null;
-
-		register_shutdown_function(
-			function () use ( &$current_sandbox_file ): void {
-				$this->handle_shutdown( $current_sandbox_file );
-			}
-		);
-
-		foreach ( $files as $file ) {
-			$current_sandbox_file = $file;
-			require_once $file; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable
-		}
-
-		$current_sandbox_file = null;
-	}
-
-	/**
-	 * Shutdown handler — writes a .crashed marker when a fatal error occurs
-	 * while a sandbox file is being loaded.
-	 *
-	 * @since 1.0.0
-	 * @param string|null $current_sandbox_file The file being loaded at crash time, or null if loading completed cleanly.
-	 * @return void
-	 */
-	private function handle_shutdown( ?string $current_sandbox_file ): void {
-		if ( null === $current_sandbox_file ) {
-			return;
-		}
-
-		$error = error_get_last();
-		if ( null === $error ) {
-			return;
-		}
-
-		// Only react to fatal error types that kill execution.
-		if ( ! ( $error['type'] & ( E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR ) ) ) {
-			return;
-		}
-
-		$error['sandbox_file'] = $current_sandbox_file;
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		file_put_contents( $this->crashed_file, (string) wp_json_encode( $error ), LOCK_EX );
-	}
-
-	/**
 	 * Whether safe mode is currently active.
 	 *
 	 * True when the .crashed marker exists or ?allyworker_safe_mode=1 is set.
@@ -217,26 +157,4 @@ class SandboxLoader {
 		return isset( $_GET['allyworker_safe_mode'] ) && '1' === $_GET['allyworker_safe_mode'];
 	}
 
-	/**
-	 * Return an ordered list of loadable sandbox PHP files.
-	 * Excludes index.php (the directory guard stub).
-	 *
-	 * @since 1.0.0
-	 * @return list<string>
-	 */
-	private function collect_files(): array {
-		$pattern = rtrim( $this->sandbox_dir, '/\\' ) . DIRECTORY_SEPARATOR . '*.php';
-		$files   = glob( $pattern );
-
-		if ( ! is_array( $files ) ) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				$files,
-				static fn( string $f ): bool => basename( $f ) !== 'index.php'
-			)
-		);
-	}
 }
