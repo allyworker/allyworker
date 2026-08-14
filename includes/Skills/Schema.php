@@ -45,8 +45,8 @@ class Schema {
 		$sql_revisions = "CREATE TABLE {$revisions_table} (
 			id               BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 			skill_name       VARCHAR(200)        NOT NULL,
-			body             LONGTEXT            NOT NULL DEFAULT '',
-			description      TEXT                NOT NULL DEFAULT '',
+			body             LONGTEXT            NOT NULL,
+			description      TEXT                NOT NULL,
 			enable_agentic   TINYINT(1)          NOT NULL DEFAULT 1,
 			enable_prompt    TINYINT(1)          NOT NULL DEFAULT 1,
 			created_at       DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
