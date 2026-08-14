@@ -37,7 +37,7 @@ final class BlockEditorPage {
 		$notices = self::handle_actions();
 		$batches = self::get_batches();
 		?>
-		<div class="wrap allyworker-wrap" id="allyworker-block-editor">
+		<div class="allyworker-wrap" id="allyworker-block-editor">
 			<div class="allyworker-page-header allyworker-flex">
 				<h1 class="allyworker-page-title"><?php esc_html_e( 'Block Editor', 'allyworker' ); ?></h1>
 			</div>

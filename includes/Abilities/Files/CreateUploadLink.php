@@ -162,8 +162,15 @@ class CreateUploadLink extends AbstractAbility {
 		}
 
 		// Quick sandbox check for PHP files before signing the token.
-		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-		if ( 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true ) ) {
+		$extension    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		$is_exec_file = 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true );
+		if ( $is_exec_file && defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
+			return new \WP_Error(
+				'allyworker_disallow_file_mods',
+				__( 'Uploading PHP and server-configuration files is disabled on this site (DISALLOW_FILE_MODS is true).', 'allyworker' )
+			);
+		}
+		if ( $is_exec_file ) {
 			$sandbox   = ALLY_WORKER_SANDBOX_DIR;
 			$norm_sand = rtrim( str_replace( '\\', '/', $sandbox ), '/' );
 			$norm_path = str_replace( '\\', '/', dirname( $path ) );

@@ -398,7 +398,7 @@ final class SkillsPage {
 			$external_groups[ $src ]['skills'][] = $skill;
 		}
 		?>
-		<div class="wrap allyworker-wrap" id="allyworker-skills">
+		<div class="allyworker-wrap" id="allyworker-skills">
 			<div class="allyworker-page-header">
 				<h1 class="allyworker-page-title"><?php esc_html_e( 'Skills', 'allyworker' ); ?></h1>
 				<div class="allyworker-page-actions">
@@ -482,7 +482,7 @@ final class SkillsPage {
 		$skill = 'edit' === $action && $name ? Repository::instance()->find( $name ) : null;
 		$title = 'edit' === $action ? __( 'Edit Skill', 'allyworker' ) : __( 'New Skill', 'allyworker' );
 		?>
-		<div class="wrap allyworker-wrap" id="allyworker-skill-editor">
+		<div class="allyworker-wrap" id="allyworker-skill-editor">
 			<div class="allyworker-page-header">
 				<h1 class="allyworker-page-title"><?php echo esc_html( $title ); ?></h1>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=allyworker-skills' ) ); ?>"

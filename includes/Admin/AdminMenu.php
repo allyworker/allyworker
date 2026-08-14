@@ -198,7 +198,7 @@ final class AdminMenu {
 		}
 		?>
 		<script>window.location.href = 'https://allyworker.com/pro/';</script>
-		<div class="wrap"><p><?php esc_html_e( 'Redirecting to AllyWorker Pro…', 'allyworker' ); ?></p></div>
+		<div class="allyworker-wrap"><p><?php esc_html_e( 'Redirecting to AllyWorker Pro…', 'allyworker' ); ?></p></div>
 		<?php
 	}
 
@@ -228,6 +228,10 @@ final class AdminMenu {
 			[],
 			$asset['version'] ?? ALLY_WORKER_VERSION
 		);
+
+		// phpcs:disable Generic.Files.LineLength -- Google Fonts URL
+		wp_enqueue_style( 'allyworker-fonts', 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap', [], false );
+		// phpcs:enable Generic.Files.LineLength
 
 		wp_enqueue_script(
 			'allyworker-admin',

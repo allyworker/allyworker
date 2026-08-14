@@ -38,7 +38,7 @@ final class SandboxPage {
 		$files      = self::get_sandbox_files();
 		$is_crashed = file_exists( ALLY_WORKER_SANDBOX_DIR . self::CRASHED_MARKER );
 		?>
-		<div class="wrap allyworker-wrap" id="allyworker-sandbox">
+		<div class="allyworker-wrap" id="allyworker-sandbox">
 			<div class="allyworker-page-header allyworker-flex">
 				<h1 class="allyworker-page-title"><?php esc_html_e( 'Sandbox', 'allyworker' ); ?></h1>
 			</div>

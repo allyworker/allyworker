@@ -90,6 +90,13 @@ class FileEnable extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
+		if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
+			return new \WP_Error(
+				'allyworker_disallow_file_mods',
+				__( 'File modifications are disabled on this site (DISALLOW_FILE_MODS is true). Enable sandbox files from the WordPress admin instead.', 'allyworker' )
+			);
+		}
+
 		$path = isset( $input['path'] ) ? (string) $input['path'] : '';
 		if ( '' === $path ) {
 			return new \WP_Error( 'allyworker_invalid_input', __( 'path must be a non-empty string.', 'allyworker' ) );

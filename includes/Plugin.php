@@ -128,7 +128,7 @@ final class Plugin {
 			return;
 		}
 
-		echo '<div class="notice notice-info">';
+		echo '<div class="notice notice-info" style="margin-top: 20px;">';
 		echo '<p><strong>';
 		esc_html_e( 'AllyWorker — MCP server is disabled (safe by default).', 'allyworker' );
 		echo '</strong></p><p>';

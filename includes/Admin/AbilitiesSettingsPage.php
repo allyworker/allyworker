@@ -31,7 +31,7 @@ final class AbilitiesSettingsPage {
 
 		self::handle_toggle();
 		?>
-		<div class="wrap allyworker-wrap" id="allyworker-abilities-settings">
+		<div class="allyworker-wrap" id="allyworker-abilities-settings">
 			<h1 class="allyworker-page-title">
 				<?php esc_html_e( 'Abilities Settings', 'allyworker' ); ?>
 			</h1>
