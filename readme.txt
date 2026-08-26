@@ -1,8 +1,8 @@
-=== AllyWorker — Connect AI agents to WordPress via MCP ===
+=== AllyWorker ===
 Contributors: allyworker
 Tags: ai, mcp, artificial-intelligence, developer-tools, automation
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 0.6.0
 Requires PHP: 8.0
 License: GPL-3.0-or-later
