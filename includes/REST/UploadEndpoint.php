@@ -429,13 +429,26 @@ class UploadEndpoint {
 			$path = ABSPATH . $path;
 		}
 
-		$normalized_path = rtrim( str_replace( '\\', '/', $path ), '/' );
-		$allowed_bases   = [
+		// Canonicalize by resolving '..' and '.' components BEFORE the prefix check.
+		// A raw str_starts_with on a path like /var/www/html/../../etc/passwd would
+		// pass the prefix check even though the resolved path leaves ABSPATH.
+		$slash_path = str_replace( '\\', '/', $path );
+		$parts      = [];
+		foreach ( explode( '/', $slash_path ) as $part ) {
+			if ( '..' === $part ) {
+				array_pop( $parts );
+			} elseif ( '.' !== $part && '' !== $part ) {
+				$parts[] = $part;
+			}
+		}
+		$normalized_path = rtrim( ( str_starts_with( $slash_path, '/' ) ? '/' : '' ) . implode( '/', $parts ), '/' );
+
+		$allowed_bases = [
 			rtrim( str_replace( '\\', '/', ABSPATH ), '/' ),
 			rtrim( str_replace( '\\', '/', sys_get_temp_dir() ), '/' ),
 		];
 
-		// String-based check: path must start with an allowed base.
+		// String-based check against canonicalized path.
 		$passes_string_check = false;
 		foreach ( $allowed_bases as $base ) {
 			if ( str_starts_with( $normalized_path, $base . '/' ) || $normalized_path === $base ) {
@@ -459,7 +472,7 @@ class UploadEndpoint {
 		if ( is_dir( $parent_dir ) ) {
 			$real_parent = realpath( $parent_dir );
 			if ( false !== $real_parent ) {
-				$real_normalized = rtrim( str_replace( '\\', '/', $real_parent ), '/' );
+				$real_normalized   = rtrim( str_replace( '\\', '/', $real_parent ), '/' );
 				$passes_real_check = false;
 				foreach ( $allowed_bases as $base ) {
 					if ( str_starts_with( $real_normalized, $base . '/' ) || $real_normalized === $base ) {

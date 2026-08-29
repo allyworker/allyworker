@@ -95,7 +95,7 @@ class DiscoverAbilities extends AbstractAbility {
 			return new \WP_Error( 'allyworker_not_authenticated', 'Authentication required.', [ 'status' => 401 ] );
 		}
 		/** @var string $cap */
-		$cap = apply_filters( 'allyworker_discover_abilities_capability', 'read' );
+		$cap = apply_filters( 'allyworker_discover_abilities_capability', 'manage_options' );
 		if ( ! current_user_can( $cap ) ) {
 			return new \WP_Error( 'allyworker_insufficient_capability', 'Insufficient capability.', [ 'status' => 403 ] );
 		}

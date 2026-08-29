@@ -7,7 +7,7 @@ The sandbox is a directory where AI agents can write PHP files that are loaded a
 ## Location
 
 ```
-wp-content/wp-allyworker-sandbox/
+wp-content/uploads/allyworker-sandbox/
 ```
 
 The constant `ALLY_WORKER_SANDBOX_DIR` holds this path and is available in all PHP executed via `allyworker/php-execute`.
@@ -48,14 +48,14 @@ When you want to temporarily stop loading a file without deleting it:
 
 ```
 allyworker/file-disable
-  path: /path/to/wp-content/wp-allyworker-sandbox/my-cpt.php
+  path: /path/to/wp-content/allyworker-sandbox/my-cpt.php
 ```
 
 This renames the file to `my-cpt.php.disabled`. To restore it:
 
 ```
 allyworker/file-enable
-  path: /path/to/wp-content/wp-allyworker-sandbox/my-cpt.php.disabled
+  path: /path/to/wp-content/allyworker-sandbox/my-cpt.php.disabled
 ```
 
 ---

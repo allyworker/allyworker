@@ -32,5 +32,7 @@ GEMINI.md
 tests/Integration/.gitkeep
 
 # Misc dev files
+README.md
 RND.md
+RENAME.md
 docs/RND.md

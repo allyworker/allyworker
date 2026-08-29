@@ -1,4 +1,11 @@
 <?php
+// Stubs file — only for static analysis tooling, never loaded by WordPress.
+if ( defined( 'ABSPATH' ) ) {
+	return; // WordPress is running; these stubs are not needed.
+}
+if ( 'cli' !== php_sapi_name() ) {
+	exit; // Block direct HTTP access.
+}
 
 /**
  * WordPress global constants stubs for static analysis.

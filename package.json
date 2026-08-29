@@ -5,6 +5,18 @@
     "author": "AllyWorker Team",
     "license": "GPL-3.0-or-later",
     "private": true,
+	"files": [
+		"assets",
+		"includes",
+		"stubs",
+		"languages",
+		"CONTRIBUTING.md",
+		"vendor",
+		"composer.json",
+		"LICENSE",
+		"allyworker.php",
+		"readme.txt"
+	],
     "scripts": {
         "build":           "wp-scripts build",
         "start":           "wp-scripts start",
@@ -16,7 +28,7 @@
         "lint:pkg-json":   "wp-scripts lint-pkg-json",
         "packages-update": "wp-scripts packages-update",
         "plugin-zip":      "wp-scripts plugin-zip",
-        "make-pot":        "wp i18n make-pot . languages/allyworker.pot --domain=allyworker --exclude=node_modules,vendor,tests"
+        "make-pot": 	   "php vendor/wp-cli/wp-cli/php/boot-fs.php i18n make-pot . languages/allyworker.pot --domain=allyworker --exclude=node_modules,vendor,tests"
     },
     "devDependencies": {
         "@wordpress/scripts": "^30.23.0",

@@ -433,6 +433,17 @@ class FileManager {
 			$path = ABSPATH . ltrim( $path, '/' );
 		}
 
+		// Canonicalize before the prefix check so that dot-segment paths like
+		// /var/www/html/../../etc/passwd cannot pass the str_starts_with guard.
+		// realpath() is authoritative when the entry exists; fall back to manual
+		// segment resolution for paths that do not yet exist (e.g. new files).
+		$canonical = realpath( $path );
+		if ( false !== $canonical ) {
+			$path = $canonical;
+		} else {
+			$path = $this->canonicalize_path( $path );
+		}
+
 		$normalized_bases = [
 			rtrim( str_replace( '\\', '/', ABSPATH ), '/' ) . '/',
 			rtrim( str_replace( '\\', '/', sys_get_temp_dir() ), '/' ) . '/',
@@ -470,6 +481,28 @@ class FileManager {
 		return str_starts_with( $path, '/' )
 			|| str_starts_with( $path, '\\' )
 			|| ( 2 <= strlen( $path ) && ':' === $path[1] && ctype_alpha( $path[0] ) );
+	}
+
+	/**
+	 * Resolve all . and .. segments in an absolute path without touching the
+	 * filesystem — used as a fallback when realpath() returns false (path does
+	 * not yet exist).
+	 *
+	 * @since 1.0.0
+	 */
+	private function canonicalize_path( string $path ): string {
+		$path  = str_replace( '\\', '/', $path );
+		$parts = [];
+		foreach ( explode( '/', $path ) as $part ) {
+			if ( '..' === $part ) {
+				array_pop( $parts );
+			} elseif ( '.' !== $part && '' !== $part ) {
+				$parts[] = $part;
+			}
+		}
+		$canonical = implode( '/', $parts );
+		// Preserve leading slash for Unix paths.
+		return str_starts_with( $path, '/' ) ? '/' . $canonical : $canonical;
 	}
 
 	/**
