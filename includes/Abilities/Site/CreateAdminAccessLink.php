@@ -36,7 +36,7 @@ class CreateAdminAccessLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function get_description(): string {
-		return __( 'Creates a temporary one-time admin session exchange for browser automation tools (e.g. Claude in Chrome). The tool POSTs the token and nonce to the exchange URL, receives a short-lived login URL, opens it in the browser, and is redirected into wp-admin without needing credentials.', 'allyworker' );
+		return __( 'Creates a temporary one-time admin session exchange for browser automation tools (e.g. Claude in Chrome), logging in as the currently authenticated user. The tool POSTs the token and nonce to the exchange URL, receives a short-lived login URL, opens it in the browser, and is redirected into wp-admin without needing credentials.', 'allyworker' );
 	}
 
 	/** {@inheritDoc} */
@@ -44,10 +44,6 @@ class CreateAdminAccessLink extends AbstractAbility {
 		return [
 			'type'                 => 'object',
 			'properties'           => [
-				'user_id'            => [
-					'type'        => 'integer',
-					'description' => 'WordPress user ID of the admin to log in as. Defaults to the current user.',
-				],
 				'expires_in'         => [
 					'type'        => 'integer',
 					'description' => 'Seconds before the access token expires (30–600). Default 300.',
@@ -162,17 +158,15 @@ class CreateAdminAccessLink extends AbstractAbility {
 
 	/** {@inheritDoc} */
 	public function execute( array $input ): array|\WP_Error {
-		$user_id = isset( $input['user_id'] ) ? (int) $input['user_id'] : get_current_user_id();
-		if ( $user_id <= 0 ) {
-			$user_id = get_current_user_id();
-		}
-
 		$expires_in         = max( 30, min( 600, (int) ( $input['expires_in'] ?? 300 ) ) );
 		$session_expires_in = max( 60, min( 3600, (int) ( $input['session_expires_in'] ?? 1800 ) ) );
 		$admin_path         = is_string( $input['admin_path'] ?? null ) ? (string) $input['admin_path'] : '';
 
+		// AdminAccessEndpoint::create_token() always mints the token for the
+		// currently authenticated user — admin access links must not let one
+		// administrator log in as a different administrator, which would
+		// bypass that administrator's own credentials/2FA.
 		$result = AdminAccessEndpoint::create_token(
-			$user_id,
 			$expires_in,
 			$session_expires_in,
 			$admin_path

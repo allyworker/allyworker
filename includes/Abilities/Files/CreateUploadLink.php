@@ -20,6 +20,32 @@ use AllyWorker\REST\UploadEndpoint;
  */
 class CreateUploadLink extends AbstractAbility {
 
+	/**
+	 * File extensions that a common host handler configuration may execute as
+	 * PHP (or another server-side language), not just the literal ".php".
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_EXTENSIONS = [
+		'php', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
+		'phps', 'pht', 'phtml', 'phar',
+		'cgi', 'pl', 'py', 'rb', 'sh', 'bash',
+		'asp', 'aspx', 'ashx', 'asmx', 'cer', 'jsp', 'jspx', 'jsw', 'jsv', 'jhtml',
+		'cfm', 'cfc', 'shtml', 'exe', 'dll', 'so', 'action',
+	];
+
+	/**
+	 * Exact filenames (case-insensitive) that control server execution
+	 * behavior and must never be uploaded, regardless of extension.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_BASENAMES = [
+		'.htaccess', '.htpasswd', '.php.ini', '.user.ini', 'php.ini', 'web.config',
+	];
+
 	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-general';
@@ -142,7 +168,7 @@ class CreateUploadLink extends AbstractAbility {
 				'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
 				'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
 				'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-				'PHP files (*.php) and server-configuration files (.htaccess, php.ini, .user.ini, web.config) cannot be uploaded. This ability is for non-executable files only.',
+				'Server-executable files (*.php and variants, *.cgi, *.pl, *.py, *.sh, *.asp/*.aspx, *.jsp, etc.) and server-configuration files (.htaccess, php.ini, .user.ini, web.config) cannot be uploaded. This ability is for non-executable files only.',
 			]
 		);
 	}
@@ -160,14 +186,17 @@ class CreateUploadLink extends AbstractAbility {
 			$path = ABSPATH . $path;
 		}
 
-		// PHP and server-configuration file uploads are not supported in the free plugin.
-		// Uploading executable files via the MCP API and having them auto-execute via a
-		// sandbox loader constitutes an arbitrary code execution path. The free plugin
-		// intentionally has no such path. AllyWorker Pro provides PHP execution
-		// capabilities for development and staging environments via allyworker/php-execute
-		// and allyworker/file-write (sandbox-restricted).
+		// Server-executable and server-configuration file uploads are not supported in
+		// the free plugin. Uploading executable files via the MCP API and having them
+		// auto-execute via a sandbox loader (or a host's handler configuration for
+		// non-".php" extensions such as ".phtml") constitutes an arbitrary code
+		// execution path. The free plugin intentionally has no such path. AllyWorker
+		// Pro provides PHP execution capabilities for development and staging
+		// environments via allyworker/php-execute and allyworker/file-write
+		// (sandbox-restricted).
 		$extension    = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-		$is_exec_file = 'php' === $extension || in_array( strtolower( basename( $path ) ), [ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ], true );
+		$is_exec_file = in_array( $extension, self::EXECUTABLE_EXTENSIONS, true )
+			|| in_array( strtolower( basename( $path ) ), self::EXECUTABLE_BASENAMES, true );
 		if ( $is_exec_file ) {
 			return new \WP_Error(
 				'php_upload_not_supported',

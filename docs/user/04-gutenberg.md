@@ -129,15 +129,9 @@ Returns the parsed block tree so the agent can inspect the current structure bef
 
 ## Raw HTML blocks
 
-By default, `allyworker/gutenberg-write-content` rejects a `block_spec` that contains only `core/html` (raw HTML) blocks. This prevents agents from bypassing the block system. To allow raw HTML intentionally:
+`allyworker/gutenberg-write-content` rejects any `block_spec` that contains `core/html` or `core/freeform` blocks. These block types accept arbitrary HTML/JS/CSS and are not permitted in the free plugin.
 
-```json
-{
-  "post_id": 123,
-  "block_spec": [...],
-  "allow_raw_html": true
-}
-```
+To insert raw HTML or Classic Editor content, use the dedicated abilities available in **AllyWorker Pro**: `allyworker/gutenberg-write-html-block` and `allyworker/gutenberg-write-freeform-block`.
 
 ---
 

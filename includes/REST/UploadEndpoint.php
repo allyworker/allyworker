@@ -26,6 +26,34 @@ class UploadEndpoint {
 	private const ROUTE           = '/upload';
 
 	/**
+	 * File extensions that a common host handler configuration may execute as
+	 * PHP (or another server-side language), not just the literal ".php".
+	 * Kept in sync with CreateUploadLink::EXECUTABLE_EXTENSIONS.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_EXTENSIONS = [
+		'php', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
+		'phps', 'pht', 'phtml', 'phar',
+		'cgi', 'pl', 'py', 'rb', 'sh', 'bash',
+		'asp', 'aspx', 'ashx', 'asmx', 'cer', 'jsp', 'jspx', 'jsw', 'jsv', 'jhtml',
+		'cfm', 'cfc', 'shtml', 'exe', 'dll', 'so', 'action',
+	];
+
+	/**
+	 * Exact filenames (case-insensitive) that control server execution
+	 * behavior and must never be uploaded, regardless of extension.
+	 * Kept in sync with CreateUploadLink::EXECUTABLE_BASENAMES.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_BASENAMES = [
+		'.htaccess', '.htpasswd', '.php.ini', '.user.ini', 'php.ini', 'web.config',
+	];
+
+	/**
 	 * Wire the rest_api_init hook.
 	 *
 	 * @since 1.0.0
@@ -499,13 +527,13 @@ class UploadEndpoint {
 	 */
 	private static function path_requires_sandbox( string $path ): bool {
 		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-		if ( 'php' === $extension ) {
+		if ( in_array( $extension, self::EXECUTABLE_EXTENSIONS, true ) ) {
 			return true;
 		}
 
 		return in_array(
 			strtolower( basename( $path ) ),
-			[ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ],
+			self::EXECUTABLE_BASENAMES,
 			true
 		);
 	}

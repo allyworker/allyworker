@@ -79,6 +79,8 @@ Get or set a WordPress option.
 | `option_value` | mixed | (set only) The value to store. |
 | `autoload` | boolean (optional) | Whether to autoload. |
 
+`option-get` refuses to read an option whose name looks like it holds a credential (contains `api_key`, `secret`, `password`, `token`, etc.) — this prevents the ability from being used to read API keys or secrets belonging to WordPress core or other plugins.
+
 ---
 
 ### `allyworker/post-query`
@@ -95,12 +97,13 @@ Returns `found_posts` count and a `posts` array.
 
 ### `allyworker/create-admin-access-link`
 
-Generates a one-time admin login link for a specified user.
+Generates a one-time admin login link for the currently authenticated user. It cannot be used to log in as a different administrator.
 
 | Input | Type | Description |
 |---|---|---|
-| `user_id` | integer | ID of the user to log in as. |
-| `redirect_to` | string (optional) | Admin URL to redirect to after login. |
+| `expires_in` | integer (optional) | Seconds before the access token expires (30–600). Default 300. |
+| `session_expires_in` | integer (optional) | WordPress session lifetime in seconds after login (60–3600). Default 1800. |
+| `admin_path` | string (optional) | Admin path to redirect to after login, relative to `wp-admin/`. |
 
 The link expires after one use. Useful when the agent needs a browser session for tasks it cannot perform via the API.
 

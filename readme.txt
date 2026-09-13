@@ -3,7 +3,7 @@ Contributors: theaminuldev
 Tags: ai, mcp, artificial-intelligence, developer-tools, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 Requires PHP: 8.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -198,6 +198,13 @@ Build tool: `@wordpress/scripts` (webpack-based). To regenerate the compiled ass
 The compiled files are `assets/admin/admin.js` and `assets/admin/admin.css`.
 
 == Changelog ==
+
+= 0.7.1 – 2026-08-30 =
+**Security**
+* `create-admin-access-link` now always logs in as the calling user; it can no longer be used to mint an admin browser session for a *different* administrator, which would have bypassed that administrator's own credentials/2FA. `AdminAccessEndpoint::create_token()` no longer accepts a caller-supplied `user_id` at all — it derives the target from the authenticated session, so no future or alternate caller can reintroduce the bypass.
+* `option-get` now refuses to read options whose name looks like it holds a credential (API key, secret, password, or token — e.g. `connectors_ai_*_api_key`), so the ability can't be used to exfiltrate secrets belonging to WordPress core or other plugins.
+* Uploads via `create-upload-link` now block a full set of server-executable extensions (`.phtml`, `.phar`, `.cgi`, `.asp`/`.aspx`, `.jsp`, `.sh`, etc.), not just a literal `.php`, matching common host handler configurations.
+* `discover-abilities` no longer advertises Pro-only capabilities (PHP execution, WP-CLI, file write/edit/delete) in its instructions text unless the corresponding ability is actually registered.
 
 = 0.7.0 – 2026-08-26 =
 **Security**

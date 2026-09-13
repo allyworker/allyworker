@@ -102,7 +102,14 @@ class FileDisable extends AbstractAbility {
 		}
 
 		// Must be inside sandbox directory.
-		$sandbox = rtrim( (string) realpath( ALLY_WORKER_SANDBOX_DIR ), '/\\' );
+		$sandbox_real = realpath( ALLY_WORKER_SANDBOX_DIR );
+		if ( false === $sandbox_real ) {
+			return new \WP_Error(
+				'allyworker_sandbox_missing',
+				__( 'The sandbox directory does not exist. Re-activate AllyWorker to create it.', 'allyworker' )
+			);
+		}
+		$sandbox = rtrim( $sandbox_real, '/\\' );
 		if ( ! str_starts_with( $resolved, $sandbox . DIRECTORY_SEPARATOR ) && $resolved !== $sandbox ) {
 			return new \WP_Error(
 				'allyworker_path_outside_sandbox',

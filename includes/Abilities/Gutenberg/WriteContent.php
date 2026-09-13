@@ -70,11 +70,6 @@ class WriteContent extends AbstractAbility {
 					'description' => 'Longer note for the user about what this change does.',
 					'default'     => '',
 				],
-				'allow_raw_html' => [
-					'type'        => 'boolean',
-					'description' => 'Set true to allow block_spec whose leaf blocks are all raw HTML.',
-					'default'     => false,
-				],
 			],
 			'required'   => [ 'post_id', 'block_spec' ],
 		];
@@ -141,11 +136,10 @@ class WriteContent extends AbstractAbility {
 			return $blocks;
 		}
 
-		$allow_raw_html = isset( $input['allow_raw_html'] ) && true === $input['allow_raw_html'];
-		if ( ! $allow_raw_html && GutenbergStorage::blocks_are_raw_html_only( $blocks ) ) {
+		if ( GutenbergStorage::blocks_contain_raw_html( $blocks ) ) {
 			return new \WP_Error(
-				'gutenberg_raw_html_only',
-				'block_spec contains only raw HTML blocks. Use structured Gutenberg blocks instead, or set allow_raw_html:true.',
+				'gutenberg_raw_html_blocked',
+				'block_spec contains core/html or core/freeform blocks. Use structured Gutenberg blocks only.',
 				[ 'status' => 400 ]
 			);
 		}
