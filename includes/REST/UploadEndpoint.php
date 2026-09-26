@@ -26,6 +26,54 @@ class UploadEndpoint {
 	private const ROUTE           = '/upload';
 
 	/**
+	 * File extensions that a common host handler configuration may execute as
+	 * PHP (or another server-side language), not just the literal ".php".
+	 * Kept in sync with CreateUploadLink::EXECUTABLE_EXTENSIONS.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_EXTENSIONS = [
+		'php', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
+		'phps', 'pht', 'phtml', 'phar',
+		'cgi', 'pl', 'py', 'rb', 'sh', 'bash',
+		'asp', 'aspx', 'ashx', 'asmx', 'cer', 'jsp', 'jspx', 'jsw', 'jsv', 'jhtml',
+		'cfm', 'cfc', 'shtml', 'exe', 'dll', 'so', 'action',
+	];
+
+	/**
+	 * Exact filenames (case-insensitive) that control server execution
+	 * behavior and must never be uploaded, regardless of extension.
+	 * Kept in sync with CreateUploadLink::EXECUTABLE_BASENAMES.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const EXECUTABLE_BASENAMES = [
+		'.htaccess', '.htpasswd', '.php.ini', '.user.ini', 'php.ini', 'web.config',
+	];
+
+	/**
+	 * Browser-executable script and stylesheet extensions blocked at the transport
+	 * layer. The free plugin must not allow uploading JS or CSS to paths under
+	 * ABSPATH (including active theme/plugin assets), as this constitutes arbitrary
+	 * browser-script insertion prohibited by WordPress.org plugin guidelines.
+	 *
+	 * This list is intentionally enforced here — at the endpoint level — in
+	 * addition to CreateUploadLink::BROWSER_SCRIPT_EXTENSIONS, so that stale
+	 * signed tokens issued before the block was introduced cannot bypass the guard.
+	 *
+	 * JS/CSS upload support is available in AllyWorker Pro via the
+	 * allyworker/script-upload-link ability (allyworker-pro/v1/script-upload).
+	 *
+	 * Kept in sync with CreateUploadLink::BROWSER_SCRIPT_EXTENSIONS.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const BROWSER_SCRIPT_EXTENSIONS = [ 'js', 'mjs', 'cjs', 'css', 'scss', 'sass', 'less' ];
+
+	/**
 	 * Wire the rest_api_init hook.
 	 *
 	 * @since 1.0.0
@@ -210,6 +258,17 @@ class UploadEndpoint {
 		$sandbox_error = self::check_php_execution_sandbox( $resolved );
 		if ( is_wp_error( $sandbox_error ) ) {
 			return $sandbox_error;
+		}
+
+		// Browser-script and stylesheet files (JS, CSS, SCSS, etc.) are blocked at
+		// the transport layer. Uploading these to ABSPATH constitutes arbitrary
+		// browser-script injection, which is prohibited for free WordPress.org plugins.
+		// This check mirrors CreateUploadLink::BROWSER_SCRIPT_EXTENSIONS and is
+		// enforced here so that stale tokens cannot bypass the ability-level guard.
+		// Pro-signed tokens use the separate allyworker-pro/v1/script-upload route.
+		$browser_script_error = self::check_browser_script( $resolved );
+		if ( is_wp_error( $browser_script_error ) ) {
+			return $browser_script_error;
 		}
 
 		$parent_dir          = dirname( $resolved );
@@ -407,7 +466,11 @@ class UploadEndpoint {
 				);
 			}
 
-			if ( false === fwrite( $target, $chunk ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+			$written = fwrite( $target, $chunk ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+			if ( false === $written || $written !== strlen( $chunk ) ) {
+				// fwrite() may return an integer < strlen($chunk) on a partial write
+				// (e.g. disk-full condition) without returning false. Treat any
+				// partial write as a failure to avoid silently truncated uploads.
 				return new \WP_Error( 'upload_write_failed', 'Could not write upload stream.' );
 			}
 		}
@@ -429,13 +492,26 @@ class UploadEndpoint {
 			$path = ABSPATH . $path;
 		}
 
-		$normalized_path = rtrim( str_replace( '\\', '/', $path ), '/' );
-		$allowed_bases   = [
+		// Canonicalize by resolving '..' and '.' components BEFORE the prefix check.
+		// A raw str_starts_with on a path like /var/www/html/../../etc/passwd would
+		// pass the prefix check even though the resolved path leaves ABSPATH.
+		$slash_path = str_replace( '\\', '/', $path );
+		$parts      = [];
+		foreach ( explode( '/', $slash_path ) as $part ) {
+			if ( '..' === $part ) {
+				array_pop( $parts );
+			} elseif ( '.' !== $part && '' !== $part ) {
+				$parts[] = $part;
+			}
+		}
+		$normalized_path = rtrim( ( str_starts_with( $slash_path, '/' ) ? '/' : '' ) . implode( '/', $parts ), '/' );
+
+		$allowed_bases = [
 			rtrim( str_replace( '\\', '/', ABSPATH ), '/' ),
 			rtrim( str_replace( '\\', '/', sys_get_temp_dir() ), '/' ),
 		];
 
-		// String-based check: path must start with an allowed base.
+		// String-based check against canonicalized path.
 		$passes_string_check = false;
 		foreach ( $allowed_bases as $base ) {
 			if ( str_starts_with( $normalized_path, $base . '/' ) || $normalized_path === $base ) {
@@ -459,7 +535,7 @@ class UploadEndpoint {
 		if ( is_dir( $parent_dir ) ) {
 			$real_parent = realpath( $parent_dir );
 			if ( false !== $real_parent ) {
-				$real_normalized = rtrim( str_replace( '\\', '/', $real_parent ), '/' );
+				$real_normalized   = rtrim( str_replace( '\\', '/', $real_parent ), '/' );
 				$passes_real_check = false;
 				foreach ( $allowed_bases as $base ) {
 					if ( str_starts_with( $real_normalized, $base . '/' ) || $real_normalized === $base ) {
@@ -486,13 +562,13 @@ class UploadEndpoint {
 	 */
 	private static function path_requires_sandbox( string $path ): bool {
 		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-		if ( 'php' === $extension ) {
+		if ( in_array( $extension, self::EXECUTABLE_EXTENSIONS, true ) ) {
 			return true;
 		}
 
 		return in_array(
 			strtolower( basename( $path ) ),
-			[ '.htaccess', '.php.ini', '.user.ini', 'php.ini', 'web.config' ],
+			self::EXECUTABLE_BASENAMES,
 			true
 		);
 	}
@@ -517,6 +593,33 @@ class UploadEndpoint {
 			'php_upload_not_supported',
 			// phpcs:ignore Generic.Files.LineLength -- long error message
 			'Uploading PHP and server-configuration files is not supported. Use AllyWorker Pro for development and staging environments.'
+		);
+	}
+
+	/**
+	 * Block browser-script and stylesheet file uploads at the transport layer.
+	 *
+	 * Uploading JS or CSS files to any path under ABSPATH (including active theme
+	 * and plugin directories) constitutes arbitrary browser-script insertion, which
+	 * is prohibited for free WordPress.org plugins. This mirrors the ability-level
+	 * guard in CreateUploadLink so that stale signed tokens cannot bypass it.
+	 *
+	 * JS/CSS upload support is available in AllyWorker Pro via
+	 * allyworker/script-upload-link (endpoint: allyworker-pro/v1/script-upload).
+	 *
+	 * @since 1.0.0
+	 * @return true|\WP_Error
+	 */
+	private static function check_browser_script( string $path ): bool|\WP_Error {
+		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		if ( ! in_array( $extension, self::BROWSER_SCRIPT_EXTENSIONS, true ) ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'browser_script_upload_not_supported',
+			// phpcs:ignore Generic.Files.LineLength -- long error message
+			'Uploading JavaScript and CSS files is not supported in AllyWorker free. Use AllyWorker Pro (allyworker/script-upload-link) for development and staging environments.'
 		);
 	}
 

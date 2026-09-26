@@ -64,16 +64,22 @@ class AdminAccessEndpoint {
 	/**
 	 * Create a one-time admin access token and binding nonce.
 	 *
+	 * Always mints the token for the currently authenticated user — never for
+	 * an arbitrary target — so this cannot be used for administrator-to-
+	 * administrator session impersonation, even by a future or alternate
+	 * caller. The current user's own credentials (e.g. an Application
+	 * Password) are what authorized this call in the first place.
+	 *
 	 * @since 1.0.0
 	 * @return array{token: string, nonce: string, expires_at: int}|\WP_Error
 	 */
 	public static function create_token(
-		int $user_id,
 		int $expires_in,
 		int $session_expires_in,
 		string $admin_path
 	): array|\WP_Error {
-		$user = get_user_by( 'id', $user_id );
+		$user_id = get_current_user_id();
+		$user    = get_user_by( 'id', $user_id );
 		if ( ! $user instanceof \WP_User || ! user_can( $user, 'manage_options' ) ) {
 			return new \WP_Error( 'invalid_admin_access_user', 'Admin access links can only be created for administrators.' );
 		}

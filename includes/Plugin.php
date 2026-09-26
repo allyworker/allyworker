@@ -208,12 +208,6 @@ final class Plugin {
 			wp_mkdir_p( ALLY_WORKER_SANDBOX_DIR );
 		}
 
-		$htaccess = ALLY_WORKER_SANDBOX_DIR . '.htaccess';
-		if ( ! file_exists( $htaccess ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			file_put_contents( $htaccess, "Deny from all\n" );
-		}
-
 		$index = ALLY_WORKER_SANDBOX_DIR . 'index.php';
 		if ( ! file_exists( $index ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents

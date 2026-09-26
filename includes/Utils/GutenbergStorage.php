@@ -892,23 +892,22 @@ class GutenbergStorage {
 	}
 
 	/**
-	 * Return true when every leaf block in the tree is a raw-HTML block.
+	 * Return true when the block tree contains ANY raw-HTML block (core/html or core/freeform).
+	 *
+	 * Used to reject arbitrary HTML/JS/CSS injection in the free plugin's Gutenberg abilities.
+	 * Raw HTML block support is available in AllyWorker Pro via dedicated abilities.
 	 *
 	 * @since 1.0.0
 	 * @param list<array<string, mixed>> $blocks Normalized block list.
 	 * @return bool
 	 */
-	public static function blocks_are_raw_html_only( array $blocks ): bool {
-		$leaves = self::leaf_block_names( $blocks );
-		if ( [] === $leaves ) {
-			return false;
-		}
-		foreach ( $leaves as $name ) {
-			if ( 'core/html' !== $name && 'core/freeform' !== $name ) {
-				return false;
+	public static function blocks_contain_raw_html( array $blocks ): bool {
+		foreach ( self::leaf_block_names( $blocks ) as $name ) {
+			if ( 'core/html' === $name || 'core/freeform' === $name ) {
+				return true;
 			}
 		}
-		return true;
+		return false;
 	}
 
 	/**

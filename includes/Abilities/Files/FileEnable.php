@@ -102,7 +102,14 @@ class FileEnable extends AbstractAbility {
 			return new \WP_Error( 'allyworker_invalid_input', __( 'path must be a non-empty string.', 'allyworker' ) );
 		}
 
-		$sandbox = rtrim( (string) realpath( ALLY_WORKER_SANDBOX_DIR ), '/\\' );
+		$sandbox_real = realpath( ALLY_WORKER_SANDBOX_DIR );
+		if ( false === $sandbox_real ) {
+			return new \WP_Error(
+				'allyworker_sandbox_missing',
+				__( 'The sandbox directory does not exist. Re-activate AllyWorker to create it.', 'allyworker' )
+			);
+		}
+		$sandbox = rtrim( $sandbox_real, '/\\' );
 
 		// Normalise: look for the .disabled version.
 		$disabled_path = str_ends_with( $path, '.disabled' ) ? $path : $path . '.disabled';

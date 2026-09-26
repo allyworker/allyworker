@@ -32,5 +32,10 @@ GEMINI.md
 tests/Integration/.gitkeep
 
 # Misc dev files
+README.md
 RND.md
+RENAME.md
 docs/RND.md
+
+# Static analysis stubs (never loaded by WordPress, only used by Mago/PHPStan)
+stubs/

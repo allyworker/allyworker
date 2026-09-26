@@ -95,7 +95,7 @@ class DiscoverAbilities extends AbstractAbility {
 			return new \WP_Error( 'allyworker_not_authenticated', 'Authentication required.', [ 'status' => 401 ] );
 		}
 		/** @var string $cap */
-		$cap = apply_filters( 'allyworker_discover_abilities_capability', 'read' );
+		$cap = apply_filters( 'allyworker_discover_abilities_capability', 'manage_options' );
 		if ( ! current_user_can( $cap ) ) {
 			return new \WP_Error( 'allyworker_insufficient_capability', 'Insufficient capability.', [ 'status' => 403 ] );
 		}
@@ -211,20 +211,40 @@ class DiscoverAbilities extends AbstractAbility {
 			}
 		}
 
-		// Abilities & tools overview.
-		$lines = array_merge(
-			$lines,
-			[
-				'### Abilities',
-				'',
-				'- Execute arbitrary PHP with `allyworker/php-execute` — full WordPress environment available (`$wpdb`, all functions, all plugins).',
-				'- Run WP-CLI commands with `allyworker/wpcli-run`.',
-				'- Read, write, edit, delete, and list files with the `allyworker/file-*` abilities.',
-				'- Persist PHP code across requests by writing files to the sandbox directory and using `allyworker/file-disable` / `allyworker/file-enable` to control loading.',
-				'- Manage skill playbooks with `allyworker/skill-*` abilities.',
-				'',
-			]
-		);
+		/**
+		 * Abilities and tools overview.
+		 *
+		 * Abilities that are not permitted in the WordPress.org-distributed version
+		 * are provided through AllyWorker Pro. These abilities are included in the
+		 * overview only when they are actually registered, which requires AllyWorker
+		 * Pro to be installed and active.
+		 *
+		 * This ensures that the WordPress.org version only exposes and describes
+		 * capabilities permitted under the WordPress.org Plugin Directory guidelines.
+		 *
+		 * @see https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/
+		 * @see https://developer.wordpress.org/plugins/wordpress-org/using-the-mcp-server/
+		 */
+		$registered  = function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : [];
+		$has_ability = static fn( string $name ): bool => isset( $registered[ $name ] );
+
+		$ability_lines = [ '### Abilities', '' ];
+		if ( $has_ability( 'allyworker/php-execute' ) ) {
+			$ability_lines[] = '- Execute arbitrary PHP with `allyworker/php-execute` — full WordPress environment available (`$wpdb`, all functions, all plugins).';
+		}
+		if ( $has_ability( 'allyworker/wpcli-run' ) ) {
+			$ability_lines[] = '- Run WP-CLI commands with `allyworker/wpcli-run`.';
+		}
+		if ( $has_ability( 'allyworker/file-write' ) ) {
+			$ability_lines[] = '- Read, write, edit, delete, and list files with the `allyworker/file-*` abilities.';
+			$ability_lines[] = '- Persist PHP code across requests by writing files to the sandbox directory and using `allyworker/file-disable` / `allyworker/file-enable` to control loading.';
+		} else {
+			$ability_lines[] = '- Read and list files with `allyworker/file-read` and `allyworker/file-list`. Writing, editing, and deleting files requires AllyWorker Pro.';
+		}
+		$ability_lines[] = '- Manage skill playbooks with `allyworker/skill-*` abilities.';
+		$ability_lines[] = '';
+
+		$lines = array_merge( $lines, $ability_lines );
 
 		// WordPress-native development guidelines.
 		$lines = array_merge(

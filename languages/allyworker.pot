@@ -1,0 +1,1536 @@
+# Copyright (C) 2026 AllyWorker Team
+# This file is distributed under the GPL-3.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: AllyWorker 0.7.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/allyworker\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-26T08:19:16+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: allyworker\n"
+
+#. Plugin Name of the plugin
+#: allyworker.php:5
+#: includes/Admin/AbilitiesSettingsPage.php:119
+#: includes/Admin/AdminMenu.php:85
+#: includes/Admin/AdminMenu.php:86
+#: includes/Tools/Mcp.php:118
+msgid "AllyWorker"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: allyworker.php:7
+#: allyworker.php:19
+msgid "https://allyworker.com"
+msgstr ""
+
+#. Description of the plugin
+#: allyworker.php:9
+msgid "The AI operating system for WordPress developers. Full WordPress control for AI agents — via MCP."
+msgstr ""
+
+#. Author of the plugin
+#: allyworker.php:17
+msgid "AllyWorker Team"
+msgstr ""
+
+#: allyworker.php:48
+msgid "AllyWorker: vendor/ directory not found. Run \"composer install\" in the plugin directory."
+msgstr ""
+
+#: includes/Abilities/Core/DiscoverAbilities.php:33
+msgid "Discover Abilities"
+msgstr ""
+
+#: includes/Abilities/Core/DiscoverAbilities.php:38
+msgid "Discover all available WordPress abilities. Returns the full ability list plus AllyWorker environment instructions and skill catalog. Call this at the start of every session."
+msgstr ""
+
+#: includes/Abilities/Files/CreateUploadLink.php:35
+msgid "Create Upload Link"
+msgstr ""
+
+#: includes/Abilities/Files/CreateUploadLink.php:40
+msgid "Creates a temporary upload endpoint and header-only bearer token that external tools (e.g. curl) can use to upload one file into the WordPress filesystem. Accepts raw PUT/POST bodies and multipart/form-data with a field named \"file\"."
+msgstr ""
+
+#: includes/Abilities/Files/CreateUploadLink.php:153
+#: includes/Abilities/Files/FileDisable.php:95
+#: includes/Abilities/Files/FileEnable.php:102
+#: includes/Abilities/Files/FileList.php:133
+#: includes/Abilities/Files/FileRead.php:122
+msgid "path must be a non-empty string."
+msgstr ""
+
+#: includes/Abilities/Files/CreateUploadLink.php:175
+msgid "Uploading PHP and server-configuration files is not supported in AllyWorker free. Use AllyWorker Pro for development and staging environments."
+msgstr ""
+
+#: includes/Abilities/Files/FileDisable.php:34
+msgid "Disable Sandbox File"
+msgstr ""
+
+#: includes/Abilities/Files/FileDisable.php:39
+msgid "Disables a PHP file in the AllyWorker sandbox (wp-content/wp-allyworker-sandbox/) by appending \".disabled\" to its filename. The file is preserved on disk but no longer loaded. Idempotent: disabling an already-disabled file returns disabled=false."
+msgstr ""
+
+#. translators: %s: file path
+#. translators: %s: File path.
+#: includes/Abilities/Files/FileDisable.php:101
+#: includes/Abilities/Files/FileEnable.php:122
+#: includes/Runner/FileManager.php:76
+#: includes/Runner/FileManager.php:263
+#, php-format
+msgid "File not found: %s"
+msgstr ""
+
+#: includes/Abilities/Files/FileDisable.php:109
+#: includes/Abilities/Files/FileEnable.php:129
+msgid "Path must be inside the AllyWorker sandbox directory."
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Abilities/Files/FileDisable.php:115
+#: includes/Abilities/Files/FileEnable.php:135
+#, php-format
+msgid "Not a file: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Abilities/Files/FileDisable.php:133
+#, php-format
+msgid "A disabled version already exists: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Abilities/Files/FileDisable.php:140
+#: includes/Abilities/Files/FileEnable.php:152
+#, php-format
+msgid "Failed to rename: %s"
+msgstr ""
+
+#: includes/Abilities/Files/FileEnable.php:34
+msgid "Enable Sandbox File"
+msgstr ""
+
+#: includes/Abilities/Files/FileEnable.php:39
+msgid "Re-enables a previously disabled sandbox file by removing the \".disabled\" suffix. Accepts either the original filename or the .disabled filename. Only operates inside wp-content/wp-allyworker-sandbox/. Idempotent: enabling an already-enabled file returns enabled=false."
+msgstr ""
+
+#: includes/Abilities/Files/FileEnable.php:96
+msgid "File modifications are disabled on this site (DISALLOW_FILE_MODS is true). Enable sandbox files from the WordPress admin instead."
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Abilities/Files/FileEnable.php:145
+#, php-format
+msgid "An enabled version already exists: %s"
+msgstr ""
+
+#: includes/Abilities/Files/FileList.php:35
+msgid "List Directory"
+msgstr ""
+
+#: includes/Abilities/Files/FileList.php:40
+msgid "List the contents of a directory. Supports glob patterns, depth control, and hidden-file filtering."
+msgstr ""
+
+#: includes/Abilities/Files/FileRead.php:35
+msgid "Read File"
+msgstr ""
+
+#: includes/Abilities/Files/FileRead.php:40
+msgid "Read the contents of a file from the WordPress filesystem. Returns base64-encoded content for binary files."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/AddPaddingChange.php:37
+msgid "Add Gutenberg Pending Change"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/AddPaddingChange.php:42
+msgid "Adds one Gutenberg block change to a pending batch. If batch_id is omitted a new draft batch is created automatically. The operation is queued — changes are not live until the batch is finalized through the Block Editor Queue."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/AddPaddingChange.php:142
+msgid "target_id (or post_id) must be a positive integer."
+msgstr ""
+
+#. translators: %d: post ID
+#: includes/Abilities/Gutenberg/AddPaddingChange.php:149
+#, php-format
+msgid "Target post %d was not found."
+msgstr ""
+
+#. translators: %d: batch ID
+#. translators: %d batch ID
+#: includes/Abilities/Gutenberg/AddPaddingChange.php:195
+#: includes/Abilities/Gutenberg/EnableFinalization.php:96
+#: includes/Abilities/Gutenberg/GetFinalizationUrl.php:108
+#: includes/Abilities/Gutenberg/GetPadding.php:97
+#, php-format
+msgid "Gutenberg batch %d was not found."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/CreatePadding.php:37
+msgid "Create Gutenberg Pending Batch"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/CreatePadding.php:42
+msgid "Creates an empty draft Gutenberg batch. Add changes with allyworker/gutenberg-add-pending-change, then enable finalization with allyworker/gutenberg-enable-batch-finalization."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/DeletePadding.php:37
+msgid "Delete Gutenberg Pending Batch"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/DeletePadding.php:42
+msgid "Cancels an entire Gutenberg pending batch and all its non-finalized items. Does not modify any target post_content."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/DeletePaddingChange.php:37
+msgid "Delete Gutenberg Pending Change"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/DeletePaddingChange.php:42
+msgid "Cancels one Gutenberg pending item without touching target post_content. Use for per-item recovery when you need to remove one change from a batch."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/EnableFinalization.php:37
+msgid "Enable Gutenberg Batch Finalization"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/EnableFinalization.php:42
+msgid "Transitions a draft Gutenberg batch to ready so the Block Editor Queue can begin finalization. The browser-side JS runtime picks it up automatically when the queue page is open."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetContent.php:38
+msgid "Get Gutenberg Content"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetContent.php:43
+msgid "Reads the live saved Gutenberg post_content for a target post and returns a compact parsed block tree. Use before queuing or writing block changes."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetContent.php:109
+#: includes/Abilities/Gutenberg/WriteContent.php:127
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:166
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:222
+msgid "post_id must be a positive integer."
+msgstr ""
+
+#. translators: %d post ID
+#: includes/Abilities/Gutenberg/GetContent.php:117
+#: includes/Abilities/Gutenberg/WriteContent.php:135
+#, php-format
+msgid "Post %d was not found."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetFinalizationUrl.php:35
+msgid "Get Gutenberg Finalization URL"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetFinalizationUrl.php:40
+msgid "Returns the Block Editor Queue URL and current batch shape for a pending Gutenberg batch. The user opens the queue page and the browser JS finalizer processes the queued block changes automatically."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetFinalizationUrl.php:100
+msgid "batch_id must be a positive integer."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetFinalizerRuntime.php:37
+msgid "Get Block Editor Queue Runtime"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetFinalizerRuntime.php:42
+msgid "Reports whether the AllyWorker Block Editor Queue admin page is open and heartbeating, including token-gated SSE and poll URLs that agents can watch with curl. Call at the start of Gutenberg work: if the runtime is offline, ask the user to open the queue dashboard and keep it open while static/native Gutenberg changes are queued and finalized."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetPadding.php:37
+msgid "Get Gutenberg Pending Batch"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/GetPadding.php:42
+msgid "Returns compact status, item summaries, validation errors, Block Editor Queue runtime status, and curl SSE/poll URLs for one pending batch."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/ListPadding.php:37
+msgid "List Gutenberg Pending Batches"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/ListPadding.php:42
+msgid "Lists compact queue state grouped by Gutenberg batch for agent recovery, plus the current Block Editor Queue runtime status and curl SSE/poll URLs. Full block specs are not returned."
+msgstr ""
+
+#: includes/Abilities/Gutenberg/WriteContent.php:38
+msgid "Write Gutenberg Content"
+msgstr ""
+
+#: includes/Abilities/Gutenberg/WriteContent.php:43
+msgid "Convenience: creates a batch, adds one block change, and enables finalization in one step. For multiple targets in a single batch use the individual allyworker/gutenberg-create-pending-batch → allyworker/gutenberg-add-pending-change → allyworker/gutenberg-enable-batch-finalization flow."
+msgstr ""
+
+#. translators: %1$s post type, %2$d post ID
+#: includes/Abilities/Gutenberg/WriteContent.php:159
+#, php-format
+msgid "Gutenberg change for %1$s #%2$d"
+msgstr ""
+
+#: includes/Abilities/Site/CreateAdminAccessLink.php:34
+msgid "Create Admin Access Link"
+msgstr ""
+
+#: includes/Abilities/Site/CreateAdminAccessLink.php:39
+msgid "Creates a temporary one-time admin session exchange for browser automation tools (e.g. Claude in Chrome). The tool POSTs the token and nonce to the exchange URL, receives a short-lived login URL, opens it in the browser, and is redirected into wp-admin without needing credentials."
+msgstr ""
+
+#: includes/Abilities/Site/OptionGet.php:33
+msgid "Get Option"
+msgstr ""
+
+#: includes/Abilities/Site/OptionGet.php:38
+msgid "Get a WordPress option value by name. Returns the value as JSON."
+msgstr ""
+
+#: includes/Abilities/Site/OptionGet.php:80
+#: includes/Abilities/Site/OptionSet.php:84
+msgid "option_name must be a non-empty string."
+msgstr ""
+
+#: includes/Abilities/Site/OptionSet.php:33
+msgid "Set Option"
+msgstr ""
+
+#: includes/Abilities/Site/OptionSet.php:38
+msgid "Set a WordPress option value. The value is stored as a string."
+msgstr ""
+
+#: includes/Abilities/Site/OptionSet.php:87
+msgid "option_value must be a string."
+msgstr ""
+
+#: includes/Abilities/Site/PostQuery.php:33
+msgid "Query Posts"
+msgstr ""
+
+#: includes/Abilities/Site/PostQuery.php:38
+msgid "Query posts using WP_Query. Pass a query_args object following the WP_Query parameter reference. Returns found_posts count and an array of post summaries."
+msgstr ""
+
+#: includes/Abilities/Site/PostQuery.php:78
+msgid "query_args must be an object."
+msgstr ""
+
+#: includes/Abilities/Site/SiteInfo.php:33
+msgid "Site Info"
+msgstr ""
+
+#: includes/Abilities/Site/SiteInfo.php:38
+msgid "Return a full snapshot of this WordPress installation: WP version, PHP version, active theme, active plugins, site URLs, database table prefix, and key constants."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillCreate.php:37
+#: includes/Admin/SkillsPage.php:579
+msgid "Create Skill"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillCreate.php:42
+msgid "Create a new AllyWorker skill. The description is the trigger — write it so the agent knows when to fire this skill automatically."
+msgstr ""
+
+#. translators: %s argument name
+#: includes/Abilities/Skills/SkillCreate.php:125
+#, php-format
+msgid "%s must be a non-empty string."
+msgstr ""
+
+#. translators: 1: slug 2: source label
+#: includes/Abilities/Skills/SkillCreate.php:143
+#, php-format
+msgid "Skill \"%1$s\" belongs to the \"%2$s\" source and cannot be modified here."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillDelete.php:35
+msgid "Delete Skill"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillDelete.php:40
+msgid "Permanently delete a skill by name. Idempotent — returns success when the skill does not exist."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillDelete.php:87
+#: includes/Abilities/Skills/SkillRead.php:95
+#: includes/Abilities/Skills/SkillUpdate.php:92
+msgid "name must be a non-empty string."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillList.php:35
+msgid "List Skills"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillList.php:40
+msgid "List all available AllyWorker skills with their names, descriptions, and enabled flags. Load this at session start to discover standing instructions for this site."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillListRevisions.php:35
+msgid "List Skill Revisions"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillListRevisions.php:40
+msgid "Return up to 10 saved revisions for a skill, newest first. Each revision includes the body, description, and flags captured before the previous save."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillRead.php:35
+msgid "Read Skill"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillRead.php:40
+msgid "Read the full body of a skill by name. Searches all registered skill sources (user DB and external plugins)."
+msgstr ""
+
+#. translators: %s skill name
+#: includes/Abilities/Skills/SkillRead.php:103
+#: includes/Skills/Repository.php:181
+#: includes/Skills/Repository.php:334
+#, php-format
+msgid "Skill \"%s\" not found."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillRestoreRevision.php:35
+msgid "Restore Skill Revision"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillRestoreRevision.php:40
+msgid "Restore a skill to a previously saved revision. The current state is automatically snapshotted first, so the restore is itself reversible."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillRestoreRevision.php:86
+msgid "revision_id must be a positive integer."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillUpdate.php:35
+#: includes/Admin/SkillsPage.php:579
+msgid "Update Skill"
+msgstr ""
+
+#: includes/Abilities/Skills/SkillUpdate.php:40
+msgid "Update an existing skill by name. Pass only the fields you want to change."
+msgstr ""
+
+#: includes/Abilities/Skills/SkillUpdate.php:108
+msgid "No fields to update were provided."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/FlushCache.php:32
+msgid "Astra: Flush Cache"
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/FlushCache.php:37
+msgid "Clear Astra's dynamic CSS cache (transients, option-based cache, and file cache) so that any changes made to astra-settings or page meta take effect immediately. Always call this after updating Astra settings if flush_cache was set to false."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/FlushCache.php:90
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:138
+#: includes/Abilities/Themes/Astra/GetSettings.php:103
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:167
+#: includes/Abilities/Themes/Astra/UpdateSettings.php:120
+msgid "The Astra theme is not currently active."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:58
+msgid "Astra: Get Page Settings"
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:63
+msgid "Read Astra per-page/post meta settings for a specific post ID or post title. These settings override the global astra-settings for that page only. Returns an object with all Astra meta keys and their current values."
+msgstr ""
+
+#. translators: %d: post ID
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:172
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:228
+#, php-format
+msgid "Post %d not found."
+msgstr ""
+
+#. translators: %s: post title
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:193
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:249
+#, php-format
+msgid "No post found with title \"%s\"."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/GetPageSettings.php:199
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:255
+msgid "Provide either post_id or post_title."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/GetSettings.php:33
+msgid "Astra: Get Settings"
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/GetSettings.php:38
+msgid "Read the Astra theme global customizer settings from the astra-settings option. Pass a \"keys\" array to retrieve specific settings; omit to get everything. Returns a JSON object. Use allyworker/astra-update-settings to change values."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:56
+msgid "Astra: Set Page Settings"
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:61
+msgid "Write Astra per-page/post meta settings for a specific post ID or post title. These settings override the global astra-settings for that page only. Pass an empty string \"\" as a value to delete that meta key and revert to the global default."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/SetPageSettings.php:176
+#: includes/Abilities/Themes/Astra/UpdateSettings.php:124
+msgid "settings must be an object."
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/UpdateSettings.php:33
+msgid "Astra: Update Settings"
+msgstr ""
+
+#: includes/Abilities/Themes/Astra/UpdateSettings.php:38
+msgid "Merge one or more Astra customizer settings into the astra-settings option. Only the keys you supply are changed; everything else is preserved. Pass flush_cache: true (default) to regenerate the dynamic CSS immediately."
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:29
+#: includes/Admin/AdminMenu.php:197
+#: includes/Admin/BlockEditorPage.php:34
+#: includes/Admin/ConfigurationPage.php:48
+#: includes/Admin/ConfigurationPage.php:619
+#: includes/Admin/ConfigurationPage.php:665
+#: includes/Admin/SandboxPage.php:34
+#: includes/Admin/SkillsPage.php:34
+msgid "Insufficient permissions."
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:36
+#: includes/Admin/AdminMenu.php:107
+msgid "Abilities Settings"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:41
+msgid "Enable or disable the abilities available to AI agents on this site. Every ability registered through the WordPress Abilities API appears here, including abilities added by third-party plugins."
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:89
+msgid "The WordPress Abilities API is not available. Ensure the wordpress/mcp-adapter is installed."
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:102
+msgid "No abilities registered yet. Abilities appear here once the plugin is fully loaded."
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:118
+msgid "General"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:120
+#: includes/Tools/Mcp.php:126
+msgid "AllyWorker Skills"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:121
+#: includes/Tools/Mcp.php:134
+msgid "AllyWorker Gutenberg"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:122
+#: includes/Tools/Mcp.php:150
+msgid "AllyWorker Site"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:123
+msgid "Plugins"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:124
+msgid "Themes"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:191
+#: includes/Admin/AdminMenu.php:260
+msgid "Enabled"
+msgstr ""
+
+#: includes/Admin/AbilitiesSettingsPage.php:192
+#: includes/Admin/AdminMenu.php:261
+#: includes/Admin/SandboxPage.php:269
+msgid "Disabled"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:97
+msgid "Configuration — AllyWorker"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:98
+msgid "Configuration"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:106
+msgid "Abilities Settings — AllyWorker"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:115
+msgid "Skills — AllyWorker"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:116
+#: includes/Admin/SkillsPage.php:403
+msgid "Skills"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:124
+msgid "Sandbox — AllyWorker"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:125
+#: includes/Admin/SandboxPage.php:43
+msgid "Sandbox"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:133
+msgid "Block Editor — AllyWorker"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:134
+#: includes/Admin/BlockEditorPage.php:42
+msgid "Block Editor"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:169
+msgid "AllyWorker ON"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:171
+msgid "AI Abilities are active — click to configure"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:180
+msgid "Turn off AI Abilities"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:256
+msgid "Saved."
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:257
+msgid "Deleted."
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:258
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:259
+msgid "Are you sure?"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:262
+#: includes/Admin/SandboxPage.php:290
+msgid "Enable"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:263
+#: includes/Admin/SandboxPage.php:290
+msgid "Disable"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:264
+#: includes/Admin/SkillsPage.php:668
+msgid "Edit"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:265
+#: includes/Admin/SandboxPage.php:299
+#: includes/Admin/SkillsPage.php:676
+msgid "Delete"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:266
+#: includes/Admin/BlockEditorPage.php:255
+msgid "Cancel"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:267
+msgid "Save"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:47
+msgid "AI agents queue Gutenberg block changes here instead of writing directly to post_content. The browser-side JS finalizer processes each batch automatically — keep this page open in a background tab while an active session is running. You can also open the finalization link for any batch to trigger it manually."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:56
+msgid "No pending batches. When an AI agent queues Gutenberg changes, they will appear here."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:63
+msgid "Batch"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:64
+msgid "Items"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:65
+msgid "Status"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:66
+#: includes/Admin/ConfigurationPage.php:301
+msgid "Created"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:67
+msgid "Actions"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:80
+msgid "How it works"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:82
+msgid "The AI agent calls allyworker/gutenberg-write-content — changes are queued here, not written directly to the post."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:84
+msgid "The JS finalizer on this page auto-processes ready batches via a hidden iframe. Keep this tab open in the background during active sessions."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:87
+msgid "Alternatively, the agent calls allyworker/gutenberg-get-finalization-url and gives you a direct link to trigger finalization manually."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:88
+msgid "Once finalized the batch is removed from the active queue."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:129
+msgid "Batch cancelled."
+msgstr ""
+
+#. translators: %d: number of batches cancelled
+#: includes/Admin/BlockEditorPage.php:149
+#, php-format
+msgid "%d batch(es) cancelled."
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:203
+msgid "Draft"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:204
+msgid "Ready"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:205
+msgid "Finalizing…"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:206
+msgid "Prepared"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:207
+msgid "Finalized"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:208
+msgid "Failed"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:209
+msgid "Conflicted"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:210
+msgid "Cancelled"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:211
+msgid "Stale"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:222
+msgid "Error (hover for details)"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:245
+msgid "Finalize in editor"
+msgstr ""
+
+#: includes/Admin/BlockEditorPage.php:254
+msgid "Cancel this batch?"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:78
+msgid "Bridge this WordPress site to an AI agent via MCP"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:83
+msgid "AI abilities enabled"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:83
+msgid "AI abilities disabled"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:89
+msgid "Connection path"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:116
+msgid "MCP server"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:130
+msgid "AI client"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:131
+msgid "Claude Code, etc."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:143
+#: includes/Admin/ConfigurationPage.php:158
+#: includes/Admin/ConfigurationPage.php:192
+msgid "Enable AI abilities"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:144
+msgid "Activates the MCP server and registers all AllyWorker abilities so AI agents can connect to this site."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:152
+msgid "AI abilities"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:155
+msgid "On"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:155
+msgid "Off"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:158
+#: includes/Admin/ConfigurationPage.php:191
+msgid "Disable AI abilities"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:166
+msgid "Security note —"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:169
+msgid " when enabled, an AI agent authenticated with an Application Password can read files on this server, manage sandbox PHP snippets, set WordPress options, and upload files. Abilities can be individually disabled under AllyWorker → Ability Settings. Only enable when you trust the AI client you are connecting."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:181
+msgid "I understand that enabling AI abilities grants a connected AI agent — authenticated with a WordPress Application Password I control — the ability to read server files, manage sandbox PHP snippets, and modify WordPress options. I am enabling this on a site I administer and take responsibility for how it is used."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:204
+msgid "Create an application password"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:208
+msgid "Generate an application password that your AI client will use to authenticate with WordPress. The password is embedded into the connection text in step 3."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:215
+msgid "HTTPS required."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:216
+msgid "Application Passwords transmit credentials over the network. Enable SSL before connecting an AI client."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:217
+msgid "For local development, add to wp-config.php:"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:227
+msgid "✓ Application password generated. It is now embedded in the connection text in step 3. Save it somewhere safe — it will not be shown in full again."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:234
+msgid "Copy password only"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:245
+#: includes/Admin/ConfigurationPage.php:300
+msgid "Name"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:249
+msgid "e.g. Cursor on laptop, Claude Desktop"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:251
+msgid "A unique label for this credential — one per AI client."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:257
+msgid "Generate application password"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:273
+#, php-format
+msgid "Prefer to manage passwords manually? Go to %s, enter a name like <strong>\"Claude Code\"</strong>, and click <strong>Add New Application Password</strong>. Copy the generated password — it is shown only once."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:277
+msgid "your profile → Application Passwords"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:283
+msgid "Create one password per AI client so you can revoke access individually."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:287
+msgid "Go to Application Passwords ↗"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:294
+msgid "Manage existing application passwords"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:302
+msgid "Last Used"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:322
+#: includes/Admin/ConfigurationPage.php:569
+msgid "Revoke"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:339
+msgid "Connect your AI client"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:341
+msgid "Copy the block below and paste it to your AI agent — it will configure the connection for you."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:347
+msgid "This prompt shares your application password with your AI agent."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:353
+msgid "Prefer to keep it private? Use the <button type=\"button\" class=\"button-link\" onclick=\"allyworkerOpenManualConfig()\">manual configuration</button> and paste the snippet into the config file yourself."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:377
+#: includes/Admin/ConfigurationPage.php:565
+msgid "Show less"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:380
+msgid "Copy prompt"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:384
+msgid "Don't share with anyone: it contains an application password that grants access to this WordPress site."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:397
+msgid "Change server name (optional)"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:410
+msgid "Editing here updates the connection text and JSON snippets below in real time. Each AI client config keeps its own name once saved on its side."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:417
+msgid "Maximum 25 characters reached. Required for client compatibility."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:421
+msgid "Tip: keep \"allyworker\" in the name so you (and your AI agent) can tell this MCP server apart from others."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:431
+msgid "Need the JSON config for a specific client?"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:436
+msgid "Select your AI client to copy the JSON snippet for its config file."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:442
+msgid "Node.js 20.1 or higher is required."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:443
+msgid "These configs use"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:445
+msgid "to run the MCP transport. Run"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:447
+msgid "to check."
+msgstr ""
+
+#. translators: %s: button label
+#: includes/Admin/ConfigurationPage.php:452
+msgid "Can't install Node.js? Use the <strong>npx-free alternative</strong> below instead."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:494
+#: includes/Admin/ConfigurationPage.php:531
+msgid "Copy"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:509
+msgid "Configs above not working? Try this npx-free alternative."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:514
+msgid "Copy this configuration snippet to connect using direct HTTP (no Node/npx required)."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:520
+msgid "Claude Code"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:525
+msgid "Codex"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:564
+msgid "Copied!"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:566
+msgid "Show full text"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:567
+msgid "Generate another application password"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:568
+#: includes/Admin/ConfigurationPage.php:715
+msgid "Never"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:570
+msgid "Revoke this application password? The AI client using it will lose access immediately."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:571
+msgid "Please enter a name for this password."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:572
+msgid "Error generating password."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:573
+msgid "Network error. Please try again."
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:574
+msgid "Complete step 1 first"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:575
+msgid "Complete step 2 first"
+msgstr ""
+
+#: includes/Admin/ConfigurationPage.php:623
+#: includes/Admin/ConfigurationPage.php:669
+msgid "Application Passwords are not available."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:50
+#, php-format
+msgid "PHP files in the sandbox directory. Enable or disable individual files. Execution requires AllyWorker Pro. Sandbox directory: %s"
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:61
+msgid "Safe mode is active."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:64
+msgid "A sandbox file caused a fatal error on a previous request. All sandbox files are suspended until you fix or delete the broken file and exit safe mode."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:80
+msgid "Exit Safe Mode"
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:88
+msgid "The sandbox is empty. PHP files created by the AI agent will appear here."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:127
+msgid "Safe mode deactivated. Sandbox files will load on the next request."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:153
+msgid "Invalid file name."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:166
+msgid "File enabled."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:175
+msgid "File disabled."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:187
+msgid "File deleted."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:194
+msgid "File not found."
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:267
+msgid "Suspended"
+msgstr ""
+
+#. translators: 1: file size, 2: modified date
+#: includes/Admin/SandboxPage.php:277
+#, php-format
+msgid "%1$s · Modified %2$s"
+msgstr ""
+
+#: includes/Admin/SandboxPage.php:298
+msgid "Delete this file permanently?"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:45
+msgid "Skill created."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:136
+msgid "Name, description, and body are all required."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:158
+#: includes/Admin/SkillsPage.php:248
+msgid "Skill updated."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:212
+msgid "Skill deleted."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:265
+msgid "File upload failed."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:278
+msgid "Only .md files can be uploaded as skills."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:290
+msgid "Could not read the uploaded file."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:302
+msgid "The uploaded skill file must contain a YAML frontmatter block with at least \"name\" and \"description\" fields."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:329
+msgid "Skill imported from file."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:348
+msgid "Invalid revision ID."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:367
+msgid "Revision restored successfully."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:407
+msgid "+ New Skill"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:416
+msgid "Skills are Markdown playbooks stored in the WordPress database. The agent reads their descriptions at session start and loads the body when the description matches the task."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:427
+msgid "Import skill from .md file:"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:430
+msgid "Upload"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:437
+msgid "No skills yet. Create your first skill or upload a .md file."
+msgstr ""
+
+#. translators: %s: source label, e.g. "Built-in"
+#: includes/Admin/SkillsPage.php:453
+#, php-format
+msgid "Skills from %s"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:458
+msgid "(read-only)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:483
+msgid "Edit Skill"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:483
+msgid "New Skill"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:489
+msgid "Back to Skills"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:514
+msgid "Name (slug)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:525
+msgid "Lowercase, hyphen-separated. Cannot be changed after creation."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:529
+msgid "Description (trigger)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:539
+msgid "The trigger sentence the agent reads at session start. Write it so the agent knows when to use this skill."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:543
+msgid "Body (Markdown)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:552
+msgid "Plain Markdown. This is loaded into the agent's context when the description matches."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:556
+msgid "Agentic mode"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:562
+msgid "Fire automatically when description matches (enable_agentic)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:567
+msgid "Prompt menu"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:573
+msgid "Show in AI client prompt menu (enable_prompt)"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:588
+msgid "Revision History"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:591
+msgid "Up to 10 previous versions. Restoring a revision snapshots the current state first, so every restore is reversible."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:597
+msgid "#"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:598
+msgid "Saved"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:599
+msgid "Description"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:600
+msgid "Body preview"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:621
+msgid "Restore this revision? The current state will be saved first."
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:622
+msgid "Restore"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:657
+msgid "Agentic"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:660
+msgid "Prompt"
+msgstr ""
+
+#: includes/Admin/SkillsPage.php:675
+msgid "Delete this skill? This cannot be undone."
+msgstr ""
+
+#: includes/Plugin.php:133
+msgid "AllyWorker — MCP server is disabled (safe by default)."
+msgstr ""
+
+#: includes/Plugin.php:135
+msgid "To enable the MCP server and give your AI agent access to this site, add the following line to your wp-config.php:"
+msgstr ""
+
+#: includes/Plugin.php:148
+msgid "This constant must be set intentionally — it activates PHP execution, filesystem access, database queries, and WP-CLI for authenticated AI clients. Only enable it on development or staging sites. "
+msgstr ""
+
+#: includes/REST/UploadEndpoint.php:462
+#: includes/REST/UploadEndpoint.php:485
+#: includes/Runner/FileManager.php:461
+#: includes/Runner/FileManager.php:467
+msgid "Path traversal outside WordPress root is not allowed."
+msgstr ""
+
+#. translators: %s: File path.
+#: includes/Runner/FileManager.php:86
+#, php-format
+msgid "File not readable: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:99
+#, php-format
+msgid "Failed to open: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:116
+#: includes/Runner/FileManager.php:272
+#, php-format
+msgid "Failed to read: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:182
+#, php-format
+msgid "Refusing to write through symlink: %s"
+msgstr ""
+
+#: includes/Runner/FileManager.php:193
+msgid "Content is not valid base64."
+msgstr ""
+
+#. translators: %s: directory path
+#: includes/Runner/FileManager.php:206
+#, php-format
+msgid "Parent directory does not exist: %s"
+msgstr ""
+
+#. translators: %s: directory path
+#: includes/Runner/FileManager.php:215
+#, php-format
+msgid "Directory not writable: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:225
+#, php-format
+msgid "Failed to append to: %s"
+msgstr ""
+
+#: includes/Runner/FileManager.php:279
+msgid "old_string not found in file."
+msgstr ""
+
+#. translators: %d occurrence count
+#: includes/Runner/FileManager.php:286
+#, php-format
+msgid "old_string appears %d times — must appear exactly once for a safe edit, or set replace_all to true."
+msgstr ""
+
+#. translators: %s: directory path
+#: includes/Runner/FileManager.php:329
+#, php-format
+msgid "Not a directory: %s"
+msgstr ""
+
+#. translators: %s: directory path
+#: includes/Runner/FileManager.php:391
+#, php-format
+msgid "Path is a directory — set recursive to true to delete it: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:409
+#, php-format
+msgid "Failed to delete: %s"
+msgstr ""
+
+#: includes/Runner/FileManager.php:528
+msgid "PHP and execution-control files require the sandbox but ALLY_WORKER_SANDBOX_DIR is not defined."
+msgstr ""
+
+#. translators: %s: sandbox directory path
+#: includes/Runner/FileManager.php:542
+#, php-format
+msgid "PHP files can only be written to the sandbox directory: %s"
+msgstr ""
+
+#. translators: %s: directory path
+#: includes/Runner/FileManager.php:569
+#, php-format
+msgid "Deleting this path is not allowed — it is a protected WordPress directory: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:735
+#, php-format
+msgid "Failed to write temp file for: %s"
+msgstr ""
+
+#. translators: %s: file path
+#: includes/Runner/FileManager.php:744
+#, php-format
+msgid "Failed to rename temp file to: %s"
+msgstr ""
+
+#: includes/Runner/SandboxLoader.php:119
+msgid "AllyWorker Sandbox: Safe mode is active."
+msgstr ""
+
+#: includes/Runner/SandboxLoader.php:121
+msgid "A sandbox file caused a fatal error. All sandbox files are disabled until you fix or delete the broken file, then delete the .crashed marker from the sandbox directory."
+msgstr ""
+
+#: includes/Skills/Notices.php:54
+msgid "Skills updated. MCP clients should re-discover abilities to reflect the latest skill catalog."
+msgstr ""
+
+#: includes/Skills/Parser.php:95
+msgid "Frontmatter started with --- but had no closing ---."
+msgstr ""
+
+#. translators: %s skill name
+#: includes/Skills/Repository.php:108
+#, php-format
+msgid "A skill named \"%s\" already exists."
+msgstr ""
+
+#. translators: %d revision ID
+#: includes/Skills/Repository.php:324
+#, php-format
+msgid "Revision #%d not found."
+msgstr ""
+
+#: includes/Tools/Mcp.php:57
+msgid "AllyWorker: The bundled MCP Adapter could not be loaded. Re-install the plugin release ZIP."
+msgstr ""
+
+#. translators: %s error message
+#: includes/Tools/Mcp.php:77
+#, php-format
+msgid "AllyWorker: MCP Adapter failed to initialise. Error: %s"
+msgstr ""
+
+#: includes/Tools/Mcp.php:119
+msgid "Core AllyWorker abilities for AI agent access to WordPress."
+msgstr ""
+
+#: includes/Tools/Mcp.php:127
+msgid "Abilities for managing AllyWorker skill playbooks."
+msgstr ""
+
+#: includes/Tools/Mcp.php:135
+msgid "Abilities for AI-assisted Gutenberg block editing."
+msgstr ""
+
+#: includes/Tools/Mcp.php:142
+msgid "AllyWorker General"
+msgstr ""
+
+#: includes/Tools/Mcp.php:143
+msgid "General-purpose abilities that may be used by AllyWorker or other plugins."
+msgstr ""
+
+#: includes/Tools/Mcp.php:151
+msgid "Abilities for reading and updating site settings and content."
+msgstr ""
+
+#: includes/Tools/Mcp.php:158
+msgid "AllyWorker Themes"
+msgstr ""
+
+#: includes/Tools/Mcp.php:159
+msgid "Abilities for reading and updating theme settings globally and per page."
+msgstr ""
+
+#: includes/Tools/Mcp.php:166
+msgid "Astra"
+msgstr ""
+
+#: includes/Tools/Mcp.php:167
+msgid "Abilities for reading and updating Astra theme settings globally and per page."
+msgstr ""
+
+#: includes/Utils/GutenbergStorage.php:169
+msgid "Gutenberg pending changes"
+msgstr ""
+
+#: includes/Utils/GutenbergStorage.php:602
+msgid "Untitled Gutenberg batch"
+msgstr ""
+
+#. translators: %d: post ID
+#: includes/Utils/GutenbergStorage.php:752
+#, php-format
+msgid "(no title) #%d"
+msgstr ""
+
+#: includes/Utils/GutenbergStorage.php:1007
+msgid "no blocks"
+msgstr ""
+
+#. translators: %d: batch post ID
+#: includes/Utils/GutenbergStorage.php:1051
+#, php-format
+msgid "Gutenberg batch #%d"
+msgstr ""
+
+#. translators: %d: target post ID
+#: includes/Utils/GutenbergStorage.php:1213
+#, php-format
+msgid "Missing target #%d"
+msgstr ""
+
+#: includes/Utils/GutenbergStorage.php:1399
+msgid "A previous Block Editor Queue tab stopped before renewing its lease. Retry finalization for this batch."
+msgstr ""
+
+#: includes/Utils/Helpers.php:36
+msgid "You must be logged in to use AllyWorker abilities."
+msgstr ""
+
+#: includes/Utils/Helpers.php:46
+msgid "You must have the manage_options capability (or be a super admin on multisite) to use AllyWorker abilities."
+msgstr ""
+
+#. translators: 1: required version 2: current version
+#: includes/Utils/Requirements.php:36
+#, php-format
+msgid "AllyWorker requires PHP %1$s or higher. You are running %2$s."
+msgstr ""
+
+#. translators: 1: required version 2: current version
+#: includes/Utils/Requirements.php:45
+#, php-format
+msgid "AllyWorker requires WordPress %1$s or higher (Abilities API). You are running %2$s."
+msgstr ""

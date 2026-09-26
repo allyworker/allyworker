@@ -1,9 +1,9 @@
-=== AllyWorker — Connect AI agents to WordPress via MCP ===
-Contributors: allyworker
+=== AllyWorker ===
+Contributors: theaminuldev
 Tags: ai, mcp, artificial-intelligence, developer-tools, automation
 Requires at least: 6.9
-Tested up to: 7.0
-Stable tag: 0.6.0
+Tested up to: 7.1
+Stable tag: 0.7.2
 Requires PHP: 8.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -26,7 +26,7 @@ AllyWorker is **not** a code-insertion or script-injection plugin. It does not a
 * **Query posts** using standard `WP_Query` arguments
 * **Read WordPress options** via the Options API
 * **Set WordPress options** — update site settings through the native options API
-* **Upload non-PHP files** via a temporary signed-token endpoint (PHP and server-configuration files are blocked unconditionally; the block is enforced at both token-issuance and upload time so a hand-crafted token cannot bypass it)
+* **Upload non-PHP, non-script files** via a temporary signed-token endpoint (PHP, server-configuration files, JavaScript, and CSS are blocked unconditionally; the block is enforced at both token-issuance and upload time so a hand-crafted token cannot bypass it)
 * **Manage sandbox PHP snippets** — enable or disable files in the sandbox directory via the admin UI (PHP file execution in the sandbox requires AllyWorker Pro; the free plugin manages the list but does not load the files itself)
 * **Create a temporary admin session link** for browser automation tools (e.g. Claude in Chrome)
 * **Write Gutenberg block content** to any post, page, or template through a browser-based finalizer queue
@@ -66,9 +66,9 @@ AllyWorker is built around the following controls. Each one is active in the fre
 
 **DISALLOW_FILE_MODS respected.** When WordPress's `DISALLOW_FILE_MODS` constant is defined and `true` — the signal managed hosts use to lock down file editing — AllyWorker blocks all sandbox file-enable operations and PHP file uploads. This ensures AllyWorker integrates correctly with the WordPress security model used by managed hosting providers.
 
-**No PHP upload or arbitrary PHP execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP code submitted by an agent or user. PHP file uploads are blocked unconditionally — at token-issuance in `CreateUploadLink` and again at upload time in `UploadEndpoint`, so a hand-crafted token cannot bypass the block. The `allyworker/php-execute` ability and sandbox PHP execution exist only in AllyWorker Pro, intended for development and staging environments.
+**No PHP upload, script upload, or arbitrary code execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP, JavaScript, or CSS submitted by an agent or user. PHP and server-configuration files are blocked unconditionally. JavaScript and CSS files (`.js`, `.mjs`, `.css`, `.scss`, etc.) are also blocked — uploading these to ABSPATH could overwrite active theme or plugin assets, constituting browser-script injection. Both blocks are enforced at token-issuance (`CreateUploadLink`) and again at upload time (`UploadEndpoint`), so a hand-crafted token cannot bypass either guard. The `allyworker/php-execute` ability, sandbox PHP execution, and JS/CSS upload (`allyworker/script-upload-link`) exist only in AllyWorker Pro, intended for development and staging environments.
 
-**Sandbox directory is managed, not executed, in the free plugin.** The sandbox directory (`wp-content/allyworker-sandbox/`) is a location where a site administrator can place PHP snippets for use with AllyWorker Pro. The free plugin provides the admin UI to enable or disable individual files, but it does not load or execute any of those files itself. PHP execution from the sandbox requires AllyWorker Pro, which hooks into the sandbox loading action. Enabling a sandbox file is blocked when `DISALLOW_FILE_MODS` is true.
+**Sandbox directory is managed, not executed, in the free plugin.** The sandbox directory (inside your WordPress uploads folder at `wp-content/uploads/allyworker-sandbox/`) is a location where a site administrator can place PHP snippets for use with AllyWorker Pro. The free plugin provides the admin UI to enable or disable individual files, but it does not load or execute any of those files itself. PHP execution from the sandbox requires AllyWorker Pro, which hooks into the sandbox loading action. Enabling a sandbox file is blocked when `DISALLOW_FILE_MODS` is true.
 
 **Per-ability granular control.** Every individual ability can be disabled from **AllyWorker → Ability Settings** without deactivating the plugin. An administrator can, for example, allow file reads but block option writes, or disable the upload link entirely.
 
@@ -154,7 +154,7 @@ No. AllyWorker only communicates between your server and the AI client connectin
 
 = Where is the sandbox directory? =
 
-The sandbox directory is `wp-content/allyworker-sandbox/`. The free plugin provides an admin UI to enable or disable individual files in that directory, but does not execute any of them itself. PHP execution from the sandbox requires AllyWorker Pro, which loads enabled files on each WordPress request and auto-disables files that cause a fatal error. PHP uploads via `create-upload-link` are not permitted in the free plugin.
+The sandbox directory is `wp-content/uploads/allyworker-sandbox/` (inside your WordPress uploads folder). The free plugin provides an admin UI to enable or disable individual files in that directory, but does not execute any of them itself. PHP execution from the sandbox requires AllyWorker Pro, which loads enabled files on each WordPress request and auto-disables files that cause a fatal error. PHP uploads via `create-upload-link` are not permitted in the free plugin.
 
 = How does Gutenberg content writing work? =
 
@@ -180,11 +180,62 @@ For staging or production, enable an SSL certificate (Let's Encrypt is free on m
 4. Block Editor Queue — review and finalize Gutenberg content changes queued by the agent
 5. The admin bar "AllyWorker ON" indicator — a persistent reminder that AI abilities are active
 
+== Source Code ==
+
+The full source code is publicly available on GitHub:
+https://github.com/allyworker/allyworker
+
+The unminified source files are also included in this plugin package inside the `src/` directory:
+
+* JavaScript: `src/admin/index.js` and `src/admin/components/`
+* CSS/SCSS: `src/scss/admin.scss` and `src/scss/partials/`
+
+Build tool: `@wordpress/scripts` (webpack-based). To regenerate the compiled assets:
+
+1. Install Node.js dependencies: `npm install`
+2. Build: `npm run build`
+
+The compiled files are `assets/admin/admin.js` and `assets/admin/admin.css`.
+
 == Changelog ==
+
+= 0.7.2 – 2026-09-13 =
+**Security**
+* Blocked JS/CSS uploads in `create-upload-link` at both ability and endpoint level; stale tokens cannot bypass the guard. Pro gets `script-upload-link` for dev/staging.
+* `option-set` now has the same credential denylist as `option-get`, plus protection for critical core options (`siteurl`, `active_plugins`, `template`, auth keys, etc.).
+* `FileManager::resolve_path()` now walks ancestor directories through `realpath()` for non-existent paths, closing a symlink traversal gap.
+
+**Fixed**
+* `UploadEndpoint::copy_limited_stream()` — partial `fwrite()` (integer < chunk size) now treated as an error instead of silent success.
+
+= 0.7.1 – 2026-08-30 =
+**Security**
+* `create-admin-access-link` now always logs in as the calling user; it can no longer be used to mint an admin browser session for a *different* administrator, which would have bypassed that administrator's own credentials/2FA. `AdminAccessEndpoint::create_token()` no longer accepts a caller-supplied `user_id` at all — it derives the target from the authenticated session, so no future or alternate caller can reintroduce the bypass.
+* `option-get` now refuses to read options whose name looks like it holds a credential (API key, secret, password, or token — e.g. `connectors_ai_*_api_key`), so the ability can't be used to exfiltrate secrets belonging to WordPress core or other plugins.
+* Uploads via `create-upload-link` now block a full set of server-executable extensions (`.phtml`, `.phar`, `.cgi`, `.asp`/`.aspx`, `.jsp`, `.sh`, etc.), not just a literal `.php`, matching common host handler configurations.
+* `discover-abilities` no longer advertises Pro-only capabilities (PHP execution, WP-CLI, file write/edit/delete) in its instructions text unless the corresponding ability is actually registered.
+
+= 0.7.0 – 2026-08-26 =
+**Security**
+* Fixed path traversal in `FileManager::resolve_path()` — canonicalize `..` segments before prefix check.
+* Fixed path traversal in `UploadEndpoint::resolve_path()` — same class of issue; `..` now resolved before `str_starts_with` ABSPATH check.
+* Raised `DiscoverAbilities` permission from `read` to `manage_options`.
+* Blocked direct HTTP access to `stubs/wordpress-constants.php`.
+
+**Fixed**
+* Replaced inline `<script>` redirect in `AdminMenu` with `wp_safe_redirect() + exit`.
+* Replaced `admin_head` inline CSS in `AdminMenu` with `wp_add_inline_style()` via `admin_enqueue_scripts`.
+* Removed plugin-written `.htaccess` from sandbox directory creation.
+* Moved sandbox directory from `wp-content/` to `wp-content/uploads/allyworker-sandbox/`.
+* Fixed `readme.txt`: plugin name, `Tested up to`, contributors, added Source Code section.
+* Removed non-existent `Domain Path: /languages` from plugin header.
+
+**Removed**
+* `PhpRunner`, `CliRunner`, and `DbRunner` class bodies fully removed from the free plugin. Implementations live exclusively in AllyWorker Pro.
 
 = 0.6.0 (beta) – 2026-06-20 =
 **Removed**
-* * Remove PHP execution, WP-CLI runner, direct database queries, and filesystem write/edit/delete form AllyWorker. The free plugin now focuses on read, inspect, structured-write, Skills, Gutenberg, and sandbox management.
+* Remove PHP execution, WP-CLI runner, direct database queries, and filesystem write/edit/delete from AllyWorker. The free plugin now focuses on read, inspect, structured-write, Skills, Gutenberg, and sandbox management.
 
 **Added**
 * Pro ability section on the Ability Settings page — shows what AllyWorker Pro unlocks and displays a Pro badge when Pro is not active.

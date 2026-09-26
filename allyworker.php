@@ -3,15 +3,14 @@
  * Plugin Name:       AllyWorker
  * Plugin URI:        https://allyworker.com
  * Description:       The AI operating system for WordPress developers. Full WordPress control for AI agents — via MCP.
- * Version:           0.6.0
+ * Version:           0.7.2
  * Requires at least: 6.9
  * Requires PHP:      8.0
  * Author:            AllyWorker Team
- * Author URI:        https://allyworker.com
+ * Author URI:        https://github.com/allyworker/
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       allyworker
- * Domain Path:       /languages
  *
  * @package AllyWorker
  */
@@ -26,13 +25,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'ALLY_WORKER_FILE', __FILE__ );
 // Retrieve the version dynamically from this file's header comments.
 $plugin_data    = get_file_data( ALLY_WORKER_FILE, [ 'Version' => 'Version' ], 'plugin' );
-$plugin_version = ! empty( $plugin_data['Version'] ) ? $plugin_data['Version'] : '0.5.0';
+$plugin_version = ! empty( $plugin_data['Version'] ) ? $plugin_data['Version'] : '0.7.0';
+$ally_upload = wp_upload_dir();
 
 define( 'ALLY_WORKER_VERSION', $plugin_version );
 define( 'ALLY_WORKER_DIR', plugin_dir_path( ALLY_WORKER_FILE ) );
 define( 'ALLY_WORKER_URL', plugin_dir_url( ALLY_WORKER_FILE ) );
 define( 'ALLY_WORKER_BASENAME', plugin_basename( ALLY_WORKER_FILE ) );
-define( 'ALLY_WORKER_SANDBOX_DIR', WP_CONTENT_DIR . '/wp-allyworker-sandbox/' );
+define( 'ALLY_WORKER_SANDBOX_DIR', $ally_upload['basedir'] . '/allyworker-sandbox/' );
 
 // Autoloader (Jetpack Autoloader — handles wordpress/mcp-adapter).
 if ( file_exists( ALLY_WORKER_DIR . 'vendor/autoload_packages.php' ) ) {

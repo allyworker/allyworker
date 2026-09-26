@@ -70,7 +70,7 @@ final class AdminMenu {
 	private function __construct() {
 		add_action( 'admin_menu', [ $this, 'register_menus' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
-		add_action( 'admin_head', [ $this, 'inline_menu_styles' ] );
+		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_global_admin_styles' ] );
 		add_action( 'admin_bar_menu', [ $this, 'admin_bar_indicator' ], 100 );
 		new ConfigurationPage();
 	}
@@ -196,10 +196,8 @@ final class AdminMenu {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Insufficient permissions.', 'allyworker' ) );
 		}
-		?>
-		<script>window.location.href = 'https://allyworker.com/pro/';</script>
-		<div class="allyworker-wrap"><p><?php esc_html_e( 'Redirecting to AllyWorker Pro…', 'allyworker' ); ?></p></div>
-		<?php
+		wp_safe_redirect( 'https://allyworker.com/pro/' );
+		exit;
 	}
 
 	// Assets.
@@ -335,55 +333,28 @@ final class AdminMenu {
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
 	}
 
-	// -------------------------------------------------------------------------
-	// Inline styles — must be in <head>, not an enqueued stylesheet.
-	// The admin bar and admin menu are rendered outside plugin-scoped CSS,
-	// so attribute selectors like #wpadminbar and #adminmenu need to be
-	// injected directly into admin_head to take effect reliably.
-	// -------------------------------------------------------------------------
-
 	/**
-	 * Outputs inline CSS for the admin menu accent colour and admin bar indicator.
+	 * Enqueues a lightweight global style handle and attaches the admin-menu /
+	 * admin-bar inline CSS to it via wp_add_inline_style().
+	 *
+	 * Runs on every admin page so the admin bar indicator and "Get Pro" accent
+	 * colour are available wherever the admin bar / menu is rendered.
 	 *
 	 * @since 1.0.0
 	 */
-	public function inline_menu_styles(): void {
-		?>
-		<style>
-			/* ── Get Pro accent colour ── */
-			#adminmenu a[href$="allyworker-get-pro"] {
-				color: #f5a623 !important;
-				font-weight: 600;
-			}
-			#adminmenu a[href$="allyworker-get-pro"]:hover {
-				color: #f5a623 !important;
-				text-decoration: underline;
-			}
+	public function enqueue_global_admin_styles(): void {
+		// Register a virtual handle (no src file) solely to carry the inline CSS.
+		wp_register_style( 'allyworker-global', false, [], ALLY_WORKER_VERSION );
+		wp_enqueue_style( 'allyworker-global' );
 
-			/* ── Admin bar "AllyWorker ON" indicator ── */
-			#wpadminbar #wp-admin-bar-allyworker-indicator > .ab-item {
-				background: #d63638 !important;
-				color: #fff !important;
-				font-weight: 600;
-			}
-			#wpadminbar #wp-admin-bar-allyworker-indicator > .ab-item:hover {
-				background: #b32d2e !important;
-			}
-			.allyworker-ab-dot {
-				display: inline-block;
-				width: 8px;
-				height: 8px;
-				background: #fff;
-				border-radius: 50%;
-				margin-right: 6px;
-				vertical-align: middle;
-				animation: allyworker-pulse 2s infinite;
-			}
-			@keyframes allyworker-pulse {
-				0%, 100% { opacity: 1; }
-				50%       { opacity: .4; }
-			}
-		</style>
-		<?php
+		wp_add_inline_style(
+			'allyworker-global',
+			'#adminmenu a[href$="allyworker-get-pro"]{color:#f5a623!important;font-weight:600}'
+			. '#adminmenu a[href$="allyworker-get-pro"]:hover{color:#f5a623!important;text-decoration:underline}'
+			. '#wpadminbar #wp-admin-bar-allyworker-indicator>.ab-item{background:#d63638!important;color:#fff!important;font-weight:600}'
+			. '#wpadminbar #wp-admin-bar-allyworker-indicator>.ab-item:hover{background:#b32d2e!important}'
+			. '.allyworker-ab-dot{display:inline-block;width:8px;height:8px;background:#fff;border-radius:50%;margin-right:6px;vertical-align:middle;animation:allyworker-pulse 2s infinite}'
+			. '@keyframes allyworker-pulse{0%,100%{opacity:1}50%{opacity:.4}}'
+		);
 	}
 }
