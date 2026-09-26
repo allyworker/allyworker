@@ -36,6 +36,27 @@ class CreateUploadLink extends AbstractAbility {
 	];
 
 	/**
+	 * Browser-executable script and stylesheet extensions.
+	 *
+	 * Uploading these files to ABSPATH (which includes active theme and plugin
+	 * directories) constitutes arbitrary script/style injection — a browser-side
+	 * equivalent of the server-side PHP execution risk. WordPress.org guidelines
+	 * prohibit plugins from enabling this in the free tier.
+	 *
+	 * AllyWorker Pro provides JavaScript/CSS upload support for development and
+	 * staging environments via the sandbox-restricted file-write ability.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const BROWSER_SCRIPT_EXTENSIONS = [
+		// JavaScript variants.
+		'js', 'mjs', 'cjs',
+		// Stylesheet variants.
+		'css', 'scss', 'sass', 'less',
+	];
+
+	/**
 	 * Exact filenames (case-insensitive) that control server execution
 	 * behavior and must never be uploaded, regardless of extension.
 	 *
@@ -168,7 +189,7 @@ class CreateUploadLink extends AbstractAbility {
 				'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
 				'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
 				'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-				'Server-executable files (*.php and variants, *.cgi, *.pl, *.py, *.sh, *.asp/*.aspx, *.jsp, etc.) and server-configuration files (.htaccess, php.ini, .user.ini, web.config) cannot be uploaded. This ability is for non-executable files only.',
+				'Server-executable files (*.php and variants, *.cgi, *.pl, *.py, *.sh, *.asp/*.aspx, *.jsp, etc.) and server-configuration files (.htaccess, php.ini, .user.ini, web.config) cannot be uploaded. Browser-script and stylesheet files (*.js, *.mjs, *.cjs, *.css, *.scss, *.sass, *.less) are also blocked to prevent modification of active theme and plugin assets. This ability is for non-executable content files only.',
 			]
 		);
 	}
@@ -202,6 +223,18 @@ class CreateUploadLink extends AbstractAbility {
 				'php_upload_not_supported',
 				// phpcs:ignore Generic.Files.LineLength -- long translatable string
 				__( 'Uploading PHP and server-configuration files is not supported in AllyWorker free. Use AllyWorker Pro for development and staging environments.', 'allyworker' )
+			);
+		}
+
+		// Uploading JavaScript or CSS files anywhere under ABSPATH (including active
+		// theme and plugin directories) constitutes arbitrary browser-script injection,
+		// which is prohibited by WordPress.org plugin guidelines.
+		// AllyWorker Pro supports JS/CSS uploads for development environments.
+		if ( in_array( $extension, self::BROWSER_SCRIPT_EXTENSIONS, true ) ) {
+			return new \WP_Error(
+				'browser_script_upload_not_supported',
+				// phpcs:ignore Generic.Files.LineLength -- long translatable string
+				__( 'Uploading JavaScript and CSS files is not supported in AllyWorker free to prevent modification of active theme and plugin assets. Use AllyWorker Pro for development and staging environments.', 'allyworker' )
 			);
 		}
 

@@ -3,7 +3,7 @@ Contributors: theaminuldev
 Tags: ai, mcp, artificial-intelligence, developer-tools, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.7.1
+Stable tag: 0.7.2
 Requires PHP: 8.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -26,7 +26,7 @@ AllyWorker is **not** a code-insertion or script-injection plugin. It does not a
 * **Query posts** using standard `WP_Query` arguments
 * **Read WordPress options** via the Options API
 * **Set WordPress options** — update site settings through the native options API
-* **Upload non-PHP files** via a temporary signed-token endpoint (PHP and server-configuration files are blocked unconditionally; the block is enforced at both token-issuance and upload time so a hand-crafted token cannot bypass it)
+* **Upload non-PHP, non-script files** via a temporary signed-token endpoint (PHP, server-configuration files, JavaScript, and CSS are blocked unconditionally; the block is enforced at both token-issuance and upload time so a hand-crafted token cannot bypass it)
 * **Manage sandbox PHP snippets** — enable or disable files in the sandbox directory via the admin UI (PHP file execution in the sandbox requires AllyWorker Pro; the free plugin manages the list but does not load the files itself)
 * **Create a temporary admin session link** for browser automation tools (e.g. Claude in Chrome)
 * **Write Gutenberg block content** to any post, page, or template through a browser-based finalizer queue
@@ -66,7 +66,7 @@ AllyWorker is built around the following controls. Each one is active in the fre
 
 **DISALLOW_FILE_MODS respected.** When WordPress's `DISALLOW_FILE_MODS` constant is defined and `true` — the signal managed hosts use to lock down file editing — AllyWorker blocks all sandbox file-enable operations and PHP file uploads. This ensures AllyWorker integrates correctly with the WordPress security model used by managed hosting providers.
 
-**No PHP upload or arbitrary PHP execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP code submitted by an agent or user. PHP file uploads are blocked unconditionally — at token-issuance in `CreateUploadLink` and again at upload time in `UploadEndpoint`, so a hand-crafted token cannot bypass the block. The `allyworker/php-execute` ability and sandbox PHP execution exist only in AllyWorker Pro, intended for development and staging environments.
+**No PHP upload, script upload, or arbitrary code execution in the free plugin.** The free plugin contains no `eval()`, no `create_function()`, and no mechanism to execute arbitrary PHP, JavaScript, or CSS submitted by an agent or user. PHP and server-configuration files are blocked unconditionally. JavaScript and CSS files (`.js`, `.mjs`, `.css`, `.scss`, etc.) are also blocked — uploading these to ABSPATH could overwrite active theme or plugin assets, constituting browser-script injection. Both blocks are enforced at token-issuance (`CreateUploadLink`) and again at upload time (`UploadEndpoint`), so a hand-crafted token cannot bypass either guard. The `allyworker/php-execute` ability, sandbox PHP execution, and JS/CSS upload (`allyworker/script-upload-link`) exist only in AllyWorker Pro, intended for development and staging environments.
 
 **Sandbox directory is managed, not executed, in the free plugin.** The sandbox directory (inside your WordPress uploads folder at `wp-content/uploads/allyworker-sandbox/`) is a location where a site administrator can place PHP snippets for use with AllyWorker Pro. The free plugin provides the admin UI to enable or disable individual files, but it does not load or execute any of those files itself. PHP execution from the sandbox requires AllyWorker Pro, which hooks into the sandbox loading action. Enabling a sandbox file is blocked when `DISALLOW_FILE_MODS` is true.
 
@@ -198,6 +198,15 @@ Build tool: `@wordpress/scripts` (webpack-based). To regenerate the compiled ass
 The compiled files are `assets/admin/admin.js` and `assets/admin/admin.css`.
 
 == Changelog ==
+
+= 0.7.2 – 2026-09-13 =
+**Security**
+* Blocked JS/CSS uploads in `create-upload-link` at both ability and endpoint level; stale tokens cannot bypass the guard. Pro gets `script-upload-link` for dev/staging.
+* `option-set` now has the same credential denylist as `option-get`, plus protection for critical core options (`siteurl`, `active_plugins`, `template`, auth keys, etc.).
+* `FileManager::resolve_path()` now walks ancestor directories through `realpath()` for non-existent paths, closing a symlink traversal gap.
+
+**Fixed**
+* `UploadEndpoint::copy_limited_stream()` — partial `fwrite()` (integer < chunk size) now treated as an error instead of silent success.
 
 = 0.7.1 – 2026-08-30 =
 **Security**

@@ -18,6 +18,48 @@ use AllyWorker\Abilities\AbstractAbility;
  * @since 1.0.0
  */
 class OptionSet extends AbstractAbility {
+
+	/**
+	 * Critical WordPress core options that must not be overwritten by an AI agent.
+	 * Changing these can lock administrators out, break site URLs, or alter
+	 * authentication / role configuration in ways that bypass wp-admin controls.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const PROTECTED_OPTION_NAMES = [
+		// Site identity and URL.
+		'siteurl', 'home', 'blogname', 'blogdescription',
+		// Administrator contact.
+		'admin_email',
+		// Active plugins and theme — changing these crashes or hijacks the site.
+		'active_plugins', 'active_sitewide_plugins', 'template', 'stylesheet',
+		// User roles and capabilities.
+		'user_roles', 'wp_user_roles',
+		// WordPress secret keys and salts (stored as options on some setups).
+		'auth_key', 'secure_auth_key', 'logged_in_key', 'nonce_key',
+		'auth_salt', 'secure_auth_salt', 'logged_in_salt', 'nonce_salt',
+		// Internal DB version marker.
+		'db_version',
+	];
+
+	/**
+	 * Substrings (case-insensitive) that mark an option name as likely to hold
+	 * a credential — API key, secret, password, or token — belonging to
+	 * WordPress core or another plugin (e.g. `connectors_ai_openai_api_key`).
+	 * An AI agent must not be able to overwrite such values through a generic
+	 * "write any option" ability.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
+	private const SENSITIVE_NAME_PATTERNS = [
+		'api_key', 'apikey', 'api_secret', 'secret_key', 'secretkey',
+		'private_key', 'privatekey', 'client_secret', 'access_token',
+		'refresh_token', 'auth_token', 'bearer_token', '_token', 'password',
+		'passwd', 'credential', 'encryption_key', 'signing_key', 'secret',
+	];
+
 	/** {@inheritDoc} */
 	public function get_category(): string {
 		return 'allyworker-site';
@@ -89,9 +131,41 @@ class OptionSet extends AbstractAbility {
 		$name     = sanitize_key( $input['option_name'] );
 		$value    = $input['option_value'];
 		$autoload = isset( $input['autoload'] ) ? (bool) $input['autoload'] : false;
-		$updated  = update_option( $name, $value, $autoload );
+
+		if ( in_array( $name, self::PROTECTED_OPTION_NAMES, true ) ) {
+			return new \WP_Error(
+				'allyworker_protected_option_blocked',
+				// phpcs:ignore Generic.Files.LineLength -- long translatable string
+				__( 'Writing to this option is blocked because it controls a critical WordPress setting (site URL, active plugins, theme, or authentication). Modify it directly in wp-admin instead.', 'allyworker' )
+			);
+		}
+
+		if ( self::looks_sensitive( $name ) ) {
+			return new \WP_Error(
+				'allyworker_sensitive_option_blocked',
+				// phpcs:ignore Generic.Files.LineLength -- long translatable string
+				__( 'Writing to this option is blocked because its name suggests it holds a credential (API key, secret, password, or token). Manage credentials directly in wp-admin instead.', 'allyworker' )
+			);
+		}
+
+		$updated = update_option( $name, $value, $autoload );
 		return $updated
 			? sprintf( 'Option "%s" updated.', esc_html( $name ) )
 			: sprintf( 'Option "%s" unchanged (value may already be set).', esc_html( $name ) );
+	}
+
+	/**
+	 * Whether an option name looks like it holds a credential.
+	 *
+	 * @since 1.0.0
+	 * @return bool
+	 */
+	private static function looks_sensitive( string $option_name ): bool {
+		foreach ( self::SENSITIVE_NAME_PATTERNS as $pattern ) {
+			if ( str_contains( $option_name, $pattern ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

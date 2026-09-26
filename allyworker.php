@@ -3,7 +3,7 @@
  * Plugin Name:       AllyWorker
  * Plugin URI:        https://allyworker.com
  * Description:       The AI operating system for WordPress developers. Full WordPress control for AI agents — via MCP.
- * Version:           0.7.1
+ * Version:           0.7.2
  * Requires at least: 6.9
  * Requires PHP:      8.0
  * Author:            AllyWorker Team
